@@ -136,13 +136,13 @@ enum ShippingMethod: string
 
 `HasRemoteValue` has the same shape as `HasLabel`. An attribute can hold another enum, read the same way: `#[DefaultCarrier(Carrier::Dpd)]` and `HasDefaultCarrier::defaultCarrier()`.
 
-**When the project has henzeb/enumhancer** (or an enum needs comparison helpers or select options), opt in per enum with its concerns:
+**When the project has [leeovery/enums](https://github.com/leeovery/enums)** (or an enum needs comparison helpers or select options), opt in per enum with its traits from `LeeOvery\Enums\Concerns`:
 
-- `Comparison`: `$method->is(ShippingMethod::NextDay)`, `->isNot()`, `->isIn(...)`, `->isNotIn(...)`. Prefer them to `===` wherever the enum has them. They also accept a raw value or case name (`->is('next-day')`). It also answers magic `is{Case}()` calls; write the predicates you use as real methods instead.
+- `Comparison`: `$method->is(ShippingMethod::NextDay)`, `->isNot()`, `->isIn(...)`, `->isNotIn(...)`. Prefer them to `===` wherever the enum has them. They also accept a raw value or case name, ignoring case (`->is('next-day')`). There are no magic `is{Case}()` calls: write the predicates you use as real methods.
 - `Dropdown`: `ShippingMethod::dropdown()` returns `[value => label]` for a select or a CLI prompt.
 - `Attributes`: its `getAttribute()` replaces `ReadsCaseAttributes`.
 
-To feed `dropdown()` your attribute labels, `HasLabel` also uses enumhancer's `Labels` and `Dropdown`, and overrides `labels()` keyed by **case name**. `dropdown()` looks each label up by `$case->name`. Key the map by `->value` and it silently falls back to showing case names.
+To feed `dropdown()` your attribute labels, `HasLabel` also uses the package's `Labels` and `Dropdown`, and overrides `labels()` keyed by **case name**. `dropdown()` looks each label up by `$case->name`. Key the map by `->value` and it silently falls back to showing case names.
 
 ```php
 trait HasLabel
@@ -171,7 +171,7 @@ If the project has its own enum concerns, use their API.
 - ❌ `match ($order->shipping_method) { … }` in an action, controller or view to derive something about a case. Add a method to the enum.
 - ❌ A `label()` built from a `match` over every case once cases carry labels. Use `#[Label]` on the case.
 - ❌ `getLabel()`, `getRemoteValue()`.
-- ❌ A `labels()` map keyed by `->value` alongside enumhancer's `dropdown()`.
+- ❌ A `labels()` map keyed by `->value` alongside the package's `dropdown()`.
 - ❌ `default =>` in a `match` over the enum's own cases.
 - ❌ Presentation methods (`color()`, `icon()`) that nothing calls yet.
 - ❌ `$order->status->value === 'paid'`. Compare cases, not strings.
