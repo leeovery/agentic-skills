@@ -1,7 +1,10 @@
 # .mint.toml — mint configuration. Only keys that differ from mint's compiled
 # defaults are set; everything else rides on the defaults. Full key reference and
 # defaults: run `mint setup`.
+#
+# Each plugin folder is a releasable with its own .mint.toml, so the root never
+# releases: this file is read by `mint commit` alone.
 
 # CLAUDE.md is guidance for agents working on the repo, not something a release
-# ships, so it stays out of the release-notes and commit diffs.
+# ships, so it stays out of the commit diffs.
 diff_exclude = ['CLAUDE.md']

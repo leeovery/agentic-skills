@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+After v0.2.8 each plugin is released on its own, with its own changelog in its folder (`laravel/CHANGELOG.md`, `nuxt/CHANGELOG.md`, `go/CHANGELOG.md`, `python/CHANGELOG.md`). The entries below are from when the four plugins shared one version.
+
 ## [0.2.8] - 2026-11-20
 
 ✨ Added
