@@ -12,22 +12,30 @@ Agentic Skills — a collection of opinionated development skills for AI coding 
 laravel/                   # Laravel skills plugin
   agntc.json              # Plugin config — declares supported agents
   README.md               # Plugin-specific documentation
+  .mint.toml              # Makes the plugin a mint releasable, released on its own
+  release                 # Shim that runs `mint release` for this plugin
+  CHANGELOG.md            # Written by mint at each of the plugin's releases
   skills/                 # 22 Laravel skills (SKILL.md, plus references/ where needed)
 nuxt/                      # Nuxt skills plugin
   agntc.json
   README.md
+  .mint.toml
+  release
   skills/                 # 18 Nuxt skills (SKILL.md, plus references/ where needed)
 go/                        # Go skills plugin
   agntc.json
   README.md
+  .mint.toml
+  release
   skills/                 # 8 Go skills (SKILL.md, plus references/ where needed)
 python/                    # Python skills plugin
   agntc.json
   README.md
+  .mint.toml
+  release
   skills/                 # 9 Python skills (SKILL.md, plus references/ where needed)
-.mint.toml                # mint release config (only keys that differ from mint's defaults)
-release                   # Shim that runs `mint release`
-CHANGELOG.md              # Written by mint at each release
+.mint.toml                # mint config read by `mint commit` (the root never releases)
+CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
 
 This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin.
@@ -36,23 +44,27 @@ This is an agntc **collection** — no root `agntc.json`. Each subdirectory with
 
 ### Release
 
-Releases are cut with [mint](https://github.com/leeovery/mint): AI release notes from the diff, a `CHANGELOG.md` entry, an annotated tag, one atomic push, then the GitHub release. No CI is involved.
+Each plugin is released on its own with [mint](https://github.com/leeovery/mint), as a releasable: AI release notes from the diff of its folder alone, an entry in its own `CHANGELOG.md`, an annotated tag such as `laravel/v0.2.9`, one atomic push, then the GitHub release. No CI is involved. agntc 0.7.0 and later reads each plugin's own tags, so an install follows only its plugin's releases. Release only a plugin that changed. The root never releases: mint refuses it.
+
+Each plugin's `release` script works from anywhere in the repo:
 
 ```bash
-./release              # Patch release (default)
-./release -m           # Minor release
-./release -M           # Major release
-./release -d           # Dry run (prints the plan, changes nothing)
-./release --no-ai      # Skip the AI notes and use the commit subjects
+laravel/release            # Patch release of the Laravel plugin (default)
+laravel/release -m         # Minor release
+laravel/release -M         # Major release
+laravel/release -d         # Dry run (prints the plan, changes nothing)
+laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
+
+`nuxt/release`, `go/release` and `python/release` take the same flags.
 
 ## Development Notes
 
 - No source code — this is a documentation-only collection
-- Version is tag-only (no version file) — mint reads it from the `v`-prefixed git tags
-- All plugins in the collection share a single version (monorepo model)
+- Version is tag-only (no version file) — mint reads each plugin's version from its own tags, such as `laravel/v0.2.8`
+- Each plugin has its own version. Up to v0.2.8 the four plugins shared one, under plain `v` tags. Each plugin's own tags start at `<plugin>/v0.2.8`, on the v0.2.8 commit
 - Commits are Conventional Commits scoped to the skill, e.g. `docs(laravel-dtos): ...`
-- A new plugin needs its own `agntc.json` and README, a row in the root README's plugin table, and an entry in the structure above
+- A new plugin needs its own `agntc.json` and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. agntc can install it only after its first release
 
 ## Skill Conventions
 
