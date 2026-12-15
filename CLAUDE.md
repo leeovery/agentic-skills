@@ -64,7 +64,7 @@ laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 - Version is tag-only (no version file) — mint reads each plugin's version from its own tags, such as `laravel/v0.2.8`
 - Each plugin has its own version. Up to v0.2.8 the four plugins shared one, under plain `v` tags. Each plugin's own tags start at `<plugin>/v0.2.8`, on the v0.2.8 commit
 - Commits are Conventional Commits scoped to the skill, e.g. `docs(laravel-dtos): ...`
-- A new plugin needs its own `agntc.json` and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. agntc can install it only after its first release
+- A new plugin needs its own `agntc.json` and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. Versioned agntc installs reach it only after its first release
 
 ## Skill Conventions
 
