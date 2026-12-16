@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Data\Concerns;
 
 use Database\Factories\Data\DataTestFactory;
-use Illuminate\Database\Eloquent\Factories\Factory;
 
 trait HasTestFactory
 {
@@ -14,6 +13,6 @@ trait HasTestFactory
      */
     public static function testFactory(): DataTestFactory
     {
-        return tap(Factory::factoryForModel(static::class))->setDataClass(static::class);
+        return DataTestFactory::forDataClass(static::class);
     }
 }

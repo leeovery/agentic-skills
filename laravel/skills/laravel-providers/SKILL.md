@@ -120,14 +120,15 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Foundation\Application;
 
 function environment(string ...$environments): bool|string
 {
     if (count($environments) === 0) {
-        return app()->environment();
+        return resolve(Application::class)->environment();
     }
 
-    return app()->environment($environments);
+    return resolve(Application::class)->environment($environments);
 }
 
 function user(?string $guard = null): Authenticatable|User|null
@@ -152,6 +153,14 @@ function user(?string $guard = null): Authenticatable|User|null
 | `.env-{environment}` | `.env` | the build, when a deploy builds from the repo |
 
 Templates are dash-named and committed. The files Laravel reads are dot-named, and `.gitignore` lists `.env` and `.env.*`, which never matches a template. There is no `.env.example`: the templates hold working values, so setup is `cp .env-local .env`.
+
+`env()` is read only in config files; everything else reads `config()`. Once `config:cache` has run, Laravel no longer loads `.env`, so `env()` anywhere else returns null in production. An arch test holds it, and config files sit outside the app's namespaces, so it never sees them:
+
+```php
+test('will read env only in config')
+    ->expect('env')
+    ->not->toBeUsed();
+```
 
 ## Reach for these when the situation calls for it
 
@@ -179,12 +188,14 @@ Templates are dash-named and committed. The files Laravel reads are dot-named, a
 - ❌ `user()` or `auth()->user()` inside an action.
 - ❌ `if (! function_exists('user'))` around an app helper.
 - ❌ A `.env.example`, or a committed `.env` or `.env.testing`.
+- ❌ `env('SHIPPING_KEY')` anywhere but a config file.
 
 ## Related
 
 - [laravel-routing](../laravel-routing/SKILL.md): route surfaces, `withRouting()` and route binding
 - [laravel-models](../laravel-models/SKILL.md): model structure, casts and polymorphic relations
-- [laravel-dtos](../laravel-dtos/SKILL.md): DTO test factories, including the factory-name resolver registered in `AppServiceProvider::register()`
+- [laravel-dtos](../laravel-dtos/SKILL.md): DTO test factories
+- [laravel-auth](../laravel-auth/SKILL.md): the session-version middleware on the `web` group, and Fortify's provider
 - [laravel-services](../laravel-services/SKILL.md): per-service providers, managers and facades
 - [laravel-actions](../laravel-actions/SKILL.md): what the scheduler calls
 - [laravel-exceptions](../laravel-exceptions/SKILL.md): exception reporting and rendering

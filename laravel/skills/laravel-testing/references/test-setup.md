@@ -37,8 +37,11 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -48,16 +51,33 @@ abstract class TestCase extends BaseTestCase
 
         Http::preventStrayRequests();
     }
+
+    public function createApplication(): Application
+    {
+        $app = parent::createApplication();
+
+        $database = DB::connection()->getDatabaseName();
+
+        throw_unless(
+            preg_match('/^shop_testing(_test_\d+)?$/', $database) === 1,
+            RuntimeException::class,
+            "The tests refuse to run against [{$database}]: only the test database, or a parallel copy of it, may be rebuilt.",
+        );
+
+        return $app;
+    }
 }
 ```
 
+`shop_testing` stands for the database `.env-testing` names; `_test_{token}` is the copy each parallel process makes. The guard sits in `createApplication()` because that runs inside `setUp()` before a parallel process creates its copy and before the database traits rebuild anything, so nothing has been written when it throws.
+
 Add `protected bool $seed = true;` when the app needs reference data to run.
 
-`phpunit.xml` sets the environment and nothing else, so every test setting lives in one place:
+`phpunit.xml` forces the environment and nothing else, so every test setting lives in one place. `force="true"` lets it win over an `APP_ENV` exported in the shell:
 
 ```xml
 <php>
-    <env name="APP_ENV" value="testing"/>
+    <env name="APP_ENV" value="testing" force="true"/>
 </php>
 ```
 

@@ -4,16 +4,15 @@
 
 ## Setup
 
-Four files, copied as they are:
+Three files, copied as they are:
 
 | File | Goes in | Does |
 |---|---|---|
 | [Data.php](Data.php) | `app/Data/Data.php` | The base every DTO extends; uses `HasTestFactory` |
-| [HasTestFactory.php](HasTestFactory.php) | `app/Data/Concerns/HasTestFactory.php` | Adds `testFactory()`, resolved through Laravel's factory-name resolver |
-| [DataTestFactory.php](DataTestFactory.php) | `database/factories/Data/DataTestFactory.php` | Base factory: `make()`, `collect()`, `state()` |
-| [AppServiceProvider.php](AppServiceProvider.php) | merge into `register()` of the app's provider | Sends classes ending in `Data` to `Database\Factories\Data\`, everything else to `Database\Factories\` |
+| [HasTestFactory.php](HasTestFactory.php) | `app/Data/Concerns/HasTestFactory.php` | Adds `testFactory()` |
+| [DataTestFactory.php](DataTestFactory.php) | `database/factories/Data/DataTestFactory.php` | Base factory: `make()`, `collect()`, `state()`, and `forDataClass()`, which finds a DTO's factory |
 
-The resolver replaces Laravel's own guess, so model factories resolve by class basename as well: `App\Models\Order` gives `Database\Factories\OrderFactory`.
+`forDataClass()` looks for the DTO's factory beside itself, by class basename: `App\Data\Order\CreateOrderData` gives `Database\Factories\Data\CreateOrderDataFactory`. It doesn't go through Eloquent's factory resolver, which is typed for models, so it passes Larastan at max and leaves model factories resolving as Laravel resolves them.
 
 ## Writing a factory
 

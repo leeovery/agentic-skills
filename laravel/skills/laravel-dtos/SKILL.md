@@ -172,6 +172,6 @@ Read [test-factories.md](references/test-factories.md) when the project has no D
 - [laravel-validation](../laravel-validation/SKILL.md): the Form Requests that validate before mapping
 - [laravel-controllers](../laravel-controllers/SKILL.md): where the transformer is called
 - [laravel-models](../laravel-models/SKILL.md): casting a JSON column to a Data class
-- [laravel-providers](../laravel-providers/SKILL.md): `Date::use(CarbonImmutable::class)`, and the provider that registers the DTO factory resolver
+- [laravel-providers](../laravel-providers/SKILL.md): `Date::use(CarbonImmutable::class)`
 - [laravel-services](../laravel-services/SKILL.md): the services that own their DTOs
 - [laravel-testing](../laravel-testing/SKILL.md): testing style

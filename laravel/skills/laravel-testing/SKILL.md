@@ -20,6 +20,7 @@ Every test reads the same way: a Pest `test()` named as a sentence, built from f
 - **`config([...])` to change config**, never `Config::set()`.
 - **Freeze what you assert.** `freezeTime()` before asserting a time, `freezeSecond()` when comparing with a stored timestamp (the database drops microseconds), `travelTo()` to move the clock. `Str::freezeUlids()` or `Str::freezeUuids()` before asserting a generated id. Never `Carbon::setTestNow()`.
 - **Fake only the events you assert.** `Event::fake([OrderShipped::class])`. A bare `Event::fake()` swallows every event, model events included, so listeners the code depends on stop running and the test can't tell.
+- **Tests and their helpers get the product's care.** A setup two tests share becomes a helper in `tests/Pest.php` or a factory state, and a helper that grows is refactored like any other code. A test file isn't appended to because it happens to be open ([laravel-architecture](../laravel-architecture/SKILL.md)).
 
 ## Example
 
@@ -95,7 +96,7 @@ test('can create an order', function (): void {
 - **Unauthenticated first.** The file opens with one top-level request per route, asserting `assertUnauthorized()`. Authentication runs before binding, so the id needn't exist.
 - **Then the endpoints in controller order**: index, show, store, update, destroy. Each gets its happy path, then its validation dataset test ([laravel-validation](../laravel-validation/SKILL.md)), then its failures.
 - **Request the literal URL**, `'/api/v1/orders'`, never `route()`. The URL is what clients call; a test that builds it from the route name follows a changed path instead of catching it.
-- **Sign in the way the project's tests already do.** Where the project has no helper, `actingAs($user)`.
+- **Sign in the way the project's tests already do.** Where the project has no helper, `actingAs($user)`. Under [laravel-auth](../laravel-auth/SKILL.md)'s session version, `actingAs()` alone is signed out; sign in through the helper that seeds the version.
 - **Every route's `->can()` gets a `cannot …` test** with a user who lacks the ability, asserting `assertForbidden()`. The policy's own logic is unit-tested ([laravel-policies](../laravel-policies/SKILL.md)).
 - **Assert the response and the change.** `assertJson()` with an `AssertableJson` closure for the fields the endpoint promises, then the database. A business-rule failure asserts its status and message ([laravel-exceptions](../laravel-exceptions/SKILL.md)).
 
@@ -132,17 +133,19 @@ Read [references/factories.md](references/factories.md) when writing or extendin
 
 ## Test environment
 
-- **A real database on the production engine**: a separate test database, configured in `.env-testing` ([laravel-providers](../laravel-providers/SKILL.md) owns the env templates). `phpunit.xml` sets only `APP_ENV=testing`. SQLite in memory hides the engine's differences in JSON, dates and constraints.
+- **A real database on the production engine**: a separate test database, configured in `.env-testing` ([laravel-providers](../laravel-providers/SKILL.md) owns the env templates). SQLite in memory hides the engine's differences in JSON, dates and constraints.
+- **`phpunit.xml` forces `APP_ENV=testing`, and sets nothing else.** Without `force="true"`, an `APP_ENV` exported in the shell wins, Laravel loads `.env`, and the suite runs against the dev database.
+- **The tests refuse any database but the test one.** `TestCase::createApplication()` checks the connection's database name against the test database and its parallel copies, and throws on anything else, before a parallel process copies it or a trait rebuilds it. A missing `.env.testing` would otherwise point `FastRefreshDatabase` at the dev database and wipe it.
 - **Reset with `FastRefreshDatabase`** (plannr/laravel-fast-refresh-database), applied in `tests/Pest.php`. Like `RefreshDatabase`, it wraps each test in a transaction; it re-migrates only when a migration file has changed.
 - **No real outbound requests.** `TestCase::setUp()` calls `Http::preventStrayRequests()`; once the app has a Saloon connector, `tests/Pest.php` calls `Saloon\Config::preventStrayRequests()` once, at the top, because the first doesn't catch Saloon's requests. A request with no fake then throws.
 - **The queue is `sync` in `.env-testing`**, so a dispatched job runs inline unless the test fakes the queue.
-- **Run the suite through the composer scripts**, `composer pest` or `composer pest-dirty` ([laravel-quality](../laravel-quality/SKILL.md) owns them, and the architecture test).
+- **Run the suite through the composer scripts**, `composer pest` or `composer pest-dirty` ([laravel-quality](../laravel-quality/SKILL.md) owns them, and the general architecture tests).
 
 Read [references/test-setup.md](references/test-setup.md) when the project has no `tests/Pest.php` or `TestCase` setup yet.
 
 ## Reach for these when the situation calls for it
 
-**The app needs reference data to run**, such as roles, permissions or lookup rows. Set `protected bool $seed = true;` on the `TestCase` so every test starts with it, and never recreate it in a test. `DatabaseSeeder` then seeds reference data in every environment and demo data only in `local`. `FastRefreshDatabase` checksums migration files only, so after changing a seeder delete `storage/app/migration-checksum_*.txt`.
+**The app needs reference data to run**, such as roles, permissions or lookup rows. Set `protected bool $seed = true;` on the `TestCase` so every test starts with it, and never recreate it in a test. `DatabaseSeeder`'s reference data and its `testing` branch decide what that is ([laravel-database](../laravel-database/SKILL.md)). `FastRefreshDatabase` checksums migration files only, so after changing a seeder delete `storage/app/migration-checksum_*.txt`.
 
 **Roles get different answers from the same routes.** One `describe()` per role signs in with `beforeEach()` (granting the role however the project's factories do) and lists each route with that role's status:
 
@@ -159,6 +162,8 @@ describe('permissions: viewer', function (): void {
 ```
 
 A role that may create asserts `assertUnprocessable()` on the same empty `POST`: it got past authorization, and the test needed no payload.
+
+**An endpoint returns an Inertia page.** Assert the page with `->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->component('order/show')->where('order.reference', $order->reference))`. In tests Inertia also fails when the page's file doesn't exist, so a misnamed page fails here rather than in the browser ([laravel-inertia](../laravel-inertia/SKILL.md)).
 
 **A large structure that should change only on purpose**, such as a full API response or a model's serialised attributes. `expect($response)->toMatchSnapshot()`, built from fixed values (ids, ulids, dates) so it's stable between runs. Regenerate with `--update-snapshots` only for an intended change.
 
@@ -195,3 +200,6 @@ A role that may create asserts `assertUnprocessable()` on the same empty `POST`:
 - [laravel-quality](../laravel-quality/SKILL.md) — the architecture test, composer scripts and strict types
 - [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md) — the harness a multi-tenant app uses in place of plain `FastRefreshDatabase`
 - [laravel-providers](../laravel-providers/SKILL.md) — `.env-testing` and the other env templates
+- [laravel-database](../laravel-database/SKILL.md) — seeders, and the `testing` branch `$seed = true` runs
+- [laravel-auth](../laravel-auth/SKILL.md) — signing in under the session version, takeover and enumeration tests
+- [laravel-inertia](../laravel-inertia/SKILL.md) — the pages an endpoint returns

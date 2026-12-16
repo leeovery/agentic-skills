@@ -15,7 +15,7 @@ laravel/                   # Laravel skills plugin
   .mint.toml              # Makes the plugin a mint releasable, released on its own
   release                 # Shim that runs `mint release` for this plugin
   CHANGELOG.md            # Written by mint at each of the plugin's releases
-  skills/                 # 22 Laravel skills (SKILL.md, plus references/ where needed)
+  skills/                 # 25 Laravel skills (SKILL.md, plus references/ where needed)
 nuxt/                      # Nuxt skills plugin
   agntc.json
   README.md

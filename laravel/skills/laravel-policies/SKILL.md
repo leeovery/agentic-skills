@@ -82,7 +82,7 @@ A new permission touches several places. Miss one and it works on a fresh databa
 1. The enum case.
 2. The policy method or gate that asks for it.
 3. The route's `->can()`.
-4. The grant: the seeder that builds roles for a fresh database, and a migration or deploy step that creates the permission and grants it to roles in environments already running.
+4. The grant: the seeder that builds roles for a fresh database, and a deploy step that creates the permission and grants it to roles in environments already running. Never a migration: a migration changes only the schema ([laravel-database](../laravel-database/SKILL.md)).
 5. Anything the project generates from the enum, such as test fixtures or frontend constants.
 
 ## Reach for these when the situation calls for it
@@ -135,3 +135,5 @@ That the route enforces the policy is an HTTP test (`cannot view another user's 
 - [laravel-enums](../laravel-enums/SKILL.md) — enums, including `Permission`
 - [laravel-exceptions](../laravel-exceptions/SKILL.md) — the exceptions guards throw
 - [laravel-testing](../laravel-testing/SKILL.md) — testing style and HTTP authorization tests
+- [laravel-database](../laravel-database/SKILL.md) — the role seeder, and why a grant is never a migration
+- [laravel-auth](../laravel-auth/SKILL.md) — signing the user in, before any policy asks about them
