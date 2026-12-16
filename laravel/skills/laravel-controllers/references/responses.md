@@ -63,7 +63,7 @@ trait ResponseHelpers
 }
 ```
 
-`created()` is for a payload that isn't a resource. A resource returned from `store` is already 201, because Laravel checks the model's `wasRecentlyCreated`. Errors aren't returned from here: a failed business rule is a domain exception, rendered by the exception handler ([laravel-exceptions](../../laravel-exceptions/SKILL.md)).
+`created()` is for a payload that isn't a resource. Errors aren't returned from here: a failed business rule is a domain exception, rendered by the exception handler ([laravel-exceptions](../../laravel-exceptions/SKILL.md)).
 
 ## An API resource
 
@@ -107,9 +107,7 @@ class OrderResource extends JsonResource
 }
 ```
 
-- **Backed enums and model states serialise to their value** on their own: `'state' => $this->state` emits `"paid"`.
 - **A list field is always a list.** A nullable JSON column goes out as `[]` when empty, never `null`, so clients iterate without a guard.
-- **A relation that wasn't loaded is left out**, not `null`. `whenLoaded()` drops the key, which tells the client the relation wasn't asked for rather than that it's empty.
 
 ## The date transformer
 

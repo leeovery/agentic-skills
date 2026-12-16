@@ -63,68 +63,6 @@ enum ShippingMethod: string
 **When cases carry a label or a mapped value** (a display name, an external API's code, a related enum), put it on the case as an attribute and read it with a `Has{X}` trait. The value sits next to the case it belongs to, and the trait gives every enum the same accessor. One attribute class per kind in `app/Enums/Attributes/`, one trait per kind in `app/Enums/Concerns/`:
 
 ```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Enums\Attributes;
-
-use Attribute;
-
-#[Attribute(Attribute::TARGET_CLASS_CONSTANT)]
-class Label
-{
-    public function __construct(public string $value) {}
-}
-```
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Enums\Concerns;
-
-use ReflectionEnumUnitCase;
-
-trait ReadsCaseAttributes
-{
-    /**
-     * @template T of object
-     *
-     * @param  class-string<T>  $attribute
-     * @return T|null
-     */
-    protected function caseAttribute(string $attribute): ?object
-    {
-        $attributes = (new ReflectionEnumUnitCase($this, $this->name))->getAttributes($attribute);
-
-        return ($attributes[0] ?? null)?->newInstance();
-    }
-}
-```
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Enums\Concerns;
-
-use App\Enums\Attributes\Label;
-
-trait HasLabel
-{
-    use ReadsCaseAttributes;
-
-    public function label(): string
-    {
-        return $this->caseAttribute(Label::class)?->value ?? $this->name;
-    }
-}
-```
-
-```php
 enum ShippingMethod: string
 {
     use HasLabel, HasRemoteValue;
@@ -134,35 +72,15 @@ enum ShippingMethod: string
 }
 ```
 
-`HasRemoteValue` has the same shape as `HasLabel`. An attribute can hold another enum, read the same way: `#[DefaultCarrier(Carrier::Dpd)]` and `HasDefaultCarrier::defaultCarrier()`.
+`label()` reads `#[Label]` and falls back to the case name; `HasRemoteValue` has the same shape. An attribute can hold another enum, read the same way: `#[DefaultCarrier(Carrier::Dpd)]` and `HasDefaultCarrier::defaultCarrier()`. Copy the attribute, the reading trait and `HasLabel` from [case-attributes.md](references/case-attributes.md) when the project has none yet.
 
 **When the project has [leeovery/enums](https://github.com/leeovery/enums)** (or an enum needs comparison helpers or select options), opt in per enum with its traits from `LeeOvery\Enums\Concerns`:
 
-- `Comparison`: `$method->is(ShippingMethod::NextDay)`, `->isNot()`, `->isIn(...)`, `->isNotIn(...)`. Prefer them to `===` wherever the enum has them. They also accept a raw value or case name, ignoring case (`->is('next-day')`). There are no magic `is{Case}()` calls: write the predicates you use as real methods.
-- `Dropdown`: `ShippingMethod::dropdown()` returns `[value => label]` for a select or a CLI prompt.
+- `Comparison`: prefer `->is()` and `->isIn()` to `===` wherever the enum has them.
+- `Dropdown`: `ShippingMethod::dropdown()` for a select or a CLI prompt.
 - `Attributes`: its `getAttribute()` replaces `ReadsCaseAttributes`.
 
-To feed `dropdown()` your attribute labels, `HasLabel` also uses the package's `Labels` and `Dropdown`, and overrides `labels()` keyed by **case name**. `dropdown()` looks each label up by `$case->name`. Key the map by `->value` and it silently falls back to showing case names.
-
-```php
-trait HasLabel
-{
-    use Dropdown, Labels, ReadsCaseAttributes;
-
-    /** @return array<string, string> */
-    public static function labels(): array
-    {
-        return collect(self::cases())
-            ->mapWithKeys(fn (self $case): array => [$case->name => $case->label()])
-            ->all();
-    }
-
-    public function label(): string
-    {
-        return $this->caseAttribute(Label::class)?->value ?? $this->name;
-    }
-}
-```
+To feed `dropdown()` your attribute labels, `HasLabel` also uses the package's `Labels` and `Dropdown` and overrides `labels()`; [case-attributes.md](references/case-attributes.md) has that version. Read [references/known-issues.md](references/known-issues.md) when `dropdown()` shows case names instead of labels.
 
 If the project has its own enum concerns, use their API.
 
@@ -171,10 +89,8 @@ If the project has its own enum concerns, use their API.
 - ❌ `match ($order->shipping_method) { … }` in an action, controller or view to derive something about a case. Add a method to the enum.
 - ❌ A `label()` built from a `match` over every case once cases carry labels. Use `#[Label]` on the case.
 - ❌ `getLabel()`, `getRemoteValue()`.
-- ❌ A `labels()` map keyed by `->value` alongside the package's `dropdown()`.
 - ❌ `default =>` in a `match` over the enum's own cases.
 - ❌ Presentation methods (`color()`, `icon()`) that nothing calls yet.
-- ❌ `$order->status->value === 'paid'`. Compare cases, not strings.
 - ❌ A status enum plus guards in actions checking which value it may move to next. That's a state machine.
 - ❌ A string literal for a queue, permission or flash type.
 

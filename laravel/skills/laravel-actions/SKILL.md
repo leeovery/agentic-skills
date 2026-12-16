@@ -85,18 +85,9 @@ Actions call other actions. How they get them depends on the call:
 
 Services are usually called through their facade (`Payments::refund($order)`), which reads cleanly and lets a test mock it with `shouldReceive`. Injecting the service is fine when it reads better.
 
-Composing actions runs synchronously in one process, and many multi-step processes need nothing more. When a step should retry on its own or the process must report progress, a chain or batch of jobs, each calling its action, usually covers it ([laravel-jobs](../laravel-jobs/SKILL.md)). A process that waits on outside signals or long timers is a workflow whose steps call the actions too ([laravel-workflows](../laravel-workflows/SKILL.md)).
+Composing actions runs synchronously in one process, and many multi-step processes need nothing more. When a step should retry on its own or the process must report progress, a chain or batch of jobs, each calling its action, usually covers it ([laravel-jobs](../laravel-jobs/SKILL.md)). A process that waits on outside signals or long timers is a workflow, on the engine the project chooses, whose steps call the actions too.
 
 ## Reach for these when the situation calls for it
-
-**Concurrent writes to the same record.** Re-fetch it with a lock inside the transaction and change the locked copy:
-
-```php
-return DB::transaction(function () use ($order): Order {
-    $order = Order::query()->lockForUpdate()->findOrFail($order->id);
-    // mutate $order
-});
-```
 
 **An operation over many records.** A plural sweep action iterates with `lazyById()` and dispatches one job per record. The per-record action keeps its own guard, because the record may have changed by the time its job runs.
 
@@ -188,4 +179,3 @@ test('will keep actions in the actions namespace')
 - [laravel-jobs](../laravel-jobs/SKILL.md) — jobs that wrap an action
 - [laravel-testing](../laravel-testing/SKILL.md) — testing actions
 - [laravel-event-sourcing](../laravel-event-sourcing/SKILL.md) — where the guard lives on an event-sourced model
-- [laravel-workflows](../laravel-workflows/SKILL.md) — long-running processes whose steps call actions

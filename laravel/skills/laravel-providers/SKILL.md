@@ -14,9 +14,8 @@ Application setup has two homes. `AppServiceProvider` sets the app-wide defaults
 - **Lazy loading is prevented locally.** Call `Model::preventLazyLoading($this->app->isLocal())` and report violations to Ray (or the log, where the project doesn't use Ray) rather than throwing, so you see an N+1 while you work without the page breaking. Production pays nothing.
 - **The morph map is enforced.** Use `Relation::enforceMorphMap()` and key every entry by the model's PascalCase class basename: `'Order' => Order::class`. An unmapped model then throws instead of storing its class name, and a namespace move can't orphan stored rows. A model goes in as soon as it joins any polymorphic relation, including the ones packages create: Sanctum's `tokenable`, notifications, activity or media logs.
 - **Dates are immutable.** Call `Date::use(CarbonImmutable::class)`, so `now()`, `today()` and every date cast return `CarbonImmutable`. As a result, type-hint dates as `CarbonInterface` or `CarbonImmutable`, never `Carbon`, which throws a `TypeError` on the first cast value it receives. Create dates with `now()`, `today()` or `Date::parse()`. `Carbon::parse()` returns a mutable instance.
-- **Rate limiters live in `AppServiceProvider::bootRateLimiters()`.** Every limiter goes there, including a service's own, so they're all registered on every request and in every worker.
+- **Rate limiters live in `AppServiceProvider::bootRateLimiters()`, each named by a `RateLimiterName` case.** Every limiter goes there, including a service's own, so they're all registered on every request and in every worker. A route or group applies one with `ThrottleRequests::using(RateLimiterName::Partner)`, passing the case, so the name has one spelling.
 - **Macros live in one `MacroServiceProvider`.** One place to find every method the app adds to framework classes.
-- **Debug tooling is local only.** Ray query watchers and dev-only providers are guarded by `$this->app->isLocal()` or an environment check.
 - **`bootstrap/app.php` wires booters, not closures.** `withMiddleware`, `withSchedule` and `withExceptions` each take an invokable booter. Route surfaces are registered through `withRouting()`, which [laravel-routing](../laravel-routing/SKILL.md) owns.
 - **Name every scheduled callback.** Every `->call()` gets a `->name()`. `withoutOverlapping()` and `onOneServer()` throw on an unnamed callback, and the name is what `schedule:list` shows. Follow the project's naming style, whether class names or descriptions.
 
@@ -137,7 +136,6 @@ function user(?string $guard = null): Authenticatable|User|null
 }
 ```
 
-- **Loaded by composer** through `autoload.files`, from `app/helpers.php` or wherever the project already keeps it.
 - **No `function_exists` guards.** The file loads once. A guard would hide a clash with a package function of the same name instead of failing loudly.
 - **Small, typed, snake_case, no domain logic.** Logic that changes state belongs in an action. Unit-test each helper.
 - **`environment('local', 'dev')`** is how app code checks the environment. It returns a bool when given names, and the current name when called without arguments.
@@ -154,7 +152,7 @@ function user(?string $guard = null): Authenticatable|User|null
 
 Templates are dash-named and committed. The files Laravel reads are dot-named, and `.gitignore` lists `.env` and `.env.*`, which never matches a template. There is no `.env.example`: the templates hold working values, so setup is `cp .env-local .env`.
 
-`env()` is read only in config files; everything else reads `config()`. Once `config:cache` has run, Laravel no longer loads `.env`, so `env()` anywhere else returns null in production. An arch test holds it, and config files sit outside the app's namespaces, so it never sees them:
+`env()` is read only in config files; everything else reads `config()`. An arch test holds it, and config files sit outside the app's namespaces, so it never sees them:
 
 ```php
 test('will read env only in config')
@@ -168,8 +166,6 @@ test('will read env only in config')
 
 **Fake dates passed straight into a `CarbonImmutable` parameter**, such as a value object built with `new` in a factory or test. `fake()->dateTimeBetween()` returns a mutable `DateTime`; register a Faker provider that returns `CarbonImmutable`. (laravel-data and Eloquent casts convert a `DateTime` themselves, so DTO and model factories don't need it.) Read [references/service-providers.md](references/service-providers.md).
 
-**A dev-only tool such as Telescope.** Keep it out of package discovery and `bootstrap/providers.php`, and register it from `register()` in local only. See [references/service-providers.md](references/service-providers.md).
-
 **Valet serves the app locally.** `composer dev` runs Laravel's `dev` command, which starts its own server beside the queue, the log tail and Vite. Drop that server in a `bootDevCommands()` that runs only in the console, the one place the `dev` command runs:
 
 ```php
@@ -181,18 +177,18 @@ private function bootDevCommands(): void
 }
 ```
 
-`DevCommands` is `Illuminate\Foundation\DevCommands`.
+`DevCommands` is `Illuminate\Foundation\DevCommands`. Read [references/known-issues.md](references/known-issues.md) when it misbehaves.
 
 **Scheduled tasks that can outlast their interval.** Apply `withoutOverlapping()`, or loop `$schedule->events()` at the end of the ScheduleBooter to apply it to all of them. Every callback must already be named.
 
 **A service with its own manager and facade.** It gets its own provider. [laravel-services](../laravel-services/SKILL.md) owns that recipe.
 
-**Configuring a scoped instance from `boot()`**, such as a custom driver added to a service's manager with `extend()`, or settings a package's manager takes through a `for()` method. A queue worker forgets scoped instances before every job, so a manager configured once at boot is gone before the first job runs, and the one the container builds next has none of it. Register through `$this->callAfterResolving(SmsManager::class, fn (SmsManager $manager) => $manager->extend('log', fn () => new LogSmsDriver))`: it configures every instance the container builds, and the current one if it already exists. To test it, run the worker's reset first, `app()->forgetScopedInstances()` then `Facade::clearResolvedInstances()`, and fake anything scoped after it, because the reset drops those fakes too.
+**Configuring a scoped instance from `boot()`**, such as a custom driver added to a service's manager with `extend()`. A worker rebuilds scoped instances for each job ([laravel-services](../laravel-services/SKILL.md)), so register through `$this->callAfterResolving(SmsManager::class, fn (SmsManager $manager) => $manager->extend('log', fn () => new LogSmsDriver))`, which configures every instance the container builds.
 
 ## Anti-patterns
 
-- ❌ A rate limiter, gate, route, listener or macro registered in a deferred provider's `boot()`. During a request that `boot()` runs only once one of its `provides()` services is resolved, so a gate check, a macro call or a sync-dispatched job's `RateLimited` middleware can run before its registration exists. Artisan processes load every deferred provider when they boot, queue workers and the test suite included, so neither catches it. Deferred providers only bind.
-- ❌ A scoped instance configured once in `boot()`, such as `$this->app->make(SmsManager::class)->extend(...)`. The worker drops it before the first job.
+- ❌ A rate limiter, gate, route, listener or macro registered in a deferred provider's `boot()`. It runs only once the provider's services are resolved, and the test suite loads every deferred provider, so the tests never see the gap. Deferred providers only bind.
+- ❌ A scoped instance configured once in `boot()`, such as `$this->app->make(SmsManager::class)->extend(...)`.
 - ❌ `Relation::morphMap()`, or keys like `'order'` or a full class name.
 - ❌ A `Carbon` type hint, or `Carbon::parse()` feeding a `CarbonImmutable` property.
 - ❌ `$fillable` or `$guarded` on a model.
@@ -201,7 +197,6 @@ private function bootDevCommands(): void
 - ❌ `user()` or `auth()->user()` inside an action.
 - ❌ `if (! function_exists('user'))` around an app helper.
 - ❌ A `.env.example`, or a committed `.env` or `.env.testing`.
-- ❌ `env('SHIPPING_KEY')` anywhere but a config file.
 
 ## Related
 

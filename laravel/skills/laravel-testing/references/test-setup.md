@@ -2,10 +2,6 @@
 
 What a project needs before its first test. A project that already has `tests/Pest.php` and `tests/TestCase.php` keeps them; add to them rather than replacing them.
 
-```bash
-composer require --dev pestphp/pest pestphp/pest-plugin-laravel plannr/laravel-fast-refresh-database
-```
-
 `tests/Pest.php`:
 
 ```php
@@ -22,7 +18,7 @@ SaloonConfig::preventStrayRequests();
 uses(TestCase::class, FastRefreshDatabase::class)->in('Feature', 'Unit', 'Architecture');
 ```
 
-Saloon's guard is global and adds a check each time it's called, so it runs once here rather than per test. Leave it out until the app has a Saloon connector.
+Saloon's guard runs once here, never per test. Leave it out until the app has a Saloon connector.
 
 In a multi-tenant app, `Pest.php` applies [laravel-multi-tenancy](../../laravel-multi-tenancy/SKILL.md)'s `FastRefreshDatabaseWithTenancy` in place of `FastRefreshDatabase`, never beside it.
 
@@ -69,9 +65,7 @@ abstract class TestCase extends BaseTestCase
 }
 ```
 
-`shop_testing` stands for the database `.env-testing` names; `_test_{token}` is the copy each parallel process makes. The guard sits in `createApplication()` because that runs inside `setUp()` before a parallel process creates its copy and before the database traits rebuild anything, so nothing has been written when it throws.
-
-Add `protected bool $seed = true;` when the app needs reference data to run.
+`shop_testing` stands for the database `.env-testing` names; `_test_{token}` is the copy each parallel process makes. The guard sits in `createApplication()` so it throws before anything is written.
 
 `phpunit.xml` forces the environment and nothing else, so every test setting lives in one place. `force="true"` lets it win over an `APP_ENV` exported in the shell:
 

@@ -83,11 +83,10 @@ class OrderFactory extends Factory
 }
 ```
 
-- **`definition()` is a valid row in the default state.** Every required column filled, relations from their own factories so `Order::factory()->create()` works alone. Nullable columns a state owns are listed as `null`, so the default reads as complete.
+- **`definition()` lists the nullable columns a state owns as `null`**, so the default reads as complete.
 - **A state method per model state, named as the state** (`paid()`, `shipped()`). It sets the state and every column that state implies. A state reached through another builds on it: `shipped()` calls `paid()`, so a shipped order has been paid.
 - **Variants are adjectives from the domain** (`express()`, `overdue()`); relation helpers are `with{Relation}()`, taking a count when one varies. A relation used by one test stays in that test: `->for($user)`, `->has(OrderLine::factory()->count(3), 'lines')`.
-- **`afterCreating()` for setup that needs the saved row**, such as a file in fake storage or a role granted to a user.
-- **Methods return `static`**, so they chain in any order. `fake()`, not `$this->faker`.
+- **`fake()`, not `$this->faker`.**
 - **No method for a one-off.** An attribute only one test cares about goes in that test's `create([...])`; a method earns its place when several tests describe data the same way.
 
 Register the factory on the model with `#[UseFactory(OrderFactory::class)]` ([laravel-models](../../laravel-models/SKILL.md)). DTO test factories are a different thing ([laravel-dtos](../../laravel-dtos/SKILL.md)).

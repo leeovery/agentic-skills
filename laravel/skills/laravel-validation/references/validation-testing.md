@@ -29,12 +29,6 @@ The rules and the basic shape are in [SKILL.md](../SKILL.md). This file covers s
 Pest loads dataset files before the application boots, so a factory, config or database call in a dataset runs too early and fails. `value()`, `tap()` and `with()` closures run inside `buildRequest()`, during the test:
 
 ```php
-'Product must be active' => [
-    (new RequestDataProviderItem)
-        ->attribute('items.0.product_ulid')
-        ->value(fn (): string => Product::factory()->inactive()->create()->ulid)
-        ->assertError('The selected product is invalid.'),
-],
 'Reference must be unique' => [
     (new RequestDataProviderItem)
         ->attribute('reference')
@@ -85,15 +79,6 @@ Use `with()` when a rule reads another field:
 
 `with()` data is merged over the item, so its keys win. A `with()` that supplies a complete valid payload must leave out the field under test, `fn (array $request): array => Arr::except(validOrderPayload(), ['gift_message'])`, or the case tests nothing.
 
-## Missing keys: `empty()` or `absent()`
-
-| Rule | `empty()` (key sent as `null`) | `absent()` (no key) |
-|---|---|---|
-| `required` | fails | fails |
-| `present` | passes | fails |
-| `sometimes` | its rules run | its rules are skipped |
-| `missing` | fails | passes |
-
 ## `assertNotError()`
 
 `assertNotError()` asserts that the field has no error at all. The message isn't compared; it records which rule the case proves stays quiet. The macro still asserts a 422, so the rest of the request must fail somewhere. Leave the other required fields out, and never pair `assertNotError()` with an otherwise valid payload.
@@ -127,9 +112,6 @@ Address one element by index. `data_set()` builds the surrounding structure:
 ],
 ```
 
-## Messages that catch people out
+## Whole messages
 
-- `assertError()` matches by substring, so a fragment like `'required'` passes against the wrong message. Write the whole sentence.
-- `Rule::requiredIf()` fails with the plain `required` message ("The gift message field is required."), not the `required_if` wording.
-- A nested field with no `attributes()` name reports its full path: "The items.0.quantity field must be at least 1."
-- `exists` and `Enum` both report "The selected {attribute} is invalid."
+`assertError()` matches by substring, so a fragment like `'required'` passes against the wrong message. Write the whole sentence.

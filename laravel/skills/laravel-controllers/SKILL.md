@@ -11,7 +11,7 @@ A controller is the HTTP edge of one operation. It takes the validated request a
 
 - **Gather, call one action, respond.** No writes, no business rules, no branching on domain state. Even a lone `$order->update(...)` belongs in an action ([laravel-actions](../laravel-actions/SKILL.md)).
 - **Resource methods on a singular `{Model}Controller`.** `OrderController` holds `index`, `show`, `store`, `update` and `destroy`, nothing else. A nested resource is `{Parent}{Child}Controller` (`OrderLineController`).
-- **Any other operation is an invokable controller.** A state transition or command is `{Verb}{Model}Controller` with `__invoke()` (`CancelOrderController`); a read-only view that isn't `show` is `{Model}{Noun}Controller` (`OrderHistoryController`). A custom method on a resource controller hides an operation among five others.
+- **Any other operation is an invokable controller.** A state transition or command is `{Verb}{Model}Controller` with `__invoke()` (`CancelOrderController`); a read-only view that isn't `show` is `{Model}{Noun}Controller` (`OrderHistoryController`); a page that isn't a model's `show` is `Show{Page}Controller` (`ShowDashboardController`). A custom method on a resource controller hides an operation among five others.
 - **No return types on controller methods.** The body says what comes back (a resource, a collection, a helper response) and the feature test pins the status and shape; a declared type adds nothing. This is the one exception to [laravel-quality](../laravel-quality/SKILL.md)'s return-type rule.
 - **Inject the action into the method, named after its class.** `CancelOrderAction $cancelOrderAction`, never `$action`. Parameters run form request, bound models, then the action.
 - **Build the DTO with the surface's transformer.** `CreateOrderDataTransformer::fromRequest($request)` goes straight into the action. A request array never leaves the controller ([laravel-dtos](../laravel-dtos/SKILL.md)).
@@ -91,8 +91,6 @@ public function __invoke(Order $order, CancelOrderAction $cancelOrderAction)
 
 | Endpoint | Returns |
 |---|---|
-| `show`, `update`, a transition | `OrderResource::make($order)`, 200 |
-| `store` | `OrderResource::make($order)`: 201 on its own, because the model `wasRecentlyCreated` |
 | `index` | `OrderResource::collection($query->jsonPaginate())` |
 | `destroy` | `$this->noContent()` |
 | Work handed to a queue | `$this->accepted()` |
@@ -114,8 +112,8 @@ Every index endpoint is a query class: `{Model}IndexQuery extends QueryBuilder` 
 - **The base query goes to `parent::__construct()`**, starting from `Order::query()` and eager-loading what the resource renders, usually the builder's `withRelations()` ([laravel-query-builders](../laravel-query-builders/SKILL.md)).
 - **Public names are kebab-case, aliased to columns.** `AllowedSort::field('date-created', 'created_at')`, `AllowedFilter::partial('customer-email', 'customer_email')`. Column names never leak into the URL.
 - **Always a `defaultSort()`**, so an unsorted request still pages in a stable order.
-- **A filter with logic calls a builder method.** The callback types the model's builder and stays one line. A comma in a filter value splits it into an array, so `$value` is `string|array` unless the filter can't take a list.
-- **Paginate with `jsonPaginate()`**, from spatie/laravel-json-api-paginate (install it alongside). It reads `page[number]` and `page[size]` and caps the size at the config's `max_results`.
+- **A filter with logic calls a builder method.** The callback types the model's builder and stays one line.
+- **Paginate with `jsonPaginate()`**, from spatie/laravel-json-api-paginate (install it alongside).
 
 ```php
 <?php
@@ -165,12 +163,10 @@ class OrderIndexQuery extends QueryBuilder
 
 - ❌ `OrdersController`, or `cancel()` on `OrderController`.
 - ❌ `public function store(...): OrderResource`.
-- ❌ `$this->authorize('update', $order)` in a controller method.
 - ❌ `CreateOrderData::from($request->validated())`, or `$request->all()` passed to an action.
 - ❌ `Order::query()->where(...)->paginate()` in `index()`.
 - ❌ `return parent::toArray($request);` in a resource, or `'id' => $this->id`.
 - ❌ `'createdAt' => $this->created_at`, serialised as a bare string.
-- ❌ `'customer' => CustomerResource::make($this->customer)`, lazy-loading inside the resource.
 - ❌ One resource class shared by two surfaces.
 
 ## Related

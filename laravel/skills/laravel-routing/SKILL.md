@@ -11,22 +11,18 @@ A surface is one consumer of the app: its own frontend, or a versioned public AP
 
 - **One route file per surface.** `routes/web.php` for the app's own frontend, `routes/api_v1.php` for version 1 of an API. Controllers are namespaced to match: `App\Http\Api\V1\Controllers`. A breaking API change is a new surface beside the old one ([laravel-architecture](../laravel-architecture/SKILL.md)).
 - **Surfaces are registered in the `withRouting()` callback.** One chain per surface, `Route::middleware()->domain()->prefix()->name()->group(base_path(...))` (domain only when the surface has one), with a short comment above it saying who the surface serves. The surface's prefix, name prefix and middleware sit there and nowhere else; the route file never repeats them.
-- **The callback replaces the named arguments.** With a `using` callback, Laravel ignores `web:`, `api:` and `health:`: it loads no route file and registers no `/up` route on its own. Register everything inside the callback.
-- **A surface's own middleware is a named group in the MiddlewareBooter** ([laravel-providers](../laravel-providers/SKILL.md)), stacked after the stock group: `Route::middleware(['api', 'api_v1'])`. A group used instead of `api` or `web` must list `SubstituteBindings`, or no route on the surface binds its models.
+- **A surface's own middleware is a named group in the MiddlewareBooter** ([laravel-providers](../laravel-providers/SKILL.md)), stacked after the stock group: `Route::middleware(['api', 'api_v1'])`.
 - **Authentication sits in the route file.** `Route::middleware('auth:sanctum')->group(...)` wraps the routes that need it, so a public login or token route can live in the same file.
 - **One explicit route per endpoint, never `Route::resource()`.** Each endpoint is a `Route::{verb}()` with its own `->can()` and `->name()`, so its verb, path, ability and name read together and a search finds it. Every route goes to a controller, never a closure, so the work it does sits in a class a test and a search can reach; an arch test [below](#example) holds it. The routes for one resource sit in `Route::prefix('orders')->group(...)`, nested resources included.
-- **Names are `{resource}.{action}`, singular kebab-case.** `order.show`, `order.cancel`, `order.resend-confirmation`. A nested resource is `{parent}-{child}.{action}`: `order-note.store`. Write each route's full name; the surface's prefix comes from its group, so `order.show` on the API is `api-v1.order.show`. URLs stay plural: `/orders/{order:ulid}`.
-- **Bind by the public column.** `{order:ulid}`, never the auto-increment id; [laravel-models](../laravel-models/SKILL.md) owns which column a model has. A child bound by its column is scoped to its parent: `/orders/{order:ulid}/notes/{note:ulid}` resolves through `$order->notes()`, so another order's note is a 404.
-- **Authorization lives on the route.** Every route on a surface with a permission model carries `->can()`. Never `authorize()` in a Form Request, and never `$this->authorize()` or `Gate::authorize()` in a controller. `->can()` is route middleware, so it runs before the controller and its Form Request are resolved: an unauthorized caller gets a 403, not a 422 listing what's wrong with their input, and no validation query runs. Bindings resolve first (`SubstituteBindings` outranks `Authorize`), so a missing record is still a 404.
+- **Names are `{resource}.{action}`, singular kebab-case.** `order.show`, `order.cancel`, `order.resend-confirmation`. A nested resource is `{parent}-{child}.{action}`: `order-note.store`. Write each route's full name; the surface's prefix comes from its group, so `order.show` on the API is `api-v1.order.show`. URLs stay plural: `/orders/{order:ulid}`. Routes whose names the framework or a package fixes keep those names: Fortify's, and `password.reset`, which the reset notification builds its link from.
+- **Bind by the public column.** `{order:ulid}`, never the auto-increment id; [laravel-models](../laravel-models/SKILL.md) owns which column a model has.
+- **Authorization lives on the route.** Every route on a surface with a permission model carries `->can()`. Never `authorize()` in a Form Request, and never `$this->authorize()` or `Gate::authorize()` in a controller. `->can()` is route middleware, so it runs before the controller and its Form Request are resolved: an unauthorized caller gets a 403, not a 422 listing what's wrong with their input, and no validation query runs.
 
 ## Verbs
 
 | Endpoint | Verb | Route |
 |---|---|---|
-| List, show | `GET` | `[OrderController::class, 'index']`, `'show'` |
-| Create a record | `POST` | `[OrderController::class, 'store']` |
 | Update a record | `PUT` | `[OrderController::class, 'update']` |
-| Delete a record | `DELETE` | `[OrderController::class, 'destroy']` |
 | Move an existing record to another state | `PATCH /{order:ulid}/cancel` | invokable `CancelOrderController` |
 | Trigger a side effect | `POST /{order:ulid}/resend-confirmation` | invokable `ResendOrderConfirmationController` |
 
@@ -36,8 +32,6 @@ Which work gets a resource method and which an invokable is [laravel-controllers
 
 | Route | `->can()` | The policy method receives |
 |---|---|---|
-| `index`, `store` | `->can('viewAny', Order::class)`, `->can('create', Order::class)` | the user |
-| An instance route | `->can('update', 'order')`: the string names the route parameter | the user and the order |
 | A nested list or create | `->can('create', [OrderNote::class, 'order'])` | the user and the parent order, on `OrderNotePolicy` |
 | An invokable | `->can('cancel', 'order')`: the ability is named after the controller's verb | the user and the order |
 
@@ -124,7 +118,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 });
 ```
 
-`tests/Architecture/RouteTest.php` holds every route to a controller. The routes Laravel registers itself for the local disk are closures, so they're left out by name:
+`tests/Architecture/RouteTest.php` holds every route to a controller. Routes the framework registers as closures are left out by name:
 
 ```php
 <?php
@@ -147,6 +141,8 @@ test('will route every request to a controller', function (): void {
     expect($routesToClosures)->toBe([]);
 });
 ```
+
+Read [references/known-issues.md](references/known-issues.md) when the arch test flags a route the app didn't write.
 
 ## Reach for these when the situation calls for it
 
@@ -177,7 +173,7 @@ ConditionalRouteBinder::bind('order')
         ->firstOrFail());
 ```
 
-A matched resolver replaces implicit binding entirely. Build its query on `resolveRouteBindingQuery()`, as above, so the public-id concern still turns a malformed id into a 404 before the database sees it; the route's `->withTrashed()` and parent scoping don't apply to it.
+A matched resolver replaces implicit binding entirely: the route's `->withTrashed()` and parent scoping don't apply to it.
 
 ## Anti-patterns
 
@@ -187,7 +183,7 @@ A matched resolver replaces implicit binding entirely. Build its query on `resol
 - ❌ `authorize()` in a Form Request, or `$this->authorize()` in a controller.
 - ❌ `{order}` binding the auto-increment id.
 - ❌ A version prefix, name prefix or surface middleware inside the route file, or a route file nested as `routes/api/v1.php`.
-- ❌ A custom surface middleware group without `SubstituteBindings` and not stacked on `api` or `web`.
+- ❌ A surface's middleware group used in place of `api` or `web`, not stacked after it.
 - ❌ A `Route::bind()` closure that repeats what `{order:ulid}` already does.
 - ❌ `Route::get('/status', fn () => ...)`: a route to a closure.
 

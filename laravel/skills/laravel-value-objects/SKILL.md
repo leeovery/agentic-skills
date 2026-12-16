@@ -20,24 +20,8 @@ A value object is a domain value that has rules: a coordinate, a date range, an 
 ## Example
 
 ```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Values;
-
-use App\Casts\CoordinateCast;
-use Illuminate\Contracts\Database\Eloquent\Castable;
-use InvalidArgumentException;
-use Stringable;
-
 readonly class Coordinate implements Castable, Stringable
 {
-    private const float EARTH_RADIUS_KM = 6371.0;
-
-    /** Decimal places stored, about 1cm: the precision two coordinates are compared at. */
-    private const int PRECISION = 7;
-
     public function __construct(
         public float $latitude,
         public float $longitude,
@@ -48,22 +32,12 @@ readonly class Coordinate implements Castable, Stringable
             "Latitude must be between -90 and 90, {$latitude} given.",
         );
 
-        throw_unless(
-            $longitude >= -180 && $longitude <= 180,
-            InvalidArgumentException::class,
-            "Longitude must be between -180 and 180, {$longitude} given.",
-        );
+        // the same for the longitude
     }
 
     public static function fromString(string $value): self
     {
-        throw_unless(
-            preg_match('/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/', $value, $matches),
-            InvalidArgumentException::class,
-            "\"{$value}\" is not a latitude,longitude pair.",
-        );
-
-        return new self((float) $matches[1], (float) $matches[2]);
+        // parse "latitude,longitude", throw if it doesn't match, then new self(...)
     }
 
     public static function castUsing(array $arguments): string
@@ -73,19 +47,12 @@ readonly class Coordinate implements Castable, Stringable
 
     public function equals(self $other): bool
     {
-        return round($this->latitude, self::PRECISION) === round($other->latitude, self::PRECISION)
-            && round($this->longitude, self::PRECISION) === round($other->longitude, self::PRECISION);
+        // both parts compared at the precision stored
     }
 
     public function distanceInKmTo(self $other): float
     {
-        $latitudeDelta = deg2rad($other->latitude - $this->latitude);
-        $longitudeDelta = deg2rad($other->longitude - $this->longitude);
-
-        $haversine = sin($latitudeDelta / 2) ** 2
-            + cos(deg2rad($this->latitude)) * cos(deg2rad($other->latitude)) * sin($longitudeDelta / 2) ** 2;
-
-        return self::EARTH_RADIUS_KM * 2 * asin(sqrt($haversine));
+        // behaviour that belongs to the value
     }
 
     public function __toString(): string
@@ -94,6 +61,8 @@ readonly class Coordinate implements Castable, Stringable
     }
 }
 ```
+
+Read [coordinate.md](references/coordinate.md) for the whole class when writing a value object from scratch.
 
 ## Casting onto a model
 

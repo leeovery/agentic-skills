@@ -29,13 +29,15 @@ uses(TestCase::class, FastRefreshDatabaseWithTenancy::class)->in('Feature', 'Uni
 uses(RunsInTenant::class)->in('Feature/Tenanted', 'Unit/Tenanted');
 ```
 
-- **The testing tenant must exist before the central transaction opens**, or its row rolls back after every test while its database stays. The only hook at that moment is `beginDatabaseTransaction()`, which `FastRefreshDatabase` calls once its migrations are in place. `FastRefreshDatabaseWithTenancy` uses `FastRefreshDatabase` and overrides that method; a trait's own method beats the ones it composes, so the override always runs.
-- **Never apply `FastRefreshDatabase` beside it.** Two traits defining the same methods on one test class is a fatal error. Moving the tenancy trait onto a parent test case doesn't help either: the `FastRefreshDatabase` applied to the generated test class overrides the parent's `beginDatabaseTransaction()`, so tenancy is never initialised and tenanted tests write to the central database.
-- **The marker is a trait, not a second test case.** Pest throws when a directory and a directory inside it are given different test case classes; traits added to a nested directory are merged instead. `RunsInTenant` overrides `runsInTenant()`, which `ManagesTenants` defines as `false` on `TestCase`.
+- **The testing tenant must exist before the central transaction opens**, or its row rolls back after every test while its database stays. `FastRefreshDatabaseWithTenancy` creates it in its override of `FastRefreshDatabase`'s `beginDatabaseTransaction()`.
+- **Never apply `FastRefreshDatabase` beside it, and never move the wrapper onto a parent test case.** The plain trait on the test class would override the parent's `beginDatabaseTransaction()`, and tenanted tests would write to the central database.
+- **The marker is a trait, not a second test case.** `RunsInTenant` overrides `runsInTenant()`, which `ManagesTenants` defines as `false` on `TestCase`.
+
+Read [known-issues.md](known-issues.md) when the harness misbehaves after upgrading Pest or `FastRefreshDatabase`.
 
 ## What the app needs
 
-- **`tenancy.database.drop_tenant_databases_on_migrate_fresh` is `true`.** `FastRefreshDatabase` runs `migrate:fresh` only when a file under `database/migrations` changes, tenant migrations included, or the git branch does. With this set, stancl deletes the testing tenant first, dropping its database, and the next tenanted test provisions a fresh one. Without it, the row goes and the database stays, and recreating `testing` fails because its database already exists.
+- **`tenancy.database.drop_tenant_databases_on_migrate_fresh` is `true`.** Then each `migrate:fresh` deletes the testing tenant first, dropping its database, and the next tenanted test provisions a fresh one. Without it, the row goes and the database stays, and recreating `testing` fails because its database already exists.
 - **`Tenanted/` sits directly under `tests/Feature` or `tests/Unit`.** That's where the `RunsInTenant` line looks.
 - **`TestCase::json()` matches the identification method.** The reference adds the tenant key under the configured header, for header identification. With domain identification, build request URLs on the tenant's domain instead; with path identification, put the tenant key in the path.
 
@@ -104,4 +106,4 @@ test('will dispatch one job per tenant', function (): void {
 });
 ```
 
-The expected count is read from the database, never written as a number: the testing tenant's row is committed, so a central test sees it whenever a tenanted test has run before it. `createTenant()` provisions a real tenant database, so create only as many as the test needs. Fake the queue after creating them: if the project queues its provisioning pipeline, faking first would stop the databases being created. Under `Queue::fake()` stancl adds no tenant key to the payload, so the test asserts the count, not which tenant each job belongs to.
+The expected count is read from the database, never written as a number: the testing tenant's row is committed, so a central test sees it whenever a tenanted test has run before it. `createTenant()` provisions a real tenant database, so create only as many as the test needs. Fake the queue after creating them: if the project queues its provisioning pipeline, faking first would stop the databases being created. The test asserts the count, not which tenant each job belongs to ([known-issues.md](known-issues.md)).

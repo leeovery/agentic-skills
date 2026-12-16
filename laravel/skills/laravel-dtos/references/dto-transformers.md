@@ -33,7 +33,7 @@ class OrderItemDataCollectionTransformer
 }
 ```
 
-Each child is read back through the request by index, so every value still goes through a typed helper. Pass a list straight through, `TagData::collect($request->collect('tags'))`, only when every child key is already a property name and every value is a string. Pass `$request->collect()`, not `input()`: `collect()` returns the container it's given.
+Each child is read back through the request by index, so every value still goes through a typed helper. Pass a list straight through, `TagData::collect($request->collect('tags'))`, only when every child key is already a property name and every value is a string.
 
 ## An external payload
 

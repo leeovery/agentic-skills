@@ -65,7 +65,7 @@ npx skills add leeovery/agentic-skills/laravel
 | [**laravel-controllers**](skills/laravel-controllers/) | Controllers that call one action and return JSON resources or Inertia pages; index query classes |
 | [**laravel-validation**](skills/laravel-validation/) | Form Requests that only validate, tested with endpoint datasets |
 | [**laravel-routing**](skills/laravel-routing/) | A route file per surface, explicit named routes, public-id binding, `->can()` on every route |
-| [**laravel-inertia**](skills/laravel-inertia/) | An Inertia React front end on Vite+, Wayfinder's generated routes, `<Form>` through `FormField`, shadcn left as generated |
+| [**laravel-inertia**](skills/laravel-inertia/) | Where an Inertia front end departs from Laravel's React starter kit: routes imported by name, `FormField`, server-only validation, stricter TypeScript and lint |
 | [**laravel-auth**](skills/laravel-auth/) | Sign-in that ends every session when trust changes and reveals no accounts; Socialite linking; Fortify for the flows it keeps |
 
 ### Data Layer
@@ -93,14 +93,13 @@ npx skills add leeovery/agentic-skills/laravel
 | [**laravel-multi-tenancy**](skills/laravel-multi-tenancy/) | Multi-tenant apps on stancl/tenancy v4 |
 | [**laravel-packages**](skills/laravel-packages/) | Extracting infrastructure into a package with package-tools, a shipped fake and Testbench |
 
-### Event Sourcing and Workflows
+### Event Sourcing
 
-Early: these hold the decisions made so far, and grow as the patterns are proven in production.
+Early: it holds the decisions made so far, and will be rewritten for a house event-sourcing library.
 
 | Skill | Description |
 |-------|-------------|
 | [**laravel-event-sourcing**](skills/laravel-event-sourcing/) | Aggregates that are their own state machine, with projectors and reactors, on spatie/laravel-event-sourcing |
-| [**laravel-workflows**](skills/laravel-workflows/) | Long-running processes on Durable Workflow that only sequence, each step an activity calling an action |
 
 ### Testing
 

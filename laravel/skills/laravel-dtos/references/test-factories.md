@@ -12,7 +12,7 @@ Three files, copied as they are:
 | [HasTestFactory.php](HasTestFactory.php) | `app/Data/Concerns/HasTestFactory.php` | Adds `testFactory()` |
 | [DataTestFactory.php](DataTestFactory.php) | `database/factories/Data/DataTestFactory.php` | Base factory: `make()`, `collect()`, `state()`, and `forDataClass()`, which finds a DTO's factory |
 
-`forDataClass()` looks for the DTO's factory beside itself, by class basename: `App\Data\Order\CreateOrderData` gives `Database\Factories\Data\CreateOrderDataFactory`. It doesn't go through Eloquent's factory resolver, which is typed for models, so it passes Larastan at max and leaves model factories resolving as Laravel resolves them.
+`forDataClass()` looks for the DTO's factory beside itself, by class basename: `App\Data\Order\CreateOrderData` gives `Database\Factories\Data\CreateOrderDataFactory`. It doesn't go through Eloquent's factory resolver, which is typed for models, so model factories keep resolving as Laravel resolves them.
 
 ## Writing a factory
 
@@ -55,7 +55,7 @@ class CreateOrderDataFactory extends DataTestFactory
 
 - **Keys are property names**, camelCase. `make()` passes the merged array to `CreateOrderData::from()`.
 - **Child DTOs come from their own factories**, so a change to `OrderItemData` is made in one place.
-- **Dates are date objects**, never formatted strings, so the factory never has to know the format. `make()` goes through `from()`, which formats each date with `date_format` and parses it back into the property's `CarbonImmutable`: with `DATE_ATOM` that keeps the seconds and offset and drops microseconds, so compare factory dates to the second.
+- **Dates are date objects**, never formatted strings, so the factory never has to know the format. `make()` goes through `from()`: read [known-issues.md](known-issues.md) before asserting on a factory's date.
 - **A state takes an array.** Unlike an Eloquent factory state it receives no `$attributes`, so it can't derive one value from another.
 - **The DTO links back** with `/** @see \Database\Factories\Data\CreateOrderDataFactory */`.
 

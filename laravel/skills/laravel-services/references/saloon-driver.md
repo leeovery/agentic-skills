@@ -81,8 +81,6 @@ class ShippingConnector extends Connector
 }
 ```
 
-An API that wants its key in a named header takes `new HeaderAuthenticator($this->token, 'X-Api-Key')` instead. Both are in `Saloon\Http\Auth`.
-
 ## Requests
 
 ```php
@@ -118,44 +116,7 @@ class GetShipmentRequest extends Request
 }
 ```
 
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Services\Shipping\Requests\V1;
-
-use Saloon\Contracts\Body\HasBody;
-use Saloon\Enums\Method;
-use Saloon\Http\Request;
-use Saloon\Traits\Body\HasJsonBody;
-
-class CancelShipmentRequest extends Request implements HasBody
-{
-    use HasJsonBody;
-
-    protected Method $method = Method::POST;
-
-    public function __construct(
-        private readonly string $reference,
-        private readonly string $reason,
-    ) {}
-
-    public function resolveEndpoint(): string
-    {
-        return "/shipments/{$this->reference}/cancel";
-    }
-
-    protected function defaultBody(): array
-    {
-        return [
-            'reason' => $this->reason,
-        ];
-    }
-}
-```
-
-`HasJsonBody` sets `Content-Type: application/json` on the request that uses it, which is why the connector sets no headers: a form or multipart request on the same connector needs a different one.
+`CancelShipmentRequest`, which the driver below sends, is a plain `HasJsonBody` request with nothing to map.
 
 ## Drivers
 
@@ -224,7 +185,7 @@ class NullDriver implements ShippingDriver
 
 ## Driver test
 
-The driver is built straight from the testing config, so `.env-testing` keeps `SHIPPING_DRIVER=shipping_v1` and gives it placeholder credentials. The fixture lives at `tests/Fixtures/Saloon/shipping/get_shipment.json`.
+The driver is built straight from the testing config. The fixture lives at `tests/Fixtures/Saloon/shipping/get_shipment.json`.
 
 ```php
 <?php
@@ -234,7 +195,6 @@ declare(strict_types=1);
 use App\Services\Shipping\Drivers\ShippingV1Driver;
 use App\Services\Shipping\Enums\ShipmentStatus;
 use App\Services\Shipping\Requests\V1\GetShipmentRequest;
-use Saloon\Exceptions\Request\Statuses\NotFoundException;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Laravel\Facades\Saloon;
 use Saloon\MockConfig;
@@ -257,19 +217,4 @@ test('will map a shipment', function (): void {
         ->reference->toBe('SHP-1001')
         ->status->toBe(ShipmentStatus::Delivered);
 });
-
-test('will throw when the shipment does not exist', function (): void {
-    Saloon::fake([
-        GetShipmentRequest::class => MockResponse::make(body: '', status: 404),
-    ]);
-
-    $driver = new ShippingV1Driver(
-        baseUrl: config('shipping.drivers.shipping_v1.base_url'),
-        token: config('shipping.drivers.shipping_v1.token'),
-    );
-
-    $driver->getShipment('SHP-404');
-})->throws(NotFoundException::class);
 ```
-
-`AlwaysThrowOnErrors` raises Saloon's status exception for each failure (`NotFoundException`, `ServerException`, …), all of them `RequestException`s.

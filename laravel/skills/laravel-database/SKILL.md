@@ -10,16 +10,15 @@ The development database is always rebuildable. `composer db:fresh` drops it, ru
 ## Rules
 
 - **`composer db:fresh` rebuilds the dev database at any time.** It runs `migrate:fresh --seed`. Rows added by hand to try something are fine, since they're gone at the next rebuild. Anything that must persist, such as a record a feature is tried against, goes in a seeder. The rebuild is how a changed migration or seeder reaches the dev database.
-- **Until the first deploy, a schema change edits the migration that created the table.** No migration alters a table the project made. No live database has run the old version, so there's nothing to break, and the migrations folder reads as the schema as it is, one file per table. Whether the project has deployed is in its `CLAUDE.md` or README; when neither says, ask.
-- **After the first deploy, a migration that has run is never edited.** A change is a new migration. A deployed database never runs an edited migration again, so the edit never reaches production, and a fresh build stops matching it.
+- **Until the first deploy, a schema change edits the migration that created the table.** No migration alters a table the project made. No live database has run the old version, so there's nothing to break, and the migrations folder reads as the schema as it is, one file per table. Whether the project has deployed is in its `CLAUDE.md` or README; when neither says, ask. After the first deploy, a change is a new migration.
 - **The project's own migrations have no `down()`.** Before the first deploy, `db:fresh` replaces a rollback. After it, a mistake is fixed by a new migration going forward. A `down()` is code nothing runs, so nothing tests it.
 - **A package's published migrations stay as published,** `down()` included, unless the project needs to change them. A re-publish after a package update then diffs cleanly against the old copy.
 - **A migration never moves data.** No queries, no model calls, no backfills. A migration runs again on every fresh build, long after the models and code it would lean on have changed, and a data step that fails leaves the schema half-applied. Data on a deployed database changes in a deploy step of its own.
-- **`DatabaseSeeder` has one shape.** It seeds reference data every environment needs first, such as roles and permissions. Then it returns in production. Then it runs a `match` on the environment, which calls a method per environment, and each method calls a list of focused seeders. The `match` has no `default` arm, so an environment with no branch fails loudly instead of seeding nothing; `run()` declares `@throws UnhandledMatchError`, which tells Larastan the miss is meant.
+- **`DatabaseSeeder` has one shape.** It seeds reference data every environment needs first, such as roles and permissions. Then it returns in production. Then it runs a `match` on the environment, which calls a method per environment, and each method calls a list of focused seeders. The `match` has no `default` arm, so an environment with no branch fails loudly instead of seeding nothing; `run()` declares `@throws UnhandledMatchError`, for the reason in [laravel-quality](../laravel-quality/SKILL.md)'s known issues.
 - **One seeder per kind of data.** `LocalUserSeeder`, `ProductSeeder`, `OrderSeeder`: an environment's method picks which it gets, and a seeder serves any environment that lists it.
 - **Seeders build through factories and their states, never domain actions.** `Order::factory()->for($user)->shipped()->create()`. An action carries business rules and side effects (events, mail, jobs) and changes with the domain; a factory state already knows how to build each shape ([laravel-testing](../laravel-testing/SKILL.md) owns factories).
 - **No idempotency logic in a seeder.** No `firstOrCreate()`, `updateOrCreate()` or lookup-and-delete. Seeders run once, on a fresh database: a rebuild, a test run, a new tenant. Code that guards a second run is dead weight, and it hides a seeder that runs twice.
-- **Migrations, seeders and factories get the product's care.** Review, refactor and dry them up like any other code. A seeder grows a focused seeder of its own; it isn't appended to ([laravel-architecture](../laravel-architecture/SKILL.md)).
+- **Migrations, seeders and factories get the product's care**, as [laravel-architecture](../laravel-architecture/SKILL.md) says.
 
 ## Example
 
@@ -181,7 +180,6 @@ test('will not give a migration a down method', function (string $path): void {
 - ❌ `public function down(): void` in the project's own migration.
 - ❌ `DB::table('orders')->update([...])`, a model query or a backfill in a migration.
 - ❌ `2026_03_01_000000_add_status_to_orders_table.php` before the first deploy.
-- ❌ Editing a migration a deployed database has already run.
 - ❌ `resolve(CreateOrderAction::class)(...)` in a seeder.
 - ❌ `User::query()->firstOrCreate([...])`, `updateOrCreate()`, or a delete-then-insert in a seeder.
 - ❌ A row created by hand in the dev database that a feature depends on.

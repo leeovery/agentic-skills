@@ -13,7 +13,8 @@ When a model needs query constraints that more than one caller uses, they go on 
 - **A builder, never a local scope.** No `scopeWherePaid()`. A builder method is a plain, typed method that autocompletes and can call the other constraints on the builder.
 - **Create a builder when a model needs a reusable constraint.** Not for every model, and never empty "for later". A one-off `where()` stays inline in the action or query class that uses it.
 - **One builder per model, named `{Model}Builder`.** It lives in `Builders/` beside the other classes of its kind (see [laravel-architecture](../laravel-architecture/SKILL.md)).
-- **Register it with `#[UseEloquentBuilder(OrderBuilder::class)]` on the model** (Laravel 12.19+). Below 12.19, override `newEloquentBuilder()`, as shown after the example.
+- **Register it with `#[UseEloquentBuilder(OrderBuilder::class)]` on the model.**
+- **Declare the model it builds: `/** @extends Builder<Order> */`.** The analyser and the IDE then know that `first()`, `get()` and `find()` return `Order`, not a bare `Model`.
 - **Name by what the method does.** `where*` adds a constraint: `wherePaid()`, `whereCustomer()`, `whereHasBackorderedLines()`. `with*` loads relations or adds a computed column: `withRelations()`, `withLowestBid()`.
 - **Methods compose.** A constraint built from others calls them (`whereOverdue()` calls `wherePaid()`), so each rule is written once.
 - **Type parameters as the domain types they are.** Models, enums, contracts. A related model goes through `whereBelongsTo($customer)`; never accept `Customer|int` and branch on `instanceof`.
@@ -31,12 +32,15 @@ declare(strict_types=1);
 namespace App\Builders;
 
 use App\Models\Customer;
+use App\Models\Order;
 use App\States\Order\OrderPaid;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * @extends Builder<Order>
+ *
  * @method static OrderBuilder whereState(string $column, string|array $state)
  * @method static OrderBuilder whereNotState(string $column, string|array $state)
  */
@@ -91,17 +95,7 @@ class Order extends Model
 }
 ```
 
-Below Laravel 12.19, override the method instead. `$query` stays untyped: the parent's parameter is untyped, and PHP rejects a narrower type in an override.
-
-```php
-class Order extends Model
-{
-    public function newEloquentBuilder($query): OrderBuilder
-    {
-        return new OrderBuilder($query);
-    }
-}
-```
+Read [references/known-issues.md](references/known-issues.md) when the model ignores `#[UseEloquentBuilder]`.
 
 A caller reads as a sentence:
 
@@ -117,11 +111,9 @@ Order::query()
 
 **A package adds scopes to the model**, such as spatie/laravel-model-states' `whereState()`. Declare each with `@method static OrderBuilder` on the builder, as in the example, so chains through them stay typed.
 
-**Several models share a constraint through a model concern and contract**, such as ownership. Put the constraint in a builder trait, `Builders/Concerns/IsOwnableScopes`, used by each of those models' builders. It reads the column from the model rather than hard-coding it: `$this->where($this->getModel()->getOwnedByField(), $owner->getKey())`, taking the contract (`Ownable $owner`) as its parameter.
+**Several models share a constraint**, such as ownership. Put it in a builder trait in `Builders/Concerns/`, used by each of those models' builders, so the constraint is written once.
 
 **Every query on a model must carry a constraint.** Add a global scope registered with `#[ScopedBy(...)]`, and have its `apply()` call the builder's method rather than repeat the constraint. "No local scopes" doesn't rule out global ones.
-
-**The project's PHPStan level reports missing generic types.** Add `/** @extends Builder<Order> */` to the builder. Otherwise leave it off; the `self` return types already carry the type.
 
 **An index listing filtered, sorted and paginated from request input.** That's a query class built on the builder, not a builder method; see [laravel-controllers](../laravel-controllers/SKILL.md).
 
@@ -130,6 +122,7 @@ Order::query()
 - ❌ `public function scopePaid(Builder $query)`: a local scope.
 - ❌ `Order::where('state', ...)` or `Order::wherePaid()`: no `query()`.
 - ❌ An empty builder created in case it's needed later.
+- ❌ A builder with no `@extends Builder<Order>`.
 - ❌ `wherePlacedBetween(Carbon $from, Carbon $to)`.
 - ❌ `whereCustomer(Customer|int $customer)` with an `instanceof` branch.
 - ❌ `whereHas('lines', function ($query) { ... })`: an untyped closure.
