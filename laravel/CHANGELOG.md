@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-16
+
+Laravel skills now hold only the house's preferences, with version-bound workarounds moved to dated known-issues files.
+
+💥 Breaking
+- `laravel-workflows` skill removed — the Durable Workflow engine is no longer the house's pick, and the skills that pointed to it now say a workflow runs on whichever engine the project chooses.
+
+✨ Added
+- Row-level security guidance for a single shared Postgres tenant database — a restricted role, policies written in one transaction, grants last, and a test harness and schema test for it.
+- Sign-up, reset-link and reset flows are rate limited, answer a throttled form with an error on `email`, and report a taken email beside the form's other errors, with the database's unique index as the last word.
+- A project-owned queue tenancy bootstrapper that returns the worker to central after every attempt, released retries and `queue:retry` included.
+- Dated `references/known-issues.md` files across the skills, each saying what was seen, on which versions, and how to tell it's fixed.
+- Guidance to read unvalidated input strictly, since `?email[]=x` would otherwise cause a 500.
+- `composer dev` guidance for Valet that skips Laravel's own server.
+- Builders now declare `@extends Builder<Model>`, so `first()`, `get()` and `find()` are typed.
+
+🔧 Changed
+- `laravel-inertia` is now the house's departures from the React starter kit rather than a full setup, with stricter TypeScript and lint.
+- `laravel-inertia` references ship as markdown code blocks, and lint and format skip `.agntc` and `.claude`, so installed skills no longer fail a project's type-aware lint.
+- Sign-up and password reset in `laravel-auth` now follow the app's own flows, with shorter references and Fortify's page-route table moved to known issues.
+- Skills cut restated framework docs, one project's code, and version workarounds, keeping each house choice with its reason.
+- `laravel-multi-tenancy` is reorganised around database-per-tenant or row-level-security modes with one identification method, and the job rule is updated to the project's queue bootstrapper.
+
+🐛 Fixed
+- `DatabaseSeeder` now declares `@throws UnhandledMatchError`, so a `match` with no default arm passes Larastan level 8.
+- Translated `->throws()` messages are asserted with `expect()->toThrow()`, since Pest evaluates `->throws()` arguments before the app boots.
+- Queued jobs released for a retry no longer leave a worker in the previous tenant.
+
 ## [0.2.10] - 2026-12-16
 
 Laravel skills gain sign-in that ends every session when trust changes and reveals no accounts, plus an Inertia front end and a rebuildable dev database.
