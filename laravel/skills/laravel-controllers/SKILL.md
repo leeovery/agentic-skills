@@ -18,6 +18,7 @@ A controller is the HTTP edge of one operation. It takes the validated request a
 - **The acting user is `user()`, passed in.** When the operation depends on who's acting, the controller passes `user()` to the action ([laravel-providers](../laravel-providers/SKILL.md) defines the helper).
 - **No authorization in the controller.** The route carries `->can()` ([laravel-routing](../laravel-routing/SKILL.md) owns that rule). Never `$this->authorize()` or a `Gate` check; the base controller doesn't use `AuthorizesRequests`, so the call doesn't exist.
 - **Validation is the form request's.** Type-hint it; never `$request->validate()` in the method ([laravel-validation](../laravel-validation/SKILL.md)).
+- **Input no form request validated is read strictly.** A query parameter on a page's `GET`, or a callback's parameter, is `$request->string('email', strict: true)->value()`. Unvalidated input can arrive as an array (`?email[]=x`); strict mode returns the default for it, where a plain `string()` or a cast fails with a 500. Validated input keeps the typed helpers and `input()` ([laravel-dtos](../laravel-dtos/SKILL.md)).
 - **A read with no rules needs no action.** `show` returns the bound model's resource, loading what it renders with `loadMissing()`. `index` is a query class. A read that computes, caches or calls a service is a `Get…Action`.
 - **Extend the app's base controller.** `App\Http\Controllers\Controller` uses the response helpers trait and nothing else.
 

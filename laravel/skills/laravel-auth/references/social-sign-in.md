@@ -166,7 +166,7 @@ class FindOrCreateUserFromGoogleAction
 ```
 
 - A verified account with the same email links and keeps its password and sessions: its owner proved the address already.
-- `withSavepointIfNeeded()` matters when the insert runs inside an open transaction (a test's, or a caller's): Postgres aborts the whole transaction on a failed insert unless it was inside a savepoint, and the second `find()` would fail with it.
+- `withSavepointIfNeeded()` matters when the insert runs inside an open transaction (a test's, or a caller's): Postgres aborts the whole transaction on a failed insert unless it was inside a savepoint, and the second `find()` would fail with it. Sign-up's `CreateUserAction` catches the same way, and turns the refusal into a field error instead ([fortify.md](fortify.md)).
 
 ## The exception
 
@@ -271,7 +271,7 @@ class GoogleCallbackController extends Controller
             return null;
         }
 
-        throw_if($request->filled('error'), GoogleSignInException::failedToSignInAtGoogle($request->string('error')->value()));
+        throw_if($request->filled('error'), GoogleSignInException::failedToSignInAtGoogle($request->string('error', strict: true)->value()));
 
         try {
             return Socialite::driver('google')->user();
@@ -291,12 +291,12 @@ Route::middleware('guest')->prefix('auth/google')->group(function (): void {
     Route::get('/', RedirectToGoogleController::class)
         ->name('google.redirect');
     Route::get('/callback', GoogleCallbackController::class)
-        ->middleware('throttle:google-sign-in')
+        ->middleware(ThrottleRequests::using(RateLimiterName::GoogleSignIn))
         ->name('google.callback');
 });
 ```
 
-The credentials live in `config/services.php` under `google` (`client_id`, `client_secret`, `redirect`).
+`RateLimiterName::GoogleSignIn` limits the callback per IP (`Limit::perMinute(30)->by($request->ip())`), beside the forms' limiters in [fortify.md](fortify.md). The credentials live in `config/services.php` under `google` (`client_id`, `client_secret`, `redirect`).
 
 ## Tests
 

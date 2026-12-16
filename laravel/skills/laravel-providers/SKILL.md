@@ -170,6 +170,19 @@ test('will read env only in config')
 
 **A dev-only tool such as Telescope.** Keep it out of package discovery and `bootstrap/providers.php`, and register it from `register()` in local only. See [references/service-providers.md](references/service-providers.md).
 
+**Valet serves the app locally.** `composer dev` runs Laravel's `dev` command, which starts its own server beside the queue, the log tail and Vite. Drop that server in a `bootDevCommands()` that runs only in the console, the one place the `dev` command runs:
+
+```php
+private function bootDevCommands(): void
+{
+    if ($this->app->runningInConsole()) {
+        DevCommands::except('server');
+    }
+}
+```
+
+`DevCommands` is `Illuminate\Foundation\DevCommands`.
+
 **Scheduled tasks that can outlast their interval.** Apply `withoutOverlapping()`, or loop `$schedule->events()` at the end of the ScheduleBooter to apply it to all of them. Every callback must already be named.
 
 **A service with its own manager and facade.** It gets its own provider. [laravel-services](../laravel-services/SKILL.md) owns that recipe.
