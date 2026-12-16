@@ -16,10 +16,11 @@ A policy answers one question: may this user do this to this kind of record? It 
 - **Early returns, ending on the permission.** A check with more than one condition is a run of `if (…) { return false; }`, closing on `return $user->can(...)`; not one long `&&` chain.
 - **Return `bool`.** A denial needs no message: it's a 403. A rule that needs explaining is a state rule, and its exception explains it.
 - **Abilities are named after what they protect.** Resource abilities keep Laravel's names (`viewAny`, `view`, `create`, `update`, `delete`). Any other ability is the verb of the action it guards: `cancel` for `CancelOrderAction`.
-- **`viewAny` doesn't filter.** It says whether the user may list orders at all. Which orders they see is a constraint on the listing's query ([laravel-query-builders](../laravel-query-builders/SKILL.md)).
 - **Permission cases are `{Verb}{Subject}`; values are `'{verb} {subject}'`,** subject kebab-cased: `CancelOrders = 'cancel orders'`, `ViewAllOrders = 'view all-orders'`. The space is the one departure from [laravel-enums](../laravel-enums/SKILL.md)' kebab-case values. A value is a stored permission name that roles are granted by, so it never changes once deployed.
-- **Wire the policy with `#[UsePolicy]` on the model** (Laravel 12.18+; [laravel-models](../laravel-models/SKILL.md) owns the attribute). Below 12.18, auto-discovery finds `App\Policies\OrderPolicy` by name; a policy outside that convention is registered with `Gate::policy()` in a provider's `boot()`.
-- **Routes call policies.** Every route on a surface with a permission model carries `->can()`, and nothing calls `authorize()`. [laravel-routing](../laravel-routing/SKILL.md) owns the rule.
+- **Wire the policy with `#[UsePolicy]` on the model** ([laravel-models](../laravel-models/SKILL.md) owns the attribute).
+- **Routes call policies** through `->can()`, as [laravel-routing](../laravel-routing/SKILL.md) says; nothing calls `authorize()`.
+
+Read [references/known-issues.md](references/known-issues.md) when `#[UsePolicy]` or a policy's stub misbehaves.
 
 ## Example
 
@@ -122,10 +123,7 @@ That the route enforces the policy is an HTTP test (`cannot view another user's 
 - ❌ A string ability or permission: `$user->can('cancel orders')`.
 - ❌ `$user->hasRole(...)` in a policy.
 - ❌ Raw key comparison for ownership: `$order->user_id === $user->id`.
-- ❌ `$this->authorize()` in a controller, or an `authorize()` method on a Form Request.
-- ❌ `use HandlesAuthorization`: a leftover from the old `make:policy` stub, needed only for `allow()`/`deny()`.
-- ❌ Relying on `viewAny` to hide other users' records from a listing.
-- ❌ Renaming a deployed permission's value without migrating its grants.
+- ❌ Renaming a deployed permission's value: roles hold their grants by it.
 
 ## Related
 

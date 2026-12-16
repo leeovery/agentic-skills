@@ -154,7 +154,7 @@ class OrderProjector extends Projector
 }
 ```
 
-`CancelOrderAction` is the one line in the rules above. A reactor looks like a projector, extending `Reactor`; [laravel-workflows](../laravel-workflows/SKILL.md) shows one starting a workflow.
+`CancelOrderAction` is the one line in the rules above. A reactor looks like a projector, extending `Reactor`.
 
 ## Anti-patterns
 
@@ -174,4 +174,3 @@ class OrderProjector extends Projector
 - [laravel-models](../laravel-models/SKILL.md) — the read models, casts and the `HasUuid` concern
 - [laravel-enums](../laravel-enums/SKILL.md) — the state enum and its capability methods
 - [laravel-routing](../laravel-routing/SKILL.md) — permission on the route with `->can()`
-- [laravel-workflows](../laravel-workflows/SKILL.md) — long-running processes over event-sourced models

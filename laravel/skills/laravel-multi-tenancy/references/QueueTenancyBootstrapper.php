@@ -50,8 +50,8 @@ class QueueTenancyBootstrapper extends BaseQueueTenancyBootstrapper
     }
 
     /**
-     * A sync job runs inside its caller, already in the tenant its payload names. Ending tenancy after it would take
-     * the caller out of its tenant and drop its open transaction, and Laravel 12's sync queue fires no JobAttempted.
+     * A sync job runs inside its caller, already in the tenant its payload names. The sync queue fires JobAttempted
+     * too, and ending tenancy after it would take the caller out of its tenant and drop its open transaction.
      */
     private static function runsOnAWorker(object $job): bool
     {

@@ -1,32 +1,19 @@
 # vite.config.ts
 
-`vite.config.ts`, at the project root. Merge it into the project's own; keep its strict lint options and its ignore patterns. It ships as a code block so that a project's own lint and type check never read it as source.
+The house's changes to the starter kit's `vite.config.ts`. Merge each block into the kit's own; the kit's other settings stay as they are.
 
 ```ts
-import inertia from '@inertiajs/vite';
-import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import babel from '@rolldown/plugin-babel';
-import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
-import laravel from 'laravel-vite-plugin';
-import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
-    // Lazy, so `vp check` and `vp staged` read the config without starting Laravel's or Wayfinder's plugin.
     plugins: lazyPlugins(() => [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
-            refresh: true,
-        }),
-        inertia(),
+        // ...the kit's laravel() and inertia()
         react(),
         babel({ presets: [reactCompilerPreset()] }),
         tailwindcss(),
         wayfinder({ actions: false }),
     ]),
-    resolve: {
-        tsconfigPaths: true,
-    },
     lint: {
         plugins: ['typescript', 'unicorn', 'oxc', 'import', 'react', 'jsx-a11y', 'vitest'],
         categories: {
@@ -61,8 +48,11 @@ export default defineConfig({
             'vitest/no-conditional-in-test': 'error',
             'vitest/no-identical-title': 'error',
         },
-        // agntc installs skills here, their references included: not the project's source.
-        ignorePatterns: ['.agntc/**', '.claude/**'],
+        ignorePatterns: [
+            // ...the kit's patterns, without 'resources/js/components/ui/*'
+            '.agntc/**',
+            '.claude/**',
+        ],
         jsPlugins: [
             { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
             { name: 'testing-library', specifier: 'eslint-plugin-testing-library' },
@@ -98,19 +88,20 @@ export default defineConfig({
             },
         ],
         options: {
-            typeAware: true,
+            // ...the kit's typeAware and denyWarnings
             typeCheck: true,
-            denyWarnings: true,
         },
     },
     fmt: {
         printWidth: 100,
-        tabWidth: 4,
-        singleQuote: true,
-        sortTailwindcss: {
-            stylesheet: 'resources/css/app.css',
-        },
-        ignorePatterns: ['**/*.md', '.agntc/**', '.claude/**'],
+        ignorePatterns: [
+            // ...the kit's patterns, 'resources/js/components/ui/*' among them
+            '**/*.md',
+            '.agntc/**',
+            '.claude/**',
+        ],
     },
 });
 ```
+
+The shadcn override's four rules are the ones its components trip today; [known-issues.md](known-issues.md) says how to tell when one can go back on.

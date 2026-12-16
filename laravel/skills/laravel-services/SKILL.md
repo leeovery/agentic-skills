@@ -32,8 +32,8 @@ tests/Fixtures/Saloon/shipping/
 - **Drivers implement the service's contract.** `Contracts/{Name}Driver`. Methods take and return typed values and DTOs, never a Saloon `Response` or a raw payload array, so callers can't tell one driver from another.
 - **One driver per API version.** `ShippingV1Driver`, config key `shipping_v1`, requests in `Requests/V1/`. A new API version is a new driver beside the old one, switched by config.
 - **Config in `config/{name}.php`.** A `default` read from `{NAME}_DRIVER` and one `drivers` entry per driver. The manager passes the values into the driver's constructor as named arguments; a driver never calls `config()`, so a test can build it directly.
-- **Every integration has a `NullDriver`.** It returns empty but valid results and does nothing else. Local work that shouldn't reach the API sets `SHIPPING_DRIVER=null`. `env()` reads that value as PHP `null`, so `getDefaultDriver()` falls back to `'null'`. It isn't the test driver: see Testing.
-- **One deferred provider per service, and it only registers.** `scoped()` the manager, alias it to `'{name}-manager'`, and list both in `provides()`. Scoped gives one manager per request or job, shared by the facade and anything that injects it, so a driver keeps its connector for that request or job; the queue worker forgets it before the next. Its `boot()` stays empty: during a request a deferred provider boots only once the manager is resolved, so the service's rate limiter goes in `AppServiceProvider::bootRateLimiters()` with the rest, and anything that configures the scoped manager goes through `callAfterResolving()` ([laravel-providers](../laravel-providers/SKILL.md)).
+- **Every integration has a `NullDriver`.** It returns empty but valid results and does nothing else. Local work that shouldn't reach the API sets `SHIPPING_DRIVER=null`, which `env()` reads as PHP `null`, so `getDefaultDriver()` falls back to `'null'`. It isn't the test driver: see Testing.
+- **One deferred provider per service, and it only registers.** `scoped()` the manager, alias it to `'{name}-manager'`, and list both in `provides()`. Scoped gives one manager per request or job, shared by the facade and anything that injects it, so a driver keeps its connector for that request or job; the queue worker resets scoped instances before the next job. Its `boot()` stays empty, because a deferred provider boots only once the manager is resolved: the service's rate limiter goes in `AppServiceProvider::bootRateLimiters()` with the rest, and anything that configures the scoped manager goes through `callAfterResolving()` ([laravel-providers](../laravel-providers/SKILL.md)).
 - **The facade resolves the alias and mixes in the contract.** `getFacadeAccessor()` returns `'shipping-manager'`, and `@mixin ShippingDriver` gives every driver method to the IDE with no `@method` list to keep in step. Actions call it, `Shipping::cancelShipment(...)`, or inject the service where that reads better ([laravel-actions](../laravel-actions/SKILL.md)).
 - **Saloon for HTTP.** One connector per API in `Connector/`, one request class per endpoint in `Requests/`. Never `Http::` or a hand-built Guzzle client in a driver.
 - **The connector throws on failure.** `use AlwaysThrowOnErrors`, so every 4xx and 5xx raises Saloon's `RequestException`. Never check `$response->failed()` by hand.
@@ -126,7 +126,7 @@ class Shipping extends Facade
 }
 ```
 
-The provider is listed in `bootstrap/providers.php`. Read [references/saloon-driver.md](references/saloon-driver.md) when writing a driver, its config, connector and requests, or its tests.
+Read [references/saloon-driver.md](references/saloon-driver.md) when writing a driver, its config, connector and requests, or its tests.
 
 An internal single-class service gets the same facade with its class as the accessor, written fully qualified because the facade shares its short name: `\App\Services\PasswordGenerator\PasswordGenerator::class`. The container builds it, so it needs no provider. When its constructor needs config, bind it in its own deferred provider and alias it like a manager.
 
@@ -135,12 +135,11 @@ An internal single-class service gets the same facade with its class as the acce
 | What's under test | How |
 |---|---|
 | A driver | Build it with the testing config, then `Saloon::fake([GetShipmentRequest::class => MockResponse::fixture('shipping/get_shipment')])` |
-| A failure | `MockResponse::make(body: '', status: 404)` and `->throws(NotFoundException::class)` |
 | Code that calls the facade | `Shipping::shouldReceive('cancelShipment')->once()` |
-| Code that injects the manager | `mock(ShippingManager::class)->shouldReceive('cancelShipment')->once()`: a facade mock replaces only the `'shipping-manager'` alias, so an injected manager would still be the real one |
+| Code that injects the manager | `mock(ShippingManager::class)->shouldReceive('cancelShipment')->once()` |
 
-- **Fixtures are real responses.** `MockResponse::fixture()` records the response when its file is missing; record each one once against the API and commit it under `tests/Fixtures/Saloon/{name}/`. Call `MockConfig::throwOnMissingFixtures()` in the driver test so a missing fixture fails instead of reaching the API.
-- **No stray requests.** Call `Saloon\Config::preventStrayRequests()` once, at the top of `tests/Pest.php`, so a Saloon request with no fake throws. It registers a global check each time it's called, so calling it per test in `setUp()` piles them up. `Http::preventStrayRequests()` doesn't catch it, even through Saloon's Laravel HTTP sender, which builds its request outside the factory's stray-request check.
+- **Fixtures are real responses.** Record each one once against the API with `MockResponse::fixture()` and commit it under `tests/Fixtures/Saloon/{name}/`. Call `MockConfig::throwOnMissingFixtures()` in the driver test so a missing fixture fails instead of reaching the API.
+- **No stray requests.** A Saloon request with no fake throws, through the guard [laravel-testing](../laravel-testing/SKILL.md) sets once for the suite.
 - **`.env-testing` keeps the real driver**, with placeholder credentials, because the driver tests build it from that config. Nothing else reaches it: callers mock the facade.
 
 More in [laravel-testing](../laravel-testing/SKILL.md).
@@ -151,9 +150,9 @@ More in [laravel-testing](../laravel-testing/SKILL.md).
 
 **An API that issues short-lived tokens.** Fetch the token in the connector's `boot()` and keep it and its expiry on the connector. Return early for the token request itself, which boots too. The scoped driver holds one connector for the request or job, so every call in it reuses the token; a token that must outlive that goes in the cache, keyed by its expiry.
 
-**A slow endpoint.** `use HasTimeout` on the connector, set `$connectTimeout` and `$requestTimeout` (seconds), and add a comment saying why those numbers.
+**A slow endpoint.** Raise the connector's timeouts, with a comment saying why those numbers.
 
-**Transient failures.** Set `$tries` and `$retryInterval` (milliseconds) on the connector or the request. `sendAndRetry()` is deprecated in Saloon v3. Leave retries off when the caller is a queued job that already retries, or each job attempt multiplies them.
+**Transient failures.** Retry on the connector or the request. Leave retries off when the caller is a queued job that already retries, or each job attempt multiplies them. Read [references/known-issues.md](references/known-issues.md) when Saloon's retries misbehave.
 
 **A response that rarely changes.** Cache it in the `Fetch…Action` that calls the service, never in the driver, so the cache key and lifetime sit with the code that decides them.
 
@@ -166,7 +165,6 @@ More in [laravel-testing](../laravel-testing/SKILL.md).
 - ❌ A rate limiter, gate, listener or macro in a per-service provider's `boot()`.
 - ❌ `SHIPPING_DRIVER=null` in `.env-testing`, or a driver test with no fake that calls the real API.
 - ❌ Hand-kept `@method static` lines on an app facade.
-- ❌ `$connector->sendAndRetry(...)`.
 
 ## Related
 

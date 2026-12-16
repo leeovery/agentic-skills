@@ -11,10 +11,10 @@ Structured data that crosses a layer boundary, such as an operation's input, tra
 
 - **Extend `App\Data\Data`, never Spatie's class.** The base adds `testFactory()` and `has('prop')`, which is false for null, `Optional` or an empty Collection. Copy [Data.php](references/Data.php).
 - **Name for what it carries.** `{Verb}{Entity}Data` for an operation's input (`CreateOrderData`), `{Entity}Data` for an entity's shape, `{Descriptor}{Entity}Data` for a part (`ShippingAddressData`). They live in `app/Data/`; a DTO only one service uses lives in `app/Services/{Name}/Data/`.
-- **Promoted, typed constructor properties.** A list is a `Collection` with `/** @var Collection<int, OrderItemData> */` above the parameter: laravel-data reads that to build the children. Dates are `CarbonImmutable`.
+- **Promoted, typed constructor properties.** A list is a `Collection` with `/** @var Collection<int, OrderItemData> */` above the parameter. Dates are `CarbonImmutable`.
 - **Map with typed request helpers.** `$request->date()`, `->enum()`, `->boolean()`, `->integer()`, `->collect()`, `->input('tags', [])`. Values arrive already typed, so laravel-data never has to cast a raw request string.
 - **Map names by hand.** snake_case input goes to camelCase properties key by key. No `#[MapInputName]` or mapper attributes on a DTO filled from a request: the transformer is the one place a reader sees which key lands where.
-- **Validation is the Form Request's; laravel-data's is off.** Set `validation_strategy` to `disabled` (see Configuration). Left at the default, `CreateOrderData::from($request)` runs laravel-data's pipeline over the raw request before calling your creation method: rules inferred from camelCase properties meet snake_case input, and a request the Form Request passed fails with a 422.
+- **Validation is the Form Request's; laravel-data's is off.** Set `validation_strategy` to `disabled` (see Configuration), so input the Form Request passed is never validated a second time against rules inferred from the DTO's properties.
 - **Usually, a transformer per surface.** `App\Data\Transformers\{Surface}\{Dto}Transformer`, the surface mirroring `App\Http\{Surface}` (`Api\V1`, `Web`), with one `fromRequest()` that type-hints the surface's Form Request. Each surface's mapping stays separate and explicit: a V2 API maps into the same DTO without touching V1. A transformer that returns a list is `{Item}DataCollectionTransformer`, returning `Collection<int, ItemData>`. This is the usual choice, not an absolute one; the alternative follows.
 - **A model is mapped explicitly too.** Write a `fromModel()` (or a transformer), never a bare `OrderData::from($order)`. The model normaliser matches attributes by name, so snake_case columns miss camelCase properties and nullable ones arrive as null without complaint.
 - **Transformers only map.** No writes, events or business rules. Those belong in the action that takes the DTO.
@@ -85,7 +85,7 @@ The controller hands `CreateOrderDataTransformer::fromRequest($request)` to the 
 
 ## The alternative: a creation method on the DTO
 
-laravel-data sends `CreateOrderData::from($x)` to any public static `from…` method whose parameter accepts `$x`. Build inside it with `new self(...)` and the same typed helpers:
+A public static `from{Source}()` method on the DTO builds with `new self(...)` and the same typed helpers:
 
 ```php
 class CreateOrderData extends Data
@@ -95,16 +95,7 @@ class CreateOrderData extends Data
     public static function fromCreateOrderRequest(CreateOrderRequest $request): self
     {
         return new self(
-            customerEmail: $request->input('customer_email'),
-            deliveryDate: $request->date('delivery_date'),
-            priority: $request->enum('priority', OrderPriority::class, OrderPriority::Standard),
-            isGift: $request->boolean('is_gift'),
-            items: $request->collect('items')->keys()->map(
-                fn (int $index): OrderItemData => new OrderItemData(
-                    productUlid: $request->string("items.{$index}.product_ulid")->value(),
-                    quantity: $request->integer("items.{$index}.quantity"),
-                ),
-            ),
+            // the transformer's mapping, line for line
         );
     }
 }
@@ -130,7 +121,9 @@ return [
 ```
 
 - **`validation_strategy` is the switch**, not an override of `pipeline()` on the base class. One config line covers every creation path, and a hand-copied pipe list silently drops any pipe the package adds in an upgrade.
-- **`date_format` is what DTOs write dates as**, in `toArray()`, JSON and Data-cast model columns, and what they parse back. A transformer's dates never reach it: it calls the constructor with what `$request->date()` parsed. Anything filled through `from()` does, test factories included: laravel-data formats a date object with the first entry and parses it back, so that entry must be a full date-time with its offset. `DATE_ATOM` keeps the seconds and timezone and drops microseconds.
+- **`date_format` is `DATE_ATOM`**, a full date-time with its offset. It is what DTOs write dates as, in `toArray()`, JSON and Data-cast model columns, and what they parse back.
+
+Read [references/known-issues.md](references/known-issues.md) when a date filled through `from()` comes back changed.
 
 ## Test factories
 
@@ -150,8 +143,6 @@ Read [test-factories.md](references/test-factories.md) when the project has no D
 
 **A service's API returns uniformly cased payloads.** The response DTO, in `app/Services/{Name}/Data/`, may take a class-level `#[MapInputName(SnakeCaseMapper::class)]` and fill with `ProductData::collect($response->collect('data'))`. Nothing is renamed by hand, so there's no mapping for a transformer to make explicit.
 
-**Dates arrive as strings in a format other than `date_format`**, such as an external payload filled with `from()`. Make `date_format` a list: `[DATE_ATOM, 'd/m/Y']`. The first entry stays the output format; every entry is tried on input.
-
 **A value must be normalised the same way however the DTO is built**, such as a trimmed, lower-cased email. Put it in a formatter, `App\Data\Formatters\EmailFormatter::format(string $email): string`, and apply it in the constructor body: `$this->customerEmail = EmailFormatter::format($this->customerEmail);`. The property can't then be `readonly`.
 
 ## Anti-patterns
@@ -160,7 +151,6 @@ Read [test-factories.md](references/test-factories.md) when the project has no D
 - ❌ `'deliveryDate' => $request->input('delivery_date')`, leaving laravel-data to cast a raw string.
 - ❌ `#[MapInputName(SnakeCaseMapper::class)]` on a DTO filled from a request.
 - ❌ Validation attributes or a `rules()` method on a Data class.
-- ❌ `OrderItemData::collect($request->input('items'))` into a `Collection` property. `collect()` returns the container it's given, so an array in is an array out and the constructor throws a `TypeError`. Pass `$request->collect('items')`.
 - ❌ `class CreateOrderData extends \Spatie\LaravelData\Data`.
 - ❌ `public static function fromRequest(Request $request)` as a creation method on the DTO.
 - ❌ A write, event or business rule inside a transformer.

@@ -1,6 +1,4 @@
-# Service providers: dates in factories and local-only tools
-
-## Fake dates as `CarbonImmutable`
+# Service providers: fake dates as `CarbonImmutable`
 
 `fake()->dateTimeBetween()` returns a mutable `\DateTime`, which a `CarbonImmutable`-typed property rejects. Register a Faker provider that converts the value.
 
@@ -75,46 +73,3 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 The guard is needed. Laravel defines `fake()` only when Faker is installed, and a production install with `--no-dev` leaves it out.
-
-## Local-only dev tools
-
-A tool such as Telescope runs in local only. Keep it out of package discovery in `composer.json`:
-
-```json
-"extra": {
-    "laravel": {
-        "dont-discover": ["laravel/telescope"]
-    }
-}
-```
-
-Leave it and the app's own `TelescopeServiceProvider` out of `bootstrap/providers.php`, and register both from `AppServiceProvider::register()`:
-
-```php
-<?php
-
-declare(strict_types=1);
-
-namespace App\Providers;
-
-use Illuminate\Support\ServiceProvider;
-use Laravel\Telescope\TelescopeServiceProvider as TelescopePackageServiceProvider;
-
-class AppServiceProvider extends ServiceProvider
-{
-    public function register(): void
-    {
-        $this->registerTelescope();
-    }
-
-    private function registerTelescope(): void
-    {
-        if ($this->app->environment('local')) {
-            $this->app->register(TelescopePackageServiceProvider::class);
-            $this->app->register(TelescopeServiceProvider::class);
-        }
-    }
-}
-```
-
-Schedule `telescope:prune` with `->environments(...)` set to wherever Telescope runs.

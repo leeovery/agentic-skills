@@ -4,10 +4,10 @@ Read when the domain stores, calculates or displays amounts of money.
 
 ## Rules
 
-- **moneyphp/money's `Money` is the value.** It holds an integer amount in minor units with its currency, and has arithmetic, comparison and allocation built in (`add()`, `subtract()`, `multiply()`, `allocate()`, `equals()`, `greaterThan()`). Don't wrap it in an app `Money` class or hand-roll the arithmetic: floats lose pennies, and a wrapper only re-exposes the same API.
-- **Every `Money` is built by one `MoneyFactory`.** The conversion between what people type (`19.99`) and minor units (`1999`) then lives in one place. Decimals are parsed as strings by moneyphp's `DecimalMoneyParser`, never multiplied by 100: `19.99 * 100` is `1998.9999…` in floating point.
+- **moneyphp/money's `Money` is the value.** Never an app `Money` class wrapping it or hand-rolled arithmetic: a wrapper only re-exposes the same API.
+- **Every `Money` is built by one `MoneyFactory`.** The conversion between what people type (`19.99`) and minor units (`1999`) then lives in one place. Decimals are parsed as strings by moneyphp's `DecimalMoneyParser`, never multiplied by 100.
 - **Stored through a `MoneyCast`.** moneyphp's `Money` is a `final` vendor class and can't implement `Castable`, so the model names the cast: `'total' => MoneyCast::class`.
-- **Formatted at the edge.** `IntlMoneyFormatter` (with a `NumberFormatter` and `ISOCurrencies`) where it's displayed. JSON carries what `Money::jsonSerialize()` gives: the minor amount as a string, and the currency code.
+- **Formatted at the edge**, where it's displayed. Everything before that carries `Money`.
 - **A value made of money and more is its own value object.** A price with the exchange rate it was converted at holds `Money` parts and is `Castable`, like any other value object.
 
 ## The factory
