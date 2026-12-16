@@ -83,7 +83,7 @@ class EndUserSessionsAction
 
 `increment()` writes both columns in one query and updates the instance it's called on, so a caller that goes on to sign this person in records the new version.
 
-Every change of trust calls it. A password reset goes through the password broker, which checks the token and deletes it once the callback has run:
+Every change of trust calls it. A password reset goes through the password broker, which checks the token, calls back only for the person the email and token belong to, and deletes the token afterwards:
 
 ```php
 <?php
@@ -93,6 +93,7 @@ declare(strict_types=1);
 namespace App\Actions\User;
 
 use App\Data\ResetUserPasswordData;
+use App\Exceptions\UserValidationException;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\DB;
@@ -104,11 +105,13 @@ class ResetUserPasswordAction
         private readonly EndUserSessionsAction $endUserSessionsAction,
     ) {}
 
-    public function __invoke(ResetUserPasswordData $data): string
+    public function __invoke(ResetUserPasswordData $data): User
     {
-        return Password::broker()->reset(
+        $reset = null;
+
+        Password::broker()->reset(
             ['email' => $data->email, 'token' => $data->token, 'password' => $data->password],
-            function (User $user) use ($data): void {
+            function (User $user) use ($data, &$reset): void {
                 DB::transaction(function () use ($user, $data): void {
                     $user->update(['password' => $data->password]);
 
@@ -116,13 +119,17 @@ class ResetUserPasswordAction
                 });
 
                 event(new PasswordReset($user));
+
+                $reset = $user;
             },
         );
+
+        return $reset ?? throw UserValidationException::cannotResetPasswordWithInvalidLink();
     }
 }
 ```
 
-It returns the broker's status: `Password::PASSWORD_RESET`, or the reason the token failed, which the controller shows against `email`. The reset controller is the app's own, beside the reset-link one in [fortify.md](fortify.md).
+A wrong token and an email no one uses both leave `$reset` null and throw the same field error, so the reset form doesn't tell who has an account. The controller that calls it is in [fortify.md](fortify.md).
 
 A social provider's claim of an unverified account calls it too ([social-sign-in.md](social-sign-in.md)).
 

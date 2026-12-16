@@ -16,7 +16,10 @@ A web session keeps trusting whoever signed in until something ends it, and Lara
 - **The remember token rotates with the version.** A remember cookie signs in afresh, and that sign-in records the current version, so moving the version alone lets an old cookie straight back in.
 - **A user made in the request already holds the version.** Set `protected $attributes = ['session_version' => 1];` on the model. Registration signs in the model it just inserted, which never read the column's database default, so the listener would record null and the new person's next request would sign them out.
 - **Not `AuthenticateSession`.** It returns early for a user with no password, so it never covers a social-only account, and a claim leaves the claimed account with no password.
-- **Forgot-password gives one answer whether or not the account exists.** An unknown address and a throttled one get the same redirect and the same status as a sent link, never a validation error, so its form request has no `exists:users` rule. Word the status so it's true either way: "If an account uses that email, we've sent a link to reset its password." Any other answer lets anyone test which addresses have accounts. The reset form words `passwords.user` as `passwords.token`, so a wrong address reads as an expired link.
+- **Forgot-password gives one answer whether or not the account exists.** An unknown address and one the broker sent a link to within its throttle get the same redirect and the same status as a sent link, never a validation error, so its form request has no `exists:users` rule. Word the status so it's true either way: "If an account uses that email, we've sent a link to reset its password." Any other answer lets anyone test which addresses have accounts. The reset gives one field error for a wrong token and an unknown address alike, so a wrong address reads as an expired link.
+- **Sign-up says an email is taken, and the database has the last word.** The form request checks the lower-cased email is free, so a taken email shows beside every other error. Two sign-ups can both pass that check, so the action inserts inside `withSavepointIfNeeded()` and turns `UniqueConstraintViolationException` into the same error on `email`, through a `UserValidationException` factory ([laravel-exceptions](../laravel-exceptions/SKILL.md)). Without the catch, the second sign-up's insert is a 500.
+- **Sign-up, the reset-link request and the reset are rate limited.** Neither Fortify nor a bare app limits them. All three are limited per IP; the reset-link request and the reset also per email plus IP, the email lower-cased and keyed as given whether or not an account uses it, so being throttled tells no one who has an account. Each limiter is a `RateLimiterName` case, registered as [laravel-providers](../laravel-providers/SKILL.md)' rate-limiter rule says, and routed with `ThrottleRequests::using(RateLimiterName::SignUp)`.
+- **A throttled form goes back with an error on `email`**, as Fortify's sign-in throttle does. Each `Limit` takes a `response()` callback that redirects back with the input, less the password, and `auth.throttle` with the `Retry-After` seconds. A bare 429 shows Laravel's raw error page in Inertia's error dialog.
 - **Reset and verification mail is queued.** The user's `sendPasswordResetNotification()` and `sendEmailVerificationNotification()` send subclasses of `ResetPassword` and `VerifyEmail` that implement `ShouldQueue`. The password broker pads `sendResetLink()` to `auth.timebox_duration` (200ms by default); an SMTP send that takes longer makes real addresses measurably slower to answer. Queued, the send costs a moment, and no sign-up waits on the mail transport.
 
 Read [session-version.md](references/session-version.md) when adding the session version to an app: the column, the model, the action, the listener, the middleware, its wiring and the tests that reproduce each takeover.
@@ -34,12 +37,12 @@ Read [social-sign-in.md](references/social-sign-in.md) when building or changing
 ### When the app uses Fortify
 
 - **Fortify keeps the flows it runs whole: sign-in with its throttle, sign-out, email verification, confirm-password and two-factor.** Sign-up, the reset-link request and the password reset are the app's own invokable controllers (form request, transformer, action, redirect) on routes that render the app's pages, and Fortify's `registration` and `resetPasswords` features are off. Fortify hands those two flows to `CreatesNewUsers::create(array $input)` and `ResetsUserPasswords::reset($user, array $input)` with raw arrays, so reaching the app's actions through them takes adapter classes that duplicate the actions and sit in a folder where nothing like them belongs.
-- **The app's flows go through the password broker.** The reset-link action calls `Password::broker()->sendResetLink()` and returns nothing, so its controller can only give the one answer, and the broker's Timebox still pads it. The reset action calls `Password::broker()->reset()`, whose callback updates the password and calls `EndUserSessionsAction` in one transaction. The broker owns the tokens, their expiry and the throttle; the app owns only what happens to the person.
+- **The app's flows go through the password broker.** The reset-link action calls `Password::broker()->sendResetLink()` and returns nothing, so its controller can only give the one answer, and the broker's Timebox still pads it. The reset action calls `Password::broker()->reset()`, whose callback updates the password and calls `EndUserSessionsAction` in one transaction; it returns the person, or throws the one field error when the broker never called back. The broker owns the tokens, their expiry and the throttle; the app owns only what happens to the person.
 - **The reset page's route is named `password.reset`.** `ResetPassword` builds its link with `route('password.reset', ...)`. Keeping Fortify's other names (`register`, `password.request`, `password.email`, `password.update`) leaves nothing else to rename.
 - **The app's transformers lowercase the email.** `lowercase_usernames` lowercases only on routes Fortify runs. Sign-up and reset are the app's, so `Str::lower()` in their transformers keeps each stored address matching what Fortify's sign-in looks up.
 - **With an Inertia front end, `views` stays true, and a view is bound for each page route Fortify still registers.** Fortify registers its page routes only when `fortify.views` is true; the headless setting leaves Inertia nothing to render. With the two features off, they are `/login`, `/email/verify`, `/user/confirm-password`, and `/two-factor-challenge` once two-factor is on. An unbound view is an interface the container can't build, so its route returns a 500; `/user/confirm-password` exists whatever features are on. Each view callback returns an Inertia page.
 
-Read [fortify.md](references/fortify.md) when wiring Fortify or building sign-up and password reset: the features, the view bindings, the reset-link controller and action, and the queued notifications.
+Read [fortify.md](references/fortify.md) when wiring Fortify or building sign-up and password reset: the features, the view bindings, the routes and their limiters, the controllers, form requests and actions, and the queued notifications.
 
 ## Example
 
@@ -89,14 +92,15 @@ class RecordSessionVersion
 
 ## Reach for these when the situation calls for it
 
-**Two provider callbacks can create the same person at once.** Insert inside `User::query()->withSavepointIfNeeded(...)`, catch `UniqueConstraintViolationException`, and find the person again: the database refuses the second insert, and the search then finds the first.
+**Two provider callbacks can create the same person at once.** As sign-up does, insert inside `User::query()->withSavepointIfNeeded(...)` and catch `UniqueConstraintViolationException`; here the catch finds the person again, since the database refused the second insert and the search now finds the first.
 
-**The provider callback is public and calls out to the provider.** Throttle it with a named limiter in `AppServiceProvider::bootRateLimiters()` ([laravel-providers](../laravel-providers/SKILL.md)).
+**The provider callback is public and calls out to the provider.** Throttle it per IP with its own `RateLimiterName` case, like the forms' limiters. It's a redirect from the provider, not a form, so it needs no `response()` callback.
 
 ## Testing
 
 - **`actingAs()` fires no `Login` event, so the middleware signs it out.** Sign in through a helper in `tests/Pest.php` that also seeds the version, `actingAs($user)->withSession([User::SESSION_VERSION_KEY => $user->session_version])`, and keep one test proving `actingAs()` alone is redirected to `/login`.
 - **Reproduce each takeover end to end.** Capture the squatter's session with `session()->all()` (or a remember cookie from the sign-in response), let the owner reset or claim, then replay it with `withSession()` or `withCookie()` and assert the redirect to `/login` and `assertGuest()`. A test's requests share one app whose guard keeps its user, so call `Auth::forgetGuards()` between them.
+- **Throttle tests exhaust the limit under `freezeTime()`,** then post as an Inertia form would, `from('/register')->withHeader('X-Inertia', 'true')`, and assert the redirect, the `email` error and `assertSessionMissing('_old_input.password')`. The per-email limit runs for a known and an unknown address alike.
 - **Enumeration tests assert the same answer.** An unknown address and a second request within the throttle get the sent link's status, `assertSessionHasNoErrors()`, and `Notification::assertNothingSent()` or `assertSentToTimes(..., 1)`.
 - **Fake the provider with `Socialite::fake('google', $user)`**, the user a `Laravel\Socialite\Two\User` built with `setRaw()` and `map()`, or a closure that throws `InvalidStateException`.
 
@@ -115,6 +119,9 @@ Style and helpers follow [laravel-testing](../laravel-testing/SKILL.md).
 - ❌ A stale-state callback that shows an error page or reports an exception.
 - ❌ A class adapting `CreatesNewUsers` or `ResetsUserPasswords` to an action, or Fortify's `registration` or `resetPasswords` feature left on beside the app's own flows.
 - ❌ A reset-link action that returns the broker's status, or a controller that answers differently by it.
+- ❌ A taken email checked only in the form request, or only in the action.
+- ❌ Sign-up or reset routes with no limiter, a limit keyed only on accounts that exist, or a throttled form answered with a bare 429.
+- ❌ `->middleware('throttle:sign-up')`, a limiter named by a string.
 - ❌ `exists:users` on the forgot-password form's email.
 - ❌ `'views' => false` behind an Inertia front end, a Fortify page route with no view bound, or a view bound for a route Fortify no longer registers.
 
@@ -125,8 +132,8 @@ Style and helpers follow [laravel-testing](../laravel-testing/SKILL.md).
 - [laravel-dtos](../laravel-dtos/SKILL.md) — the DTOs and transformers between request and action
 - [laravel-validation](../laravel-validation/SKILL.md) — the form requests the app's auth controllers validate with
 - [laravel-controllers](../laravel-controllers/SKILL.md) — the sign-up, reset and provider controllers
-- [laravel-exceptions](../laravel-exceptions/SKILL.md) — the social sign-in failures
+- [laravel-exceptions](../laravel-exceptions/SKILL.md) — the social sign-in failures, and `UserValidationException`
 - [laravel-jobs](../laravel-jobs/SKILL.md) — listeners, and why this one isn't queued
-- [laravel-providers](../laravel-providers/SKILL.md) — the middleware booter and the rate limiter
+- [laravel-providers](../laravel-providers/SKILL.md) — the middleware booter, and where rate limiters are registered
 - [laravel-policies](../laravel-policies/SKILL.md) — what a signed-in user may do, once signed in
 - [laravel-testing](../laravel-testing/SKILL.md) — testing style

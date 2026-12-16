@@ -136,7 +136,7 @@ Read [references/factories.md](references/factories.md) when writing or extendin
 - **A real database on the production engine**: a separate test database, configured in `.env-testing` ([laravel-providers](../laravel-providers/SKILL.md) owns the env templates). SQLite in memory hides the engine's differences in JSON, dates and constraints.
 - **`phpunit.xml` forces `APP_ENV=testing`, and sets nothing else.** Without `force="true"`, an `APP_ENV` exported in the shell wins, Laravel loads `.env`, and the suite runs against the dev database.
 - **The tests refuse any database but the test one.** `TestCase::createApplication()` checks the connection's database name against the test database and its parallel copies, and throws on anything else, before a parallel process copies it or a trait rebuilds it. A missing `.env.testing` would otherwise point `FastRefreshDatabase` at the dev database and wipe it.
-- **Reset with `FastRefreshDatabase`** (plannr/laravel-fast-refresh-database), applied in `tests/Pest.php`. Like `RefreshDatabase`, it wraps each test in a transaction; it re-migrates only when a migration file has changed.
+- **Reset with `FastRefreshDatabase`** (plannr/laravel-fast-refresh-database), applied in `tests/Pest.php`. Like `RefreshDatabase`, it wraps each test in a transaction; it re-migrates only when a migration file has changed. A multi-tenant app on one database under row-level security resets with `RefreshDatabase` instead and keeps tenanted tests apart by tenant ([laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md)).
 - **No real outbound requests.** `TestCase::setUp()` calls `Http::preventStrayRequests()`; once the app has a Saloon connector, `tests/Pest.php` calls `Saloon\Config::preventStrayRequests()` once, at the top, because the first doesn't catch Saloon's requests. A request with no fake then throws.
 - **The queue is `sync` in `.env-testing`**, so a dispatched job runs inline unless the test fakes the queue.
 - **Run the suite through the composer scripts**, `composer pest` or `composer pest-dirty` ([laravel-quality](../laravel-quality/SKILL.md) owns them, and the general architecture tests).
@@ -198,7 +198,7 @@ A role that may create asserts `assertUnprocessable()` on the same empty `POST`:
 - [laravel-models](../laravel-models/SKILL.md) — `#[UseFactory]` and model helpers
 - [laravel-query-builders](../laravel-query-builders/SKILL.md) — the builder methods under test
 - [laravel-quality](../laravel-quality/SKILL.md) — the architecture test, composer scripts and strict types
-- [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md) — the harness a multi-tenant app uses in place of plain `FastRefreshDatabase`
+- [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md) — the harnesses a multi-tenant app uses in place of plain `FastRefreshDatabase`: one for a database per tenant, one for a single database under row-level security
 - [laravel-providers](../laravel-providers/SKILL.md) — `.env-testing` and the other env templates
 - [laravel-database](../laravel-database/SKILL.md) — seeders, and the `testing` branch `$seed = true` runs
 - [laravel-auth](../laravel-auth/SKILL.md) — signing in under the session version, takeover and enumeration tests
