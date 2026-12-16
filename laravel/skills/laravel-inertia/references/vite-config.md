@@ -1,3 +1,8 @@
+# vite.config.ts
+
+`vite.config.ts`, at the project root. Merge it into the project's own; keep its strict lint options and its ignore patterns. It ships as a code block so that a project's own lint and type check never read it as source.
+
+```ts
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import babel from '@rolldown/plugin-babel';
@@ -56,6 +61,8 @@ export default defineConfig({
             'vitest/no-conditional-in-test': 'error',
             'vitest/no-identical-title': 'error',
         },
+        // agntc installs skills here, their references included: not the project's source.
+        ignorePatterns: ['.agntc/**', '.claude/**'],
         jsPlugins: [
             { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
             { name: 'testing-library', specifier: 'eslint-plugin-testing-library' },
@@ -103,6 +110,7 @@ export default defineConfig({
         sortTailwindcss: {
             stylesheet: 'resources/css/app.css',
         },
-        ignorePatterns: ['**/*.md', '.claude/**'],
+        ignorePatterns: ['**/*.md', '.agntc/**', '.claude/**'],
     },
 });
+```

@@ -1,3 +1,8 @@
+# tsconfig.json
+
+`tsconfig.json`, at the project root. It ships as a code block so that a project's own lint and type check never read it as source.
+
+```json
 {
     "compilerOptions": {
         "target": "ES2024",
@@ -24,3 +29,4 @@
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts", "vitest.config.ts"]
 }
+```
