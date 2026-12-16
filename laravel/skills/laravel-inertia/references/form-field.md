@@ -1,3 +1,8 @@
+# FormField
+
+`resources/js/components/form-field.tsx`, built on shadcn's `field` component. It ships as a code block so that a project's own lint and type check never read it as source.
+
+```tsx
 import { useId, type ReactNode } from 'react';
 
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -46,3 +51,4 @@ export function FormField({
         </Field>
     );
 }
+```

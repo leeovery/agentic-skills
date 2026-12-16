@@ -15,7 +15,8 @@ A web surface on Inertia is a Laravel route file whose controllers return pages 
 - **The React Compiler runs as its stable Babel plugin.** `babel({ presets: [reactCompilerPreset()] })` beside `react()`, from `@rolldown/plugin-babel`, `@vitejs/plugin-react` and `babel-plugin-react-compiler`. Plugin-react's native `compiler` option runs the Oxc port, which is still marked experimental.
 - **Plugins sit inside `lazyPlugins()`.** `vp check` and `vp staged` then read the lint and format config without starting Laravel's or Wayfinder's plugin.
 - **No `baseUrl` in `tsconfig.json`.** `paths` alone maps `@/*` to `resources/js/*`. tsrs doesn't support `baseUrl`.
-- **Read [references/vite.config.ts](references/vite.config.ts) and [references/tsconfig.json](references/tsconfig.json)** when creating either file or changing a lint rule, plugin or compiler option. Add a project's own rules to them; don't drop the strict flags.
+- **Lint and format leave out `.agntc/**` and `.claude/**`.** agntc installs skills there, references included, and they aren't the project's source; linted, a reference's imports and idioms fail the check.
+- **Read [references/vite-config.md](references/vite-config.md) and [references/tsconfig.md](references/tsconfig.md)** when creating `vite.config.ts` or `tsconfig.json`, or changing a lint rule, plugin or compiler option. Add a project's own rules to them; don't drop the strict flags.
 
 ### Typed routes
 
@@ -26,7 +27,7 @@ A web surface on Inertia is a Laravel route file whose controllers return pages 
 ### Forms
 
 - **Every form is Inertia 3's `<Form>`, posting to a Wayfinder route.** Its controls are uncontrolled and submitted by name, so there's no `useForm` state to keep in step with the inputs. The render prop gives `errors` and `processing`.
-- **Each control sits in a `FormField`.** It takes the field's `name`, `label`, `error` and optional `description`, and hands its child the control's `id`, `name`, `aria-invalid` and `aria-describedby`. The label, the error and the description are wired once, so every control is labelled and announces its error, and no page repeats the wiring. Copy [references/form-field.tsx](references/form-field.tsx) when the project has none; it builds on shadcn's `field` component.
+- **Each control sits in a `FormField`.** It takes the field's `name`, `label`, `error` and optional `description`, and hands its child the control's `id`, `name`, `aria-invalid` and `aria-describedby`. The label, the error and the description are wired once, so every control is labelled and announces its error, and no page repeats the wiring. Copy [references/form-field.md](references/form-field.md) when the project has none; it builds on shadcn's `field` component.
 - **The server's validation is the only validation.** `noValidate` on the `<Form>`: a failed form request redirects back and Inertia hands its messages to `errors`, keyed by field name, so every error reads the same and comes from one place ([laravel-validation](../laravel-validation/SKILL.md)).
 
 ### shadcn
