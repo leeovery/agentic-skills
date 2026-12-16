@@ -27,17 +27,21 @@ abstract class DataTestFactory
      */
     abstract public function definition(): array;
 
-    public static function new(): static
-    {
-        return new static;
-    }
-
     /**
-     * @param  class-string<TData>  $className
+     * @template TFactoryData of Data
+     *
+     * @param  class-string<TFactoryData>  $dataClassName
+     * @return self<TFactoryData>
      */
-    public function setDataClass(string $className): void
+    public static function forDataClass(string $dataClassName): self
     {
-        $this->dataClassName = $className;
+        /** @var class-string<self<TFactoryData>> $factoryClassName */
+        $factoryClassName = __NAMESPACE__.'\\'.class_basename($dataClassName).'Factory';
+
+        $factory = new $factoryClassName;
+        $factory->dataClassName = $dataClassName;
+
+        return $factory;
     }
 
     /**

@@ -140,6 +140,36 @@ test('will release stock when an order is cancelled', function (): void {
 
 More in [laravel-testing](../laravel-testing/SKILL.md).
 
+`tests/Architecture/ActionTest.php` pins the shape, one expectation per test. An action is never `final`, because the tests mock it, and never a `readonly` class, because its context properties change between calls:
+
+```php
+test('will name actions as actions')
+    ->expect('App\Actions')
+    ->classes()
+    ->toHaveSuffix('Action');
+
+test('will make actions invokable')
+    ->expect('App\Actions')
+    ->classes()
+    ->toBeInvokable();
+
+test('will not make actions final')
+    ->expect('App\Actions')
+    ->classes()
+    ->not->toBeFinal();
+
+test('will not make actions readonly')
+    ->expect('App\Actions')
+    ->classes()
+    ->not->toBeReadonly();
+
+test('will keep actions in the actions namespace')
+    ->expect('App')
+    ->classes()
+    ->not->toHaveSuffix('Action')
+    ->ignoring('App\Actions');
+```
+
 ## Anti-patterns
 
 - ❌ Domain logic in a controller, job, listener, command or model — even a lone `$order->update(...)`.

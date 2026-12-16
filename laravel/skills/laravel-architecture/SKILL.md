@@ -15,7 +15,8 @@ This skill is the map. Every kind of class has one job and one home, and the ski
 - **Mirror each HTTP surface wherever it appears.** A surface is the app's own frontend (`Web`, unversioned) or a public API (`Api/V1`, versioned). Each has its own `Http/{Surface}/` and route file, and its transformers and feature tests sit under the same name (`Data/Transformers/{Surface}/`, `tests/Feature/{Surface}/`), so a surface can change, or gain a new version, without touching another.
 - **Typed data between layers.** Models, DTOs, enums and value objects cross boundaries. Request arrays never leave the HTTP layer.
 - **Declarative code.** Short methods named in the domain's language. When a block needs a comment to say what it does, extract it into a method whose name says it. Comments are for why.
-- **`resolve()`, never `app()`.** One way to reach the container, everywhere.
+- **`resolve()`, never `app()`.** One way to reach the container, everywhere. An arch test holds it: `test('will resolve from the container with resolve, never app')->expect('app')->not->toBeUsed();`
+- **Support code gets the product's care.** Tests, test helpers, factories, seeders, migrations and the scripts that build the local environment are reviewed, refactored, dried up and abstracted like the product's code. Something new goes where it belongs, in a home made for it if none fits, never appended to the nearest file because it needs to live somewhere. It's code the next change has to read and trust.
 
 ## Which pattern for which job
 
@@ -26,6 +27,8 @@ This skill is the map. Every kind of class has one job and one home, and the ski
 | A filterable, sortable, paginated listing | Query class | `Http/{Surface}/Queries/` | [laravel-controllers](../laravel-controllers/SKILL.md) |
 | Shape a JSON response | API resource | `Http/{Surface}/Resources/` | [laravel-controllers](../laravel-controllers/SKILL.md) |
 | Validate input | Form request | `Http/{Surface}/Requests/` | [laravel-validation](../laravel-validation/SKILL.md) |
+| A web page and its form, on an Inertia surface | Inertia page, Wayfinder route, `FormField` | `resources/js/pages/`, `resources/js/components/` | [laravel-inertia](../laravel-inertia/SKILL.md) |
+| Sign-in, sign-up, password reset, social sign-in | Controllers and actions, the session version, Fortify for the flows it keeps | `Actions/User/`, `Listeners/`, `Http/{Surface}/` | [laravel-auth](../laravel-auth/SKILL.md) |
 | Route a surface, bind models, authorize | One route file per surface | `routes/{surface}.php` | [laravel-routing](../laravel-routing/SKILL.md) |
 | Carry typed data between layers | DTO and its transformer | `Data/`, `Data/Transformers/{Surface}/` | [laravel-dtos](../laravel-dtos/SKILL.md) |
 | Persistence, relationships, casts | Model | `Models/` | [laravel-models](../laravel-models/SKILL.md) |
@@ -37,6 +40,8 @@ This skill is the map. Every kind of class has one job and one home, and the ski
 | Work off the request, or a reaction to something that happened | Job, or event and listener, calling an action | `Jobs/`, `Events/`, `Listeners/` | [laravel-jobs](../laravel-jobs/SKILL.md) |
 | Who may do what | Policy | `Policies/` | [laravel-policies](../laravel-policies/SKILL.md) |
 | A business rule that failed | One exception per entity, named constructors | `Exceptions/` | [laravel-exceptions](../laravel-exceptions/SKILL.md) |
+| The schema | Migration, `up()` only | `database/migrations/` | [laravel-database](../laravel-database/SKILL.md) |
+| Each environment's data | One seeder per kind of data, built through factories | `database/seeders/` | [laravel-database](../laravel-database/SKILL.md) |
 | Middleware, exception handling, schedule, model defaults | Booters and providers | `Booters/`, `Providers/` | [laravel-providers](../laravel-providers/SKILL.md) |
 | Self-contained infrastructure worth reusing | Package | its own repository | [laravel-packages](../laravel-packages/SKILL.md) |
 | An event-sourced model's state, transitions and read models | Aggregate, projector, reactor | `Aggregates/`, `Projectors/`, `Reactors/` | [laravel-event-sourcing](../laravel-event-sourcing/SKILL.md) |

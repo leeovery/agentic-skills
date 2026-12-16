@@ -4,7 +4,7 @@
 
 **Opinionated Laravel patterns for AI coding agents**
 
-Architecture, data, the HTTP layer, jobs, testing and tenancy,
+Architecture, data, the HTTP layer, sign-in, Inertia, jobs, testing and tenancy,
 <br>refined over 20 years in the industry and 10+ years with Laravel.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -46,7 +46,7 @@ npx skills add leeovery/agentic-skills/laravel
 | Skill | Description |
 |-------|-------------|
 | [**laravel-architecture**](skills/laravel-architecture/) | The map: which kind of class does which job, and where it lives |
-| [**laravel-quality**](skills/laravel-quality/) | Strict types, Pint, Rector, Pest type coverage and a debug-call arch test; PHPStan when it earns its keep |
+| [**laravel-quality**](skills/laravel-quality/) | Strict types, Pint, Rector, Larastan at level 8, Pest type coverage and architecture tests; Vite+ formats each commit |
 
 ### Core Patterns
 
@@ -62,9 +62,11 @@ npx skills add leeovery/agentic-skills/laravel
 
 | Skill | Description |
 |-------|-------------|
-| [**laravel-controllers**](skills/laravel-controllers/) | Controllers that call one action and return JSON resources; index query classes |
+| [**laravel-controllers**](skills/laravel-controllers/) | Controllers that call one action and return JSON resources or Inertia pages; index query classes |
 | [**laravel-validation**](skills/laravel-validation/) | Form Requests that only validate, tested with endpoint datasets |
 | [**laravel-routing**](skills/laravel-routing/) | A route file per surface, explicit named routes, public-id binding, `->can()` on every route |
+| [**laravel-inertia**](skills/laravel-inertia/) | An Inertia React front end on Vite+, Wayfinder's generated routes, `<Form>` through `FormField`, shadcn left as generated |
+| [**laravel-auth**](skills/laravel-auth/) | Sign-in that ends every session when trust changes and reveals no accounts; Socialite linking; Fortify for the flows it keeps |
 
 ### Data Layer
 
@@ -72,6 +74,7 @@ npx skills add leeovery/agentic-skills/laravel
 |-------|-------------|
 | [**laravel-models**](skills/laravel-models/) | Model structure, attributes, casts, relationships and public ids |
 | [**laravel-query-builders**](skills/laravel-query-builders/) | A custom Eloquent builder per model for every reusable query |
+| [**laravel-database**](skills/laravel-database/) | Migrations that change only the schema, seeders per environment through factories, and a dev database `composer db:fresh` always rebuilds |
 
 ### Infrastructure
 

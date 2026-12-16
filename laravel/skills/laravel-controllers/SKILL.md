@@ -1,11 +1,11 @@
 ---
 name: laravel-controllers
-description: Controllers gather input, call one action and return an API resource; listings are query classes; JSON shapes are mapped explicitly. Use when writing or changing a controller, an index or listing endpoint, an API resource, or a JSON response.
+description: Controllers gather input, call one action and return an API resource, or an Inertia page on an Inertia surface; listings are query classes; JSON shapes are mapped explicitly. Use when writing or changing a controller, an index or listing endpoint, an API resource, or a JSON response.
 ---
 
 # Laravel Controllers
 
-A controller is the HTTP edge of one operation. It takes the validated request and the bound models, builds the DTO, calls one action and returns a response. It holds no business rules, no writes and no authorization, so the same operation can run from a job or a command, and the controller stays a few lines long. A listing is a query class; a response is an API resource that maps every field by hand. Everything here is JSON.
+A controller is the HTTP edge of one operation. It takes the validated request and the bound models, builds the DTO, calls one action and returns a response. It holds no business rules, no writes and no authorization, so the same operation can run from a job or a command, and the controller stays a few lines long. A listing is a query class; a response is an API resource that maps every field by hand. Everything here is JSON, except on a web surface built on Inertia: there a controller returns a page or a redirect instead ([laravel-inertia](../laravel-inertia/SKILL.md)), and the Rules below still hold.
 
 ## Rules
 
@@ -176,6 +176,7 @@ class OrderIndexQuery extends QueryBuilder
 
 - [laravel-actions](../laravel-actions/SKILL.md): the one action a controller calls
 - [laravel-routing](../laravel-routing/SKILL.md): route files, names, binding and `->can()`
+- [laravel-inertia](../laravel-inertia/SKILL.md): pages and redirects on an Inertia web surface
 - [laravel-validation](../laravel-validation/SKILL.md): the form request
 - [laravel-dtos](../laravel-dtos/SKILL.md): the transformer that builds the DTO
 - [laravel-exceptions](../laravel-exceptions/SKILL.md): how a failed rule becomes an HTTP error
