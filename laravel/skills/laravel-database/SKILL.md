@@ -15,7 +15,7 @@ The development database is always rebuildable. `composer db:fresh` drops it, ru
 - **The project's own migrations have no `down()`.** Before the first deploy, `db:fresh` replaces a rollback. After it, a mistake is fixed by a new migration going forward. A `down()` is code nothing runs, so nothing tests it.
 - **A package's published migrations stay as published,** `down()` included, unless the project needs to change them. A re-publish after a package update then diffs cleanly against the old copy.
 - **A migration never moves data.** No queries, no model calls, no backfills. A migration runs again on every fresh build, long after the models and code it would lean on have changed, and a data step that fails leaves the schema half-applied. Data on a deployed database changes in a deploy step of its own.
-- **`DatabaseSeeder` has one shape.** It seeds reference data every environment needs first, such as roles and permissions. Then it returns in production. Then it runs a `match` on the environment, which calls a method per environment, and each method calls a list of focused seeders. The `match` has no `default` arm, so an environment with no branch fails loudly instead of seeding nothing.
+- **`DatabaseSeeder` has one shape.** It seeds reference data every environment needs first, such as roles and permissions. Then it returns in production. Then it runs a `match` on the environment, which calls a method per environment, and each method calls a list of focused seeders. The `match` has no `default` arm, so an environment with no branch fails loudly instead of seeding nothing; `run()` declares `@throws UnhandledMatchError`, which tells Larastan the miss is meant.
 - **One seeder per kind of data.** `LocalUserSeeder`, `ProductSeeder`, `OrderSeeder`: an environment's method picks which it gets, and a seeder serves any environment that lists it.
 - **Seeders build through factories and their states, never domain actions.** `Order::factory()->for($user)->shipped()->create()`. An action carries business rules and side effects (events, mail, jobs) and changes with the domain; a factory state already knows how to build each shape ([laravel-testing](../laravel-testing/SKILL.md) owns factories).
 - **No idempotency logic in a seeder.** No `firstOrCreate()`, `updateOrCreate()` or lookup-and-delete. Seeders run once, on a fresh database: a rebuild, a test run, a new tenant. Code that guards a second run is dead weight, and it hides a seeder that runs twice.
@@ -41,9 +41,13 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use UnhandledMatchError;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * @throws UnhandledMatchError
+     */
     public function run(): void
     {
         $this->call([
