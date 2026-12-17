@@ -45,3 +45,4 @@ npx skills add leeovery/agentic-skills/principles
 | [**principles-code**](skills/principles-code/) | Declarative and functional shape, immutable values, one job and one owner per unit, seams, data parsed at the edge, values that can't be invalid, and errors handled once |
 | [**principles-testing**](skills/principles-testing/) | Test code given the product's care, a failing test for every rule, one behaviour per test, builders over shared fixtures, and coverage as a map |
 | [**principles-quality**](skills/principles-quality/) | Gates over sentences, no loosened gate, strict types, a reason for each dependency, structural changes apart, the newest idioms, and a rebuildable environment |
+| [**chestertons-fence**](skills/chestertons-fence/) | Understand why something exists before changing or removing it: existing code, config and infrastructure are presumed to encode a reason |
