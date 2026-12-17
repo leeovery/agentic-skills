@@ -1,26 +1,23 @@
 ---
 name: laravel-inertia
-description: The house's departures from Laravel's React starter kit, which an Inertia front end starts from - routes imported by name, every control in a FormField with the server's validation only, a stricter tsconfig and lint, and shadcn's components left as generated. Use when setting up or changing an Inertia front end, its vite.config.ts or tsconfig.json, a page, a form, a typed route or a shadcn component.
+description: What an Inertia front end on Laravel's React starter kit adds to the react plugin - Wayfinder routes imported by name and never a URL built by hand, a Form posting to a route with the server's validation only, the app's own sign-up and reset, and the Laravel changes to the Vite config and package.json scripts. Use when setting up or changing an Inertia front end, its vite.config.ts or package.json scripts, a page, a form or a typed route.
 ---
 
 # Laravel Inertia
 
-An Inertia front end starts from Laravel's React starter kit: its Vite+ toolchain, its Inertia 3 setup with `<Form>`, and Wayfinder are the house's too, and this skill holds only where the house departs from them. The front end never spells a URL: it imports Wayfinder's routes by name, generated before every check and build, so a route the backend renames breaks the check rather than a page. Every control is wired by one `FormField`, the server's validation is the only validation, the TypeScript and the lint are stricter than the kit's, and shadcn's components stay as its registry writes them.
+An Inertia front end starts from Laravel's React starter kit: its Inertia 3 setup with `<Form>`, and Wayfinder, are the house's too. An Inertia front end also installs the react plugin (`npx agntc@latest add leeovery/agentic-skills/react`), which holds the toolchain, the components and `FormField`; this skill holds only what Laravel and Inertia add. The front end never spells a URL: it imports Wayfinder's routes by name, generated before every check and build, so a route the backend renames breaks the check rather than a page. A form posts to its route, and the server's validation is the only validation.
 
 ## Rules
 
-### Toolchain
+### The kit and the toolchain
 
-- **`vp check` is the one static check.** `typeCheck: true` in the lint options runs the type check inside it, so the kit's `tsc --noEmit` script goes: format, lint and types pass or fail together.
-- **Correctness and suspicious lint categories are errors, with the house's rules on top.** The kit sets neither, so its lint fails only on what someone thought to list.
-- **Testing-library's rules run on test files only.** `jsPlugins` loads `eslint-plugin-testing-library`, and an override on `resources/js/**/*.test.{ts,tsx}` turns its rules on: they mean nothing outside a test.
-- **The React Compiler runs as its stable Babel plugin, for now.** `babel({ presets: [reactCompilerPreset()] })` beside a plain `react()`, in place of the kit's `react({ compiler: true })`.
-- **The tsconfig is stricter than the kit's.** Its `compilerOptions` add `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax` and `erasableSyntaxOnly`, and its `include` adds `vite.config.ts`, so the config is type-checked too. A project's own options join them; none of them is dropped.
-- **`printWidth` is 100**, over the kit's 80, so a JSX element with a few props stays on one line.
-- **Lint and format leave out `.agntc/**` and `.claude/**`.** The skills installed there aren't the project's source.
-- **Read [references/vite-config.md](references/vite-config.md)** when creating or changing `vite.config.ts`: a lint rule, a plugin or a compiler option.
+- **The starter kit's files are the baseline, react-tooling's settings go on top, and this skill's changes on top of both.** The kit wires Laravel, Inertia and Wayfinder into `vite.config.ts`, `tsconfig.json` and `package.json`, which react-tooling's config, written for a front end on its own, doesn't.
+- **The source lives in `resources/js/`, not `src/`.** Every path and glob react-tooling and react-components write under `src/` takes `resources/js/` in its place: the test files' lint override, the `components/ui/**` override and format ignore, and the tsconfig's `include` and `@/*` path. Tailwind's classes sort against `resources/css/app.css`. A glob left on `src/` matches nothing, so its rules stop applying without a word.
+- **react-tooling's plugins join the kit's in its `lazyPlugins()`,** beside `laravel()`, `inertia()` and Wayfinder's, so a command that only reads the config, such as `vp check`, doesn't start them.
+- **The `staged` block is [laravel-quality](../laravel-quality/SKILL.md)'s, Pint's line beside `vp fmt`'s.** react-tooling's has only the `vp fmt` line, so taken alone it stops PHP being formatted on commit.
+- **Read [references/vite-config.md](references/vite-config.md)** when creating or changing `vite.config.ts`.
 
-Read [references/known-issues.md](references/known-issues.md) when the check, the lint or the React Compiler misbehaves.
+Read [references/known-issues.md](references/known-issues.md) when `vp check` fails on missing or stale routes.
 
 ### Typed routes
 
@@ -30,14 +27,8 @@ Read [references/known-issues.md](references/known-issues.md) when the check, th
 
 ### Forms
 
-- **Each control in a `<Form>` sits in a `FormField`.** It takes the field's `name`, `label`, `error`, an optional `description` and an optional `aside` beside the label, and hands its child the control's `id`, `name`, `aria-invalid` and `aria-describedby`. The label, the error and the description are wired once, so every control is labelled and announces its error, and no page repeats the wiring the kit writes by hand. Copy [references/form-field.md](references/form-field.md) when the project has none; it builds on shadcn's `field` component.
-- **The server's validation is the only validation.** `noValidate` on the `<Form>`, and no `required` attributes as the kit has: a failed form request redirects back and Inertia hands its messages to `errors`, keyed by field name, so every error reads the same and comes from one place ([laravel-validation](../laravel-validation/SKILL.md)).
+- **A `<Form>` posts to its route, and the server's validation is the only validation.** `noValidate` on the `<Form>`, and no `required` attributes as the kit has: a failed form request redirects back and Inertia hands its messages to `errors`, keyed by field name, which each `FormField` takes as its `error`. Every error reads the same and comes from one place ([laravel-validation](../laravel-validation/SKILL.md)).
 - **Sign-up and password reset are the app's own, not the kit's.** The kit's Fortify actions for them go; [laravel-auth](../laravel-auth/SKILL.md) owns the flows and their pages.
-
-### shadcn
-
-- **Vendored components stay as `shadcn add` writes them.** Never edit a file in `components/ui/`: an edited file breaks `shadcn add --overwrite`, and a move to a private registry. The look reaches them through the theme's CSS tokens; behaviour goes in a component of your own that wraps them, outside `ui/`, as `FormField` wraps `Field`. The one edit kept is one strict TypeScript can't compile without, since the type check still covers the folder.
-- **`components/ui/**` is linted under a scoped override, and the formatter ignores it.** The kit leaves the folder out of the lint; the override turns off only the rules shadcn's idiom trips, so every other rule still runs there. The formatter never rewrites what shadcn wrote.
 
 ## Example
 
@@ -52,8 +43,6 @@ Read [references/known-issues.md](references/known-issues.md) when the check, th
     "routes": "php artisan wayfinder:generate --skip-actions"
 }
 ```
-
-`build` type-checks before it bundles.
 
 `OrderController::store()` on the web surface:
 
@@ -109,16 +98,14 @@ export default function CreateOrder() {
 
 ## Reach for these when the situation calls for it
 
-**The project didn't start from the kit.** Take the kit's `vite.config.ts`, `tsconfig.json` and `package.json` as the baseline first, from [laravel/react-starter-kit](https://github.com/laravel/react-starter-kit), then apply the departures above.
+**The project didn't start from the kit.** Take the kit's `vite.config.ts`, `tsconfig.json` and `package.json` as the baseline first, from [laravel/react-starter-kit](https://github.com/laravel/react-starter-kit), then apply react-tooling's settings and the changes above.
 
 ## Anti-patterns
 
-- ❌ An `eslint.config.js`, a `.prettierrc`, or a `tsc --noEmit` script.
 - ❌ `` href={`/orders/${order.ulid}`} ``, or `import { store } from '@/actions/App/Http/Web/Controllers/OrderController'`.
-- ❌ A `<label htmlFor>`, `aria-describedby` or error `<p>` written by hand beside a control.
 - ❌ A `required` attribute on a control, standing in for the form request.
-- ❌ `resources/js/components/ui/*` in the lint's `ignorePatterns`, as the kit has it.
-- ❌ A colour changed in `components/ui/button.tsx`, or a lint rule silenced inside a vendored file.
+- ❌ react-tooling's `staged` block in place of laravel-quality's, with no `composer pint` line.
+- ❌ A `src/` glob kept from react-tooling's config, or `resources/js/components/ui/*` left in the lint's `ignorePatterns`, as the kit has it.
 
 ## Related
 
@@ -126,5 +113,5 @@ export default function CreateOrder() {
 - [laravel-routing](../laravel-routing/SKILL.md): the route names Wayfinder imports by
 - [laravel-validation](../laravel-validation/SKILL.md): the form request whose messages fill `errors`
 - [laravel-auth](../laravel-auth/SKILL.md): sign-in, sign-up and password reset, and their pages
-- [laravel-quality](../laravel-quality/SKILL.md): formatting on commit with `vp staged`
+- [laravel-quality](../laravel-quality/SKILL.md): the `staged` block, Pint's line included
 - [laravel-testing](../laravel-testing/SKILL.md): feature tests for each endpoint

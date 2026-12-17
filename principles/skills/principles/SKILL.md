@@ -1,6 +1,6 @@
 ---
 name: principles
-description: The house way of writing code in any language or framework; one way picked and kept, the project's settled way first in an existing codebase, and how a framework or language plugin's skill ranks against a principle. Use before writing, changing or reviewing code, in any language.
+description: The house way of writing code in any language or framework; one way picked and kept, and the order that ranks the project's settled way, a framework or language plugin's skill and a principle where they disagree. Use before writing, changing or reviewing code, in any language.
 ---
 
 # Principles
@@ -9,10 +9,10 @@ Of the several ways a language allows, the house picks one and keeps to it, so c
 
 ## Rules
 
-- **In an existing codebase, the project's settled way wins, even where the house decides otherwise.** Add no second way beside it, such as a second helper or a second validation API, because two ways give every change two possible shapes. A gate the project already runs, such as a coverage threshold, is part of its way. The house's way holds in a new project and in whatever a project hasn't settled, and there, too, never add a second.
+- **The project's settled way wins, then a framework or language plugin's skill, then a principle; where one says nothing, the next holds.** Each is a narrower decision than the one after it: the project's way is made for this codebase, a plugin's skill for one framework or language. Where two plugins' skills overlap, the narrower one wins for the same reason: a skill for one framework's use of a library over the library's own skill.
+- **In an existing codebase, add no second way beside the settled one, even where the house decides otherwise,** such as a second helper or a second validation API, because two ways give every change two possible shapes. A gate the project already runs, such as a coverage threshold, is part of its way. The house's way holds in a new project and in whatever a project hasn't settled, and there, too, never add a second.
 - **Change a project's settled way only as a change of its own, proposed to the user, never in passing,** because a way shifted inside another task is a decision nobody made.
-- **Where nothing is settled, follow the code around it or ask.** Never invent a convention, because one made up in passing becomes a way nobody chose.
-- **A framework or language plugin's skill wins over a principle where it applies.** It is the narrower decision; where it says nothing, the principle holds.
+- **Where none of the three settles it, follow the code around it or ask.** Never invent a convention, because one made up in passing becomes a way nobody chose.
 
 ## Related
 

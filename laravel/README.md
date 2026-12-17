@@ -65,7 +65,7 @@ npx skills add leeovery/agentic-skills/laravel
 | [**laravel-controllers**](skills/laravel-controllers/) | Controllers that call one action and return JSON resources or Inertia pages; index query classes |
 | [**laravel-validation**](skills/laravel-validation/) | Form Requests that only validate, tested with endpoint datasets |
 | [**laravel-routing**](skills/laravel-routing/) | A route file per surface, explicit named routes, public-id binding, `->can()` on every route |
-| [**laravel-inertia**](skills/laravel-inertia/) | Where an Inertia front end departs from Laravel's React starter kit: routes imported by name, `FormField`, server-only validation, stricter TypeScript and lint |
+| [**laravel-inertia**](skills/laravel-inertia/) | What an Inertia front end adds to the react plugin: Wayfinder routes imported by name, forms with server-only validation, and the Laravel changes to the Vite config |
 | [**laravel-auth**](skills/laravel-auth/) | Sign-in that ends every session when trust changes and reveals no accounts; Socialite linking; Fortify for the flows it keeps |
 
 ### Data Layer
