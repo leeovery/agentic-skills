@@ -14,6 +14,7 @@ Before you change, delete, or "clean up" something that **already exists**, esta
 - Deleting anything — files, branches, config, flags, dependencies, "dead" code.
 - Anything that looks unused, redundant, odd, or wrong. **"Why is this here?" is the trigger to investigate, not a licence to remove.**
 - (Pure greenfield code has no fence — this principle is about *existing* systems.)
+- (A removal the task asks for, or one the compiler or linter forces, such as an unused import or dead code, needs no investigation.)
 
 ## What to do
 1. **Find the reason.** Read the history (`git blame`/`log`), linked issues/PRs, tests, comments, and callers. Ask: what breaks if this is gone? Why was it added?
