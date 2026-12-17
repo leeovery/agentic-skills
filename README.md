@@ -4,7 +4,7 @@
 
 **Opinionated development skills for AI coding agents**
 
-How I build Laravel, Nuxt, Go and Python applications, refined over 20 years in the industry,
+How I build Laravel, Nuxt, Go and Python applications and the OpenTofu infrastructure under them, refined over 20 years in the industry,
 <br>packaged as skills for any agent that reads the SKILL.md format.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -12,6 +12,7 @@ How I build Laravel, Nuxt, Go and Python applications, refined over 20 years in 
 [![Nuxt](https://img.shields.io/badge/plugin-Nuxt-00DC82.svg)](nuxt/)
 [![Go](https://img.shields.io/badge/plugin-Go-00ADD8.svg)](go/)
 [![Python](https://img.shields.io/badge/plugin-Python-3776AB.svg)](python/)
+[![OpenTofu](https://img.shields.io/badge/plugin-OpenTofu-FFDA18.svg)](opentofu/)
 [![Agents: Claude Code | Codex | Cursor](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor-lightgrey.svg)](#installation)
 
 [Plugins](#plugins) · [Installation](#installation) · [How a Skill Loads](#how-a-skill-loads) · [Contributing](#contributing) · [Related](#related)
@@ -37,6 +38,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 | [**nuxt**](nuxt/) | Nuxt 4 + Vue 3: domain-driven, type-safe, composable-first architecture | 18 skills |
 | [**go**](go/) | Go: standard library first, small packages by concern, named types, errors handled once | 8 skills |
 | [**python**](python/) | Python 3.14: uv for everything, strict types as a gate, frozen values, Protocols as seams, nothing at import | 9 skills |
+| [**opentofu**](opentofu/) | OpenTofu modules for Terragrunt: explicit switches, stance-taking defaults, providers set by the unit, building blocks before purpose modules | 1 skill |
 
 Each plugin's README lists its skills.
 
@@ -55,6 +57,7 @@ npx agntc@latest add leeovery/agentic-skills/laravel
 npx agntc@latest add leeovery/agentic-skills/nuxt
 npx agntc@latest add leeovery/agentic-skills/go
 npx agntc@latest add leeovery/agentic-skills/python
+npx agntc@latest add leeovery/agentic-skills/opentofu
 ```
 
 Update or remove them later:
@@ -75,6 +78,7 @@ npx skills add leeovery/agentic-skills/laravel
 npx skills add leeovery/agentic-skills/nuxt
 npx skills add leeovery/agentic-skills/go
 npx skills add leeovery/agentic-skills/python
+npx skills add leeovery/agentic-skills/opentofu
 ```
 
 ## How a Skill Loads

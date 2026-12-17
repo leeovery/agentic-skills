@@ -34,6 +34,12 @@ python/                    # Python skills plugin
   .mint.toml
   release
   skills/                 # 9 Python skills (SKILL.md, plus references/ where needed)
+opentofu/                  # OpenTofu skills plugin
+  agntc.json
+  README.md
+  .mint.toml
+  release
+  skills/                 # 1 OpenTofu skill (SKILL.md, plus references/ where needed)
 .mint.toml                # mint config read by `mint commit` (the root never releases)
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
@@ -56,13 +62,13 @@ laravel/release -d         # Dry run (prints the plan, changes nothing)
 laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
 
-`nuxt/release`, `go/release` and `python/release` take the same flags.
+`nuxt/release`, `go/release`, `python/release` and `opentofu/release` take the same flags.
 
 ## Development Notes
 
 - No source code — this is a documentation-only collection
 - Version is tag-only (no version file) — mint reads each plugin's version from its own tags, such as `laravel/v0.2.8`
-- Each plugin has its own version. Up to v0.2.8 the four plugins shared one, under plain `v` tags. Each plugin's own tags start at `<plugin>/v0.2.8`, on the v0.2.8 commit
+- Each plugin has its own version. Up to v0.2.8 the four plugins shared one, under plain `v` tags. Those four plugins' own tags start at `<plugin>/v0.2.8`, on the v0.2.8 commit; a plugin added later starts at its first release
 - Commits are Conventional Commits scoped to the skill, e.g. `docs(laravel-dtos): ...`
 - A new plugin needs its own `agntc.json` and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. Versioned agntc installs reach it only after its first release
 
