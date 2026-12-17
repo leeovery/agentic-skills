@@ -36,7 +36,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 
 | Plugin | Description | Skills |
 |--------|-------------|--------|
-| [**principles**](principles/) | The principles above every framework and language: one way kept, declarative and functional code, data typed at the edge, errors handled once, tests given the product's care, gates over sentences | 4 skills |
+| [**principles**](principles/) | The principles above every framework and language: one way kept, declarative and functional code, data typed at the edge, errors handled once, tests given the product's care, gates over sentences | 5 skills |
 | [**laravel**](laravel/) | Laravel development: action-oriented architecture, strict typing, DTOs, and maintainability | 24 skills |
 | [**nuxt**](nuxt/) | Nuxt 4 + Vue 3: domain-driven, type-safe, composable-first architecture | 18 skills |
 | [**react**](react/) | React on Vite+: one strict static check, the React Compiler, shadcn's components as generated, and every form control in a FormField | 2 skills |
