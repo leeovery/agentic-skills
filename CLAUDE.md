@@ -22,6 +22,12 @@ nuxt/                      # Nuxt skills plugin
   .mint.toml
   release
   skills/                 # 18 Nuxt skills (SKILL.md, plus references/ where needed)
+react/                     # React skills plugin
+  agntc.json
+  README.md
+  .mint.toml
+  release
+  skills/                 # 2 React skills (SKILL.md, plus references/ where needed)
 go/                        # Go skills plugin
   agntc.json
   README.md
@@ -62,7 +68,7 @@ laravel/release -d         # Dry run (prints the plan, changes nothing)
 laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
 
-`nuxt/release`, `go/release`, `python/release` and `opentofu/release` take the same flags.
+`nuxt/release`, `react/release`, `go/release`, `python/release` and `opentofu/release` take the same flags.
 
 ## Development Notes
 
