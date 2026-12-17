@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-17
+
+Laravel's Inertia skill now builds on a new React plugin instead of repeating the React toolchain and components itself.
+
+✨ Added
+- React plugin for the house's React setup without Laravel — one static check, stricter TypeScript and lint, the React Compiler, shadcn components left as generated, and every form control wired by one `FormField`.
+
+🔧 Changed
+- The laravel-inertia skill now covers only what Laravel and Inertia add (Wayfinder routes, server-only form validation, Vite config changes) and expects the react plugin installed beside it.
+- In a Laravel app the react plugin's settings are adapted to `resources/js/`, and the `staged` block keeps Pint so PHP is still formatted on commit.
+
 ## [0.3.0] - 2026-12-16
 
 Laravel skills now hold only the house's preferences, with version-bound workarounds moved to dated known-issues files.
