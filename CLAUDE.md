@@ -47,11 +47,12 @@ opentofu/                  # OpenTofu skills plugin
   release
   skills/                 # 1 OpenTofu skill (SKILL.md, plus references/ where needed)
 principles/                # Principles skills plugin, above every framework and language
+  CLAUDE.md               # The strict bar a principle must meet: read before adding or changing one
   agntc.json
   README.md
   .mint.toml
   release
-  skills/                 # 4 principles skills (SKILL.md each)
+  skills/                 # 5 principles skills (SKILL.md each)
 .mint.toml                # mint config read by `mint commit` (the root never releases)
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
