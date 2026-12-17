@@ -14,6 +14,7 @@ export default defineConfig({
         tsconfigPaths: true,
     },
     staged: {
+        // A project that formats another language on commit, such as a Laravel app with Pint, keeps that line beside this one.
         '*.{css,js,json,jsx,ts,tsx}': 'vp fmt --no-error-on-unmatched-pattern',
     },
     lint: {

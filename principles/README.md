@@ -21,7 +21,7 @@ How code reads, where it lives, how types, errors and tests are handled,
 
 ## Installation
 
-Install it per project, beside the project's framework or language plugin, never globally: an install in the project is also how a shared repository carries the principles to whoever else works there. In an existing codebase, the project's settled way comes before the house's. Where a framework or language plugin's skill and a principle disagree, the plugin's skill wins where it applies, as the narrower decision; where it says nothing, the principle holds.
+Install it per project, beside the project's framework or language plugin, never globally: an install in the project is also how a shared repository carries the principles to whoever else works there. Where they disagree, the project's settled way wins, then a framework or language plugin's skill, then a principle, each the narrower decision than the next; where one says nothing, the next holds. Where two plugins' skills overlap, the narrower one wins: a skill for one framework's use of a library over the library's own skill.
 
 ### agntc (recommended)
 
@@ -41,7 +41,7 @@ npx skills add leeovery/agentic-skills/principles
 
 | Skill | Description |
 |-------|-------------|
-| [**principles**](skills/principles/) | The house way: one way picked and kept, the project's settled way first in an existing codebase, and how a framework or language plugin's skill ranks against a principle |
+| [**principles**](skills/principles/) | The house way: one way picked and kept, and the order that ranks the project's settled way, a framework or language plugin's skill and a principle |
 | [**principles-code**](skills/principles-code/) | Blocks named for what they do, a pure core and pipelines over loops, one job and one owner per unit, seams around vendors, data parsed at the edge, values checked where they're built, matches that cover every case, and errors handled once |
 | [**principles-testing**](skills/principles-testing/) | Test code given the product's care, a failing test for every rule, one behaviour per test, input built from defaults and never shared, and coverage as a map |
 | [**principles-quality**](skills/principles-quality/) | Gates over sentences, no loosened gate, a reason for each dependency, structural changes apart, the newest idioms, and a rebuildable environment |

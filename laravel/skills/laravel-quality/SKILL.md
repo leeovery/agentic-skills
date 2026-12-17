@@ -134,5 +134,5 @@ staged: {
 - [laravel-controllers](../laravel-controllers/SKILL.md): controller methods omit return types
 - [laravel-providers](../laravel-providers/SKILL.md): Ray debugging, model defaults and `CarbonImmutable` dates
 - [laravel-testing](../laravel-testing/SKILL.md): test style and helpers
-- [laravel-inertia](../laravel-inertia/SKILL.md): the front end's lint, format and type check
+- [laravel-inertia](../laravel-inertia/SKILL.md): the Laravel changes to the front end's Vite config
 - [laravel-database](../laravel-database/SKILL.md): the `down()` architecture test
