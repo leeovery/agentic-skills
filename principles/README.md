@@ -15,13 +15,13 @@ How code reads, where it lives, how types, errors and tests are handled,
 
 ---
 
-**These are opinionated.** They favour declarative code with a pure core and pipelines over loops, values that never change once built, one job and one owner for every unit and rule, data parsed once at the edge into types that can't be invalid, errors that fail loudly and are handled once, tests and their support code given the product's care, and gates over sentences. They hold only the choices, never how to write code a capable agent already writes well, and every rule holds alike in a Go CLI, a Rust library, TypeScript, React, Vue and Laravel. They won't be for everyone, and that's okay.
+**These are opinionated.** They favour declarative code with a pure core and pipelines over loops, one job and one owner for every unit and rule, data parsed once at the edge into typed values checked where they're built, errors that fail loudly and are handled once, tests and their support code given the product's care, and gates over sentences. They hold only the choices, never how to write code a capable agent already writes well, and every rule holds alike in a Go CLI, a Rust library, TypeScript, React, Vue and Laravel. They won't be for everyone, and that's okay.
 
 **This is a work in progress.** I refine them as I use them in real projects.
 
 ## Installation
 
-Install it per project, beside the project's framework or language plugin, never globally: an install in the project is also how a shared repository carries the principles to whoever else works there. Where a framework skill's rule and a principle disagree, the framework skill's rule wins inside its framework, as the narrower decision; where the framework skill says nothing, the principle holds.
+Install it per project, beside the project's framework or language plugin, never globally: an install in the project is also how a shared repository carries the principles to whoever else works there. In an existing codebase, the project's settled way comes before the house's. Where a framework or language plugin's skill and a principle disagree, the plugin's skill wins where it applies, as the narrower decision; where it says nothing, the principle holds.
 
 ### agntc (recommended)
 
@@ -41,8 +41,8 @@ npx skills add leeovery/agentic-skills/principles
 
 | Skill | Description |
 |-------|-------------|
-| [**principles**](skills/principles/) | The house way: one way picked and kept, the project's way where the house has none, and how a framework skill's rule ranks against a principle |
-| [**principles-code**](skills/principles-code/) | Declarative and functional shape, immutable values, one job and one owner per unit, seams, data parsed at the edge, values that can't be invalid, and errors handled once |
-| [**principles-testing**](skills/principles-testing/) | Test code given the product's care, a failing test for every rule, one behaviour per test, builders over shared fixtures, and coverage as a map |
-| [**principles-quality**](skills/principles-quality/) | Gates over sentences, no loosened gate, strict types, a reason for each dependency, structural changes apart, the newest idioms, and a rebuildable environment |
-| [**chestertons-fence**](skills/chestertons-fence/) | Understand why something exists before changing or removing it: existing code, config and infrastructure are presumed to encode a reason |
+| [**principles**](skills/principles/) | The house way: one way picked and kept, the project's settled way first in an existing codebase, and how a framework or language plugin's skill ranks against a principle |
+| [**principles-code**](skills/principles-code/) | Blocks named for what they do, a pure core and pipelines over loops, one job and one owner per unit, seams around vendors, data parsed at the edge, values checked where they're built, matches that cover every case, and errors handled once |
+| [**principles-testing**](skills/principles-testing/) | Test code given the product's care, a failing test for every rule, one behaviour per test, input built from defaults and never shared, and coverage as a map |
+| [**principles-quality**](skills/principles-quality/) | Gates over sentences, no loosened gate, a reason for each dependency, structural changes apart, the newest idioms, and a rebuildable environment |
+| [**chestertons-fence**](skills/chestertons-fence/) | Understand why something exists before changing or removing it: existing code, config and infrastructure are presumed to encode a reason, unless the task or a compiler or linter calls for the removal |
