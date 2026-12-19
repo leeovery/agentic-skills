@@ -2,6 +2,13 @@
 
 Version-bound behaviour this skill's rules work around. Each entry says what was seen, on which versions and when, and how to tell it's fixed. Check an entry against the Paper MCP in use before relying on it; drop it once it no longer holds.
 
+## Paper's web app is view-only on a phone or tablet
+
+- **Seen:** Paper's web app in Safari on iPadOS and iOS, version not recorded, 2026-12-18. Paper made it view-only there to work around memory issues; before that it never got past its splash screen.
+- **What happens:** the file can be looked at, but nothing can be set or commented: on a tablet the right panel's props are locked, and on a phone comments can't be left either.
+- **Affects:** the person's calls and comments. Away from a desktop they come in the chat, naming the card or board, and Claude mirrors each call onto its square.
+- **Fixed when:** a call can be set and a comment left from Paper on a phone or tablet. Then the chat goes back to being only a fallback.
+
 ## Resolving a comment through the MCP doesn't reach the app
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18; reported to Paper, who list it as a bug, 2026-12-18
