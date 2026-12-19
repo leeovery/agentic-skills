@@ -23,3 +23,7 @@ Before you change, delete, or "clean up" something that **already exists**, esta
 4. **Don't touch what you don't recognise.** Anything outside the task's scope — unrelated branches, other features' code, unfamiliar systems — stays untouched unless the user confirms. Calling out explicitly what you're *not* changing, and why, is good practice.
 
 The failure mode this prevents: confidently deleting something whose purpose you didn't see, and silently reintroducing the bug it was quietly preventing.
+
+## Related
+
+- [engineering-principles](../engineering-principles/SKILL.md) — the house's engineering principles, which apply together whenever code is written. Use before writing, changing or reviewing code, or tests, in any language.
