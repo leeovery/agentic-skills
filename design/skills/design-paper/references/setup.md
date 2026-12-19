@@ -21,6 +21,7 @@ Put the list to the person in one line and take their yes before creating pages:
 3. `create_page` for each of the rest, giving `name` and `icon`:
    - `Components` and `Brand`, icon `swatches`;
    - each product page, `1 · <Area>` and on, no icon;
+   - `Ideas`, no icon;
    - `Flow and architecture`, icon `blueprint`;
    - `Archive`, icon `paper`;
    - `Furniture`, no icon.
@@ -31,7 +32,7 @@ Put the list to the person in one line and take their yes before creating pages:
    divider,
    1 · <Area>, 2 · <Area>, …,
    divider,
-   Flow and architecture, Archive,
+   Ideas, Flow and architecture, Archive,
    divider,
    Furniture
    ```
@@ -42,14 +43,15 @@ What each page holds is in SKILL.md, under "Starting a file". A product page's i
 
 `create_tokens` with the array in `templates/tokens.md`, as it is. These are the furniture's own, so they hold whatever the product's design system turns out to be; the product's tokens come later, from the Foundations work, and the furniture never uses them.
 
-## 4. The Furniture page
+## 4. The Furniture and Ideas pages
 
 The file's own pieces come before any card, since every card is an instance of one.
 
 1. `write_jsx_component` with each component block, no `componentId`, in this order, keeping each id from `createdComponents[0].id` for the blocks that import it:
-   - `templates/call.md`, then `templates/pick.md`;
+   - `templates/call.md`, then `templates/pick.md`, then `templates/verdict.md`;
    - `templates/proposal.md`, Call's id filled in;
    - `templates/choice.md`, Pick's id filled in;
+   - `templates/idea.md`, Verdict's id filled in;
    - `templates/theme.md`;
    - `templates/notes-entry.md`, then `templates/notes-board.md`, NotesEntry's id filled in.
 2. On the Furniture page, `write_jsx` with each board, its ids filled in, into that page's root, `top: 0`, 160px apart:
@@ -61,12 +63,15 @@ The file's own pieces come before any card, since every card is an instance of o
    | Choice card | `templates/choice.md` | 4928 |
    | Theme card | `templates/theme.md` | 8256 |
    | Notes board | `templates/notes-board.md` | 11584 |
+   | Idea card | `templates/idea.md` | 13184 |
+
+3. On the Ideas page, `write_jsx` with `templates/idea.md`'s first board, `Feature ideas`, into that page's root, at `left: 0`, `top: 0`.
 
 Write each component once (`known-issues.md`).
 
 ## 5. The rules
 
-Every banded page gets the three rules: the three system pages and every product page. Flow and architecture, Archive and Furniture have none.
+Every banded page gets the three rules: the three system pages and every product page. Ideas, Flow and architecture, Archive and Furniture have none.
 
 For each such page, the three `create_artboard` calls in `templates/rules.md` with that page's `pageId`, then `update_styles` on each to its place (`known-issues.md`). On an empty page, 1440 wide:
 
@@ -84,9 +89,9 @@ The MCP can't set a page's background (`known-issues.md`), so the pages keep Pap
 
 ## 7. Check it
 
-- `get_basic_info` with each `pageId`: three rules on each banded page, named, at their places; the five boards on Furniture; the seven components by name.
-- `get_screenshot` of each board on Furniture: each component in the states its template draws.
-- Read the page list back: three system pages, a divider, the product pages, a divider, Flow and architecture, Archive, a divider, Furniture.
+- `get_basic_info` with each `pageId`: three rules on each banded page, named, at their places; the six boards on Furniture and the one on Ideas; the nine components by name.
+- `get_screenshot` of each board on Furniture: each component in the states its template draws, the three squares on `The file's own pieces`; and of the board on Ideas.
+- Read the page list back: three system pages, a divider, the product pages, a divider, Ideas, Flow and architecture, Archive, a divider, Furniture.
 
 ## 8. The first proposal: the foundations
 

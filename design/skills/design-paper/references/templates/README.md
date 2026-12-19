@@ -8,9 +8,11 @@ Every piece of a file's furniture is built from these files, never drawn from a 
 | `rules.md` | The three band rules on a page | `create_artboard`, then `update_styles` |
 | `call.md` | Call, the square on a proposal card | `write_jsx_component` |
 | `pick.md` | Pick, the square on a choice card | `write_jsx_component` |
-| `own-pieces.md` | `The file's own pieces`, Furniture's first board, showing Call and Pick | `write_jsx` |
+| `verdict.md` | Verdict, the square on an idea card | `write_jsx_component` |
+| `own-pieces.md` | `The file's own pieces`, Furniture's first board, showing Call, Pick and Verdict | `write_jsx` |
 | `proposal.md` | Proposal: the component, its board on Furniture, and a card | `write_jsx_component`, then `write_jsx` |
 | `choice.md` | Choice: the component, its board on Furniture, and a card | `write_jsx_component`, then `write_jsx` |
+| `idea.md` | Idea: the component, its board on Furniture, the Ideas page's first board, and a card | `write_jsx_component`, then `write_jsx` |
 | `theme.md` | Theme: the component, its board on Furniture, and a card | `write_jsx_component`, then `write_jsx` |
 | `notes-entry.md` | NotesEntry: the component, and an entry | `write_jsx_component`, then `write_jsx` |
 | `notes-board.md` | NotesBoard: the component, its board on Furniture, and a page's notes board | `write_jsx_component`, then `write_jsx` |
@@ -20,14 +22,14 @@ Every piece of a file's furniture is built from these files, never drawn from a 
 - **Placeholders** are `{{LIKE_THIS}}`. Replace every one before writing: one left in place fails the write, since JSX reads it as code.
 - **Numbers** (`{{LEFT}}`, `{{TOP}}`, `{{CARD_WIDTH}}`, `{{BOARD_WIDTH}}`, `{{BOARD_n_WIDTH}}`, `{{THEME_WIDTH}}`, `{{PAGE_WIDTH}}`) are bare pixels, no unit.
 - **Text** goes in plain. In a prop's quotes it can't hold a straight double quote, so use curly quotes. Between tags, write a brace or an angle bracket as a string expression, `{'{'}`, or the JSX breaks.
-- **Component ids** (`{{CALL_ID}}`, `{{PICK_ID}}`, `{{PROPOSAL_ID}}`, `{{CHOICE_ID}}`, `{{THEME_ID}}`, `{{NOTES_ENTRY_ID}}`, `{{NOTES_BOARD_ID}}`) are the file's own: `write_jsx_component` returns each as `createdComponents[0].id`, and `get_basic_info` lists them by name.
+- **Component ids** (`{{CALL_ID}}`, `{{PICK_ID}}`, `{{VERDICT_ID}}`, `{{PROPOSAL_ID}}`, `{{CHOICE_ID}}`, `{{IDEA_ID}}`, `{{THEME_ID}}`, `{{NOTES_ENTRY_ID}}`, `{{NOTES_BOARD_ID}}`) are the file's own: `write_jsx_component` returns each as `createdComponents[0].id`, and `get_basic_info` lists them by name.
 - **A note with nothing to say is left out,** label and all: each note is a group named for its label, holding the `Label` and its `Line`, and the whole group goes from the `notes` list. A card with no notes leaves `notes` out, and its row and hairline go with it.
 - **Keep the styles as they are.** A card that needs a different look is a change to its component, made in its template first.
 
 ## Writing one
 
-- **A component** is written with `write_jsx_component` and no `componentId`, once per file (`known-issues.md`), in this order, since each imports one before it: Call, Pick, Proposal, Choice, Theme, NotesEntry, NotesBoard. To change one later, change its template first, then edit the code `get_jsx_component` returns, keeping its `$id`s.
-- **A top-level piece** (a board on Furniture, a card, a notes board) is written with `write_jsx` into the page's root, its `rootNodeId`, and becomes an artboard labelled by its `layer-name` and placed by its `left` and `top`. A card or a notes board is an artboard holding one instance of its component, and the artboard fits the instance.
+- **A component** is written with `write_jsx_component` and no `componentId`, once per file (`known-issues.md`), in this order, since each imports one before it: Call, Pick, Verdict, Proposal, Choice, Idea, Theme, NotesEntry, NotesBoard. To change one later, change its template first, then edit the code `get_jsx_component` returns, keeping its `$id`s.
+- **A top-level piece** (a board on Furniture or Ideas, a card, a notes board) is written with `write_jsx` into the page's root, its `rootNodeId`, and becomes an artboard labelled by its `layer-name` and placed by its `left` and `top`. A card or a notes board is an artboard holding one instance of its component, and the artboard fits the instance.
 - **A rule** has no children, so it's made with `create_artboard`, then placed with `update_styles` (`known-issues.md`). `rules.md` holds both calls.
 - **A piece added to a placed instance** (a third head, a note, a further entry) is written with `write_jsx`, `targetNodeId` set to the instance, `slot` to the slot's name (`heads`, `notes` or `children`), and `mode: "insert-children"`.
 
@@ -41,13 +43,13 @@ Pass the array to `create_tokens` as it is, before anything else is written: eve
 
 Three per banded page, `Scratch`, `Proposed` and `Canonical design`, each `create_artboard` with the page's `pageId`, then its position with `update_styles`. `{{PAGE_WIDTH}}` runs from x 0 to the right edge of the page's widest content in any band: boards and cards alike. It's 1440 on a new page, and each page's rules are as wide as that page needs, widened as it grows. The positions given are an empty page's; SKILL.md's band spacing places them once there's content.
 
-### `call.md` and `pick.md`
+### `call.md`, `pick.md` and `verdict.md`
 
-Write each with `write_jsx_component`, then keep the two ids. Each card with a call has one instance, named `Your call`, in its card's `yourCall` slot, written by the card's block. The only others are Furniture's demos, named `Call` and `Pick`, which reading the calls skips: only an instance named `Your call` is a call.
+Write each with `write_jsx_component`, then keep the three ids. Each card with a call has one instance, named `Your call`, in its card's `yourCall` slot, written by the card's block. The only others are Furniture's demos, named `Call`, `Pick` and `Verdict`, which reading the calls skips: only an instance named `Your call` is a call.
 
 ### `own-pieces.md`
 
-`The file's own pieces`, the Furniture page's first board, at `left: 0`, `top: 0`: what the page holds, and Call and Pick in each of their states, on the card ground they sit on. Its demo instances are named `Call` and `Pick`, never `Your call`, so reading the calls skips them.
+`The file's own pieces`, the Furniture page's first board, at `left: 0`, `top: 0`: what the page holds, and Call, Pick and Verdict in each of their states, on the card ground they sit on. Its demo instances are named `Call`, `Pick` and `Verdict`, never `Your call`, so reading the calls skips them.
 
 ### `proposal.md`
 
@@ -69,6 +71,16 @@ Write each with `write_jsx_component`, then keep the two ids. Each card with a c
 - `{{BOARD_WIDTH}}` sizes both heads, each as wide as its board. `{{CARD_WIDTH}}` is the proposal card's sum.
 - The `Lean` pill sits in the name row of the option Claude leans to. With no lean, delete it.
 - A third option is Head · B again, with the letter C and its own `key`.
+
+### `idea.md`
+
+- **The component** is 1440 wide by default, and its kicker is fixed: `Idea`. Its board on Furniture goes at `left: 13184`, `top: 0`, its demos' squares named `Verdict`.
+- **The Ideas page's first board,** `Feature ideas`, says what the page holds, at `left: 0`, `top: 0` on Ideas.
+- **A card** is one per idea, on the Ideas page. Any drawings already made for the idea are parked 200px below it, at true size, 160px apart.
+- `{{SHORT_NAME}}` makes the artboard's label, `Idea · <short name>`, under the cap. `{{TITLE}}` names the feature and can say more.
+- `{{WHAT}}` says what the feature is, in a line or two. `{{WHY}}` says why it would be worth having. `{{TOUCHES}}` names the pages it would touch, by name: `3 · Editor, 7 · Settings`.
+- `{{QUESTION}}` is the id of its open question in the project's record. With none, leave the `question` prop out, and its note goes.
+- `notes` holds any other note, after Why, Touches and Question: `{{NOTE_LABEL}}` over `{{NOTE_LINE}}`, its `{{NOTE_KEY}}` the label in lower case. A further note is the group again with its own `key`; a card with no other note leaves `notes` out.
 
 ### `theme.md`
 
