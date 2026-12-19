@@ -78,15 +78,9 @@ For each such page, the three `create_artboard` calls in `templates/rules.md` wi
 
 Each rule is 8px tall and sits 240px above the next, and the Canonical design rule's foot is 240px above the first canonical board at y 0. Paper draws each rule's name as its label.
 
-## 6. The person binds the page backgrounds
+## 6. Page backgrounds
 
-Binding a page's background is the person's one step (`known-issues.md`). Ask them, in the chat:
-
-```
-In each page's settings, set the background to the --color-paper-page token. It's every page: the three system pages, the product pages, Flow and architecture, Archive and Furniture.
-```
-
-Until they have, white boards sit on Paper's own grey.
+The MCP can't set a page's background (`known-issues.md`), so the pages keep Paper's own grey until the person binds each to `--color-paper-page` themselves. Mention it once, at the end of setup; don't ask for it or chase it. It's theirs to do when they want it.
 
 ## 7. Check it
 

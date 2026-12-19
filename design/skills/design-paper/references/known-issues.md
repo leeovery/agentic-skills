@@ -118,7 +118,7 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18
 - **What happens:** the MCP has no way to delete a page or set a page's background, and a link written inside a board is stripped.
-- **Affects:** setup renames the file's first page Foundations rather than leave an empty one behind; the person binds each page's background to `--color-paper-page` by hand; no index page is kept, since it couldn't take the person anywhere.
+- **Affects:** setup renames the file's first page Foundations rather than leave an empty one behind; the person may bind each page's background to `--color-paper-page` by hand, when they want it, and is never asked to; no index page is kept, since it couldn't take the person anywhere.
 - **Fixed when:** each can be done through the MCP. Then setup deletes pages and sets backgrounds itself, and an index page can be reconsidered.
 
 ## A node moved into a flex row can pick up a flex it won't give back
