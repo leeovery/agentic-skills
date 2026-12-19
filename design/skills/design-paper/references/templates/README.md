@@ -82,4 +82,4 @@ One per subject that has several decisions, in the Proposed band, above its deci
 
 ### `notes-board.md` and `notes-entry.md`
 
-One notes board per page with comments acted on and not yet resolved, left of the page's first canonical board: `left: -640`, `top: 0`, so a 160px gap separates its 480px from the board at x 0. `{{PAGE_NAME}}` and `{{DATE}}` head it (`3 · Editor · 17 Dec`). Each entry is one comment: `{{THEIR_WORDS}}` in short, `{{WHAT_CHANGED}}`, and `{{LOOK_AT}}`, the board to look at, named as SKILL.md says. Further entries are `notes-entry.md`, written into the board's `Entries` frame.
+One notes board per page with comments acted on and not yet resolved, left of the page's first canonical board: `left: -640`, `top: 0`, so a 160px gap separates its 480px from the board at x 0. `{{PAGE_NAME}}` and `{{DATE}}` head it (`3 · Editor · 17 Dec`). Each entry is one comment: `{{THEIR_WORDS}}` in short, `{{WHAT_CHANGED}}` opening `In place.` for a change made below the rule or `Proposed.` for one waiting in Proposed, and `{{LOOK_AT}}`, the board to look at, named as SKILL.md says. Further entries are `notes-entry.md`, written into the board's `Entries` frame.

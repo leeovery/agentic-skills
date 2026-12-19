@@ -51,6 +51,8 @@ The test is one question: has the person seen this design and said yes? If not, 
 - **a change the person spelled out,** such as "drop the explainer" or "make the corner 12";
 - **bringing boards into line with a design the person has accepted,** such as giving every panel the row they took, or a component change reaching its instances.
 
+Every change says which way it went, so the person can tell a tweak from a design waiting on them: a notes entry's change opens `In place.` or `Proposed.`
+
 Anything Claude or an agent had to invent goes to Proposed first: a new board, screen, component, state or interaction. That holds even when it carries out a decision already made: a decision says what, and the design of how still needs the person's yes. A canonical board keeps its last accepted design until the proposal replacing it is taken; then the proposal moves down, and the old board goes to Archive. A canonical board whose design the person turns down goes up as the base of its redrawn proposal, or to Archive if nothing replaces it.
 
 ## Proposed
@@ -72,6 +74,8 @@ Cards are named short (`Proposal · History pictures`, `Choice · Publish pictur
 **Claude reads every call in one pass.** `find_nodes` with Call's component id, and again with Pick's (`get_basic_info` lists both by name), finds every square in the file, with each one's card as its `parentId` and its page in `location`; strip the page's counts before matching it by name. Only an instance named "Your call" is a call: the call board's demos on Components, named "Call" and "Pick", are skipped. `find_nodes` gives no props, so one parallel batch of `get_jsx`, one per instance, gives each call: `<Call call="Yes" />`, `<Pick pick="B" />` (`known-issues.md`). A square with no `call` or `pick` prop is Waiting, as is one set back to `Waiting`. The same pass reads the comments: `list_comment_threads` on each page with cards, keeping the open threads pinned to a "Your call" instance. A comment there that gives a call counts as the call; Claude sets the square to match with `update_props`, so the card shows the answer whichever way it came. Calls given in the chat since the last pass count with the rest. Where the chat, a comment and the square disagree, the latest stands, and Claude says so. The comment needs no resolving: acting on the call deletes the card, and its square and the pin with it (`known-issues.md`).
 
 **Once the person has called it:** a yes sends the boards below the rule, where they take their numbers, and the card is deleted, its square with it. A pick does the same for the winning boards; the losing boards and the card go to Archive, the card retexted "· not chosen". A no sends boards and card to Archive. After a Send back, Claude redraws the boards where they stand and resets the square to Waiting with `update_props` and `resetProps: ["call"]` (or `["pick"]`). A theme card whose decisions have all moved on is deleted, and the bands close up.
+
+**Components before the screens that use them.** The person reviews Foundations first, then Components, then the product pages, so a component is settled before its uses are judged. A product page's card that uses a component still waiting on its own card is held, even once it has a yes: it lands after the component's call, and if the component is sent back, it's redrawn with it. Its yes line names the component's card.
 
 ## Changing a decided design
 
