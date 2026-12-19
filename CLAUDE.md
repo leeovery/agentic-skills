@@ -46,13 +46,13 @@ opentofu/                  # OpenTofu skills plugin
   .mint.toml
   release
   skills/                 # 1 OpenTofu skill (SKILL.md, plus references/ where needed)
-principles/                # Principles skills plugin, above every framework and language
+engineering/               # Engineering skills plugin, above every framework and language
   CLAUDE.md               # The strict bar a principle must meet: read before adding or changing one
   agntc.json
   README.md
   .mint.toml
   release
-  skills/                 # 5 principles skills (SKILL.md each)
+  skills/                 # 2 engineering skills: engineering-principles and chestertons-fence (SKILL.md each)
 .mint.toml                # mint config read by `mint commit` (the root never releases)
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
@@ -75,7 +75,7 @@ laravel/release -d         # Dry run (prints the plan, changes nothing)
 laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
 
-`nuxt/release`, `react/release`, `go/release`, `python/release`, `opentofu/release` and `principles/release` take the same flags.
+`nuxt/release`, `react/release`, `go/release`, `python/release`, `opentofu/release` and `engineering/release` take the same flags.
 
 ## Development Notes
 

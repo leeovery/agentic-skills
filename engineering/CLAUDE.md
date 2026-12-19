@@ -1,4 +1,4 @@
-# Authoring the principles plugin
+# Authoring the engineering plugin
 
 The principles load in every project, whatever its language or framework. A principle that reads wrong in one stack misleads every session there, and costs more than the gap it would fill. So the bar is strict.
 
