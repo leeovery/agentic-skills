@@ -32,7 +32,7 @@ A decision is its card and its boards:
 - **The card** is a top-level artboard, exactly as wide as its boards and the 160px gaps between them, its height `fit-content`. Its left edge lines up with its first board's.
 - **The boards** are top-level artboards at true size, 200px below the card, 160px apart, with no ring and no wrapper. Each board's head sits at the foot of the card, under a 2px ink line exactly as wide as the board, so the card reads as the board's title block.
 - **A one-board card** has no heads: its notes are its last row.
-- **The square for the call,** Call or Pick, sits at the card's top right, 64px in, a direct child of the card. A card taken with another card's call has none.
+- **The square for the call,** Call or Pick, sits at the card's top right, 64px in, a direct child of the card. Every card has one.
 
 ### A proposal card
 

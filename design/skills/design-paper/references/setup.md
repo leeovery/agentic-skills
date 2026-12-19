@@ -81,7 +81,7 @@ Until they have, white boards sit on Paper's own grey.
 
 ## 8. The first proposal: the foundations
 
-A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, written from `templates/proposal-card.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.01` to `F.08`. Foundations holds only what any app has: a value named for the product's own things goes with its component on Components.
+A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, written from `templates/proposal-card.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.01` to `F.08`. Where the product already has values named for its own things, a ninth board, `Product tokens`, follows the eight in the same card.
 
 The proposal sets the product's tokens: it creates the tokens it proposes with `create_tokens`, so its boards are drawn on them, and a redraw changes them with `set_tokens`.
 
