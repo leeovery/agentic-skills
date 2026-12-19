@@ -16,6 +16,7 @@ These are not design principles in general: an agent knows those. They are the f
 - **Break it with the worst content before sign-off:** the longest name, nothing, one item, thousands, an error, a slow load. A design that only works with tidy content doesn't work.
 - **No layout shift, and motion only where it explains a change,** such as where something came from or went. Motion for its own sake is noise, and a shifting layout loses the reader's place.
 - **Draw every interactive state:** hover, focus, disabled, loading and error, so none is left for code to invent.
+- **A hover state draws the pointer where it hovers,** so it reads as a hover.
 - **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
 - **Write copy in plain verbs, without AI tells:** no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
 

@@ -83,7 +83,7 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18
 - **What happens:** `write_jsx` writes a childless `div` as a Rectangle, unlabelled even at the page root, and a `div` with padding around text as a Frame holding a Text.
-- **Affects:** the rules are made with `create_artboard`, never an empty `div`; a theme card's ink band is written as an empty `div` and becomes a Rectangle, as it should; a container written to be filled later, such as a card's notes grid, gets a placeholder text child, deleted once it's filled; a template writes padded text as a `div` around its own text `div`, as the lean pill does, so the tree Paper makes is the one the code shows.
+- **Affects:** the rules are made with `create_artboard`, never an empty `div`; a theme card's ink band is written as an empty `div` and becomes a Rectangle, as it should; a container written to be filled later gets a placeholder text child, deleted once it's filled; a template writes padded text as a `div` around its own text `div`, as the lean pill does, so the tree Paper makes is the one the code shows.
 - **Fixed when:** `write_jsx` keeps an empty `div` a labelled frame. Then a rule can be written with `write_jsx` like the rest of the furniture.
 
 ## write_jsx_component rewrites a component whole, and a definition can't be deleted
@@ -104,7 +104,7 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18
 - **What happens:** a result names an instance's component but not its props, and a search by `componentId` can't be narrowed by `textValue`.
-- **Affects:** reading the calls: `find_nodes` by each component's id finds the squares, a `get_jsx` per instance gives each one's call, and the call board's demos are told apart by name.
+- **Affects:** reading the calls: `find_nodes` by each component's id finds the squares, a `get_jsx` per instance gives each one's call, and the demos on Furniture are told apart by name.
 - **Fixed when:** `find_nodes` reports props. Then the calls read in one search per component, without the `get_jsx` batch.
 
 ## A page's counts show in find_nodes locations

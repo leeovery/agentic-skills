@@ -44,7 +44,7 @@ Copy the block below exactly; fill its `{{PLACEHOLDERS}}` as `README.md` says.
     "type": "color",
     "name": "--color-paper-line",
     "value": "#E6E6E6",
-    "description": "The hairline of the file's furniture: the edge of a state on the call board, and the rule between entries on a notes board. File furniture: never used in a design, and not part of the product's tokens."
+    "description": "The hairline of the file's furniture: the edge of a call's state on the Furniture page, and the rule between entries on a notes board. File furniture: never used in a design, and not part of the product's tokens."
   },
   {
     "type": "color",
@@ -56,7 +56,7 @@ Copy the block below exactly; fill its `{{PLACEHOLDERS}}` as `README.md` says.
     "type": "color",
     "name": "--color-paper-tile",
     "value": "#FFFFFF",
-    "description": "The white of the file's furniture: a notes board, the call board, the mark on a set call and the label on the lean pill. File furniture: never used in a design, and not part of the product's tokens."
+    "description": "The white of the file's furniture: a notes board, the boards on the Furniture page, the mark on a set call and the label on the lean pill. File furniture: never used in a design, and not part of the product's tokens."
   },
   {
     "type": "fontFamily",

@@ -1,4 +1,4 @@
-# call-board.md
+# own-pieces.md
 
 Copy the block below exactly; fill its `{{PLACEHOLDERS}}` as `README.md` says.
 
@@ -6,12 +6,12 @@ Copy the block below exactly; fill its `{{PLACEHOLDERS}}` as `README.md` says.
 import Call from 'paper:components/{{CALL_ID}}';
 import Pick from 'paper:components/{{PICK_ID}}';
 
-<div layer-name="C.00 · Your call" style={{ position: 'absolute', left: {{LEFT}}, top: {{TOP}}, width: 1440, height: 'fit-content', display: 'flex', flexDirection: 'column', gap: 40, paddingTop: 56, paddingInline: 64, paddingBottom: 64, overflow: 'clip', overflowWrap: 'anywhere', backgroundColor: 'var(--color-paper-tile)' }}>
+<div layer-name="The file's own pieces" style={{ position: 'absolute', left: {{LEFT}}, top: {{TOP}}, width: 1440, height: 'fit-content', display: 'flex', flexDirection: 'column', gap: 40, paddingTop: 56, paddingInline: 64, paddingBottom: 64, overflow: 'clip', overflowWrap: 'anywhere', backgroundColor: 'var(--color-paper-tile)' }}>
   <div layer-name="Header" style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 64 }}>
     <div layer-name="About" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 720, flexShrink: 0 }}>
-      <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>Components / Your call · file furniture</div>
-      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '30px', lineHeight: '36px', fontWeight: 600, letterSpacing: '-0.035em', color: 'var(--color-paper-ink)' }}>Your call</div>
-      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '14px', lineHeight: '22px', color: 'var(--color-paper-muted)' }}>File furniture, never used in a design. The square at the top right of every card in a page's Proposed band, where the person gives their call: they set it in the right panel, comment on it, or give it in the chat. It waits, dashed, until they do. Call sits on a proposal card and Pick on a choice card, each as a direct child of its card, absolute, 64px from its top and right, named "Your call". Every card has one. Claude reads every call in one pass from the instances named "Your call"; the demos on this board are named Call and Pick, so it skips them.</div>
+      <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>Furniture · not designs, never built</div>
+      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '30px', lineHeight: '36px', fontWeight: 600, letterSpacing: '-0.035em', color: 'var(--color-paper-ink)' }}>The file's own pieces</div>
+      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '14px', lineHeight: '22px', color: 'var(--color-paper-muted)' }}>The pieces this file is made with, not designs, and never built: the square for the person's call, the proposal, choice and theme cards, and the notes board with its entries. Each is a component, shown on this page once with its states, and every card and notes board on the other pages is an instance of one. The square sits at the top right of every card in a page's Proposed band, where the person gives their call: they set it in the right panel, comment on it, or give it in the chat. It waits, dashed, until they do. Call sits on a proposal card and Pick on a choice card, each in its card's Your call slot, absolute, 64px from its top and right, named "Your call". Every card has one. Claude reads every call in one pass by finding the instances of each; the demos on this page are named Call and Pick, so it skips them.</div>
     </div>
     <div layer-name="Props" style={{ display: 'flex', flexDirection: 'column', gap: 6, width: 340, flexShrink: 0, paddingBottom: 2 }}>
       <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--color-paper-ink)' }}>Props</div>

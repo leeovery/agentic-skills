@@ -1,6 +1,6 @@
 # Cards: how to build them
 
-What the Proposed band holds, and how it's laid out. The rules for when and why are in SKILL.md, under "Proposed". Every card is written from its code in `templates/`, never drawn from a description: the code is the spec, and `templates/README.md` says how to fill each one in. What follows is what the code can't say: sizes that depend on the boards, where things go, and how they move.
+What the Proposed band holds, and how it's laid out. The rules for when and why are in SKILL.md, under "Proposed". Every card is an instance of its component on the Furniture page, placed from its card block in `templates/`, never drawn from a description: the code is the spec, and `templates/README.md` says how to fill each one in. What follows is what the code can't say: sizes that depend on the boards, where things go, and how they move.
 
 ## The page around them
 
@@ -29,25 +29,25 @@ A decision is its card and its boards:
 └────────────────────────────┘     └───────────────────┘
 ```
 
-- **The card** is a top-level artboard, exactly as wide as its boards and the 160px gaps between them, its height `fit-content`. Its left edge lines up with its first board's.
+- **The card** is a top-level artboard named for its decision, holding one instance of its component: Proposal, Choice or Theme. The instance's width is its boards' and the 160px gaps between them, and the artboard fits it. Its left edge lines up with its first board's.
 - **The boards** are top-level artboards at true size, 200px below the card, 160px apart, with no ring and no wrapper. Each board's head sits at the foot of the card, under a 2px ink line exactly as wide as the board, so the card reads as the board's title block.
 - **A one-board card** has no heads: its notes are its last row.
-- **The square for the call,** Call or Pick, sits at the card's top right, 64px in, a direct child of the card. Every card has one.
+- **The square for the call,** Call or Pick, fills the instance's Your call slot, absolute at the card's top right, 64px in, named "Your call". The card is the square's artboard; its parent is the instance. Every card has one.
 
 ### A proposal card
 
-`templates/proposal-card.md`. One design, to take or send back.
+A Proposal, from `templates/proposal.md`. One design, to take or send back.
 
-- **The kicker** is plain "Proposal".
+- **The kicker** is "Proposal", or `Proposal · 1 of 3` under a theme.
 - **The yes line** opens bold, "A yes", and says what taking it does and which canonical board it replaces. For one design on several boards it opens "One design, two states. A yes takes both,".
-- **The notes** are a row of 560px columns under a hairline: Decided, Shows, Same, Lean. A note with nothing to say is deleted, label and all; a long one spans two columns, 1184px.
+- **The notes** are a row of 560px columns under a hairline: Decided, Shows, Same, Lean. A note with nothing to say is left out, label and all, and with no notes the row and its hairline go; a long one spans two columns, 1184px.
 - **Heads:** `State 1 of 2 · as a PDF` over a line saying what that board shows, or `Step 1 of 2 · …` for a design shown in steps.
 
 ### A choice card
 
-`templates/choice-card.md`. Options of one thing, pick one.
+A Choice, from `templates/choice.md`. Options of one thing, pick one.
 
-- **The same light ground** as a proposal; the ink kicker, "Choice · pick one", and the big letters tell it apart. No radio circles: the pick is made on Pick.
+- **The same light ground** as a proposal; the ink kicker, "Choice · pick one", fixed in the component, and the big letters tell it apart. No radio circles: the pick is made on Pick.
 - **The pick line** opens bold, "Pick A or B.", and says what the pick replaces.
 - **Its notes** are Decided, Then (what follows the pick) and Lean.
 - **Each head** is the option's letter, 144px, then its name, Claude's lean as a pill beside the name it leans to, and a line on what the option is.
@@ -55,7 +55,7 @@ A decision is its card and its boards:
 
 ### A theme
 
-`templates/theme-card.md`. Several decisions on one subject.
+A Theme, from `templates/theme.md`. Several decisions on one subject.
 
 ```
 ┌━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┐
@@ -71,7 +71,7 @@ A decision is its card and its boards:
 ┌─ its boards ────┐       ┌─ its boards ────┐       ┌─ its boards ────┐
 ```
 
-- **The theme card** is a top-level artboard as wide as the row of its decisions, with a 12px ink band across its top, the kicker `Theme · 3 proposals`, the subject as its title, what it's about, "Look at the three proposals below, left to right…", and the notes that have something. It has no Call and counts nothing.
+- **The theme card** is a top-level artboard holding a Theme as wide as the row of its decisions, with a 12px ink band across its top, 64px in from each side, the kicker `Theme · 3 proposals`, the subject as its title, what it's about, "Look at the three proposals below, left to right…", and the notes that have something. It has no Call and counts nothing.
 - **Its decisions** sit 200px below it in one row, 480px apart, each its own card with its own Call, every card's top on one line and every board's top on one line. A shorter card is given the tallest one's height, so their feet line up.
 - **Across pages:** a theme split across pages has a theme card on each, and each names where the rest is under Elsewhere.
 
@@ -97,15 +97,16 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 
 ## Making one
 
-1. Write the card with `write_jsx` into the page's root from its template, with every placeholder filled.
+1. Write the card with `write_jsx` into the page's root from its template's card block, with every placeholder filled: an artboard holding one instance.
 2. Write each new board as a top-level artboard at its place under the card, or move an existing one there: `move_nodes` to `root`, then `left` and `top` with `update_styles` (`known-issues.md`).
 3. A board moved out of a container picks up its old ring or loses `height: fit-content`: take the ring off with `boxShadow: 'none'` and set the height again.
+4. A card's wording changes with `update_props` on its instance. A head or a note added later goes into the instance's slot (`templates/README.md`).
 
 ## Moving a decision on
 
 1. Read the calls (SKILL.md). A card whose square is set is ready, along with any design comments on its boards.
 2. **A yes:** its boards go below the Canonical design rule, take their numbers as the canonical rows say, and the card is deleted, its square with it.
-3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's header retexted "· not chosen".
+3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's title retexted "· not chosen" with `update_props`.
 4. **A no:** the boards and the card go to Archive.
 5. **A send back:** Claude redraws the boards where they stand and resets the square to Waiting with `update_props`, `resetProps: ["call"]` or `["pick"]`.
 6. Before deleting a card or moving it off the page, check it for open comments (`known-issues.md`).

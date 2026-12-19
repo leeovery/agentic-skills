@@ -29,7 +29,7 @@ function PickMark({ pick }: { pick: string }) {
   );
 }
 
-/** File furniture, never used in a design. The person's pick on a choice card in a page's Proposed band: they select the square at the card's top right and set Pick in the right panel. One per choice card, a direct child of it, absolute, 64px from its top and right, named "Your call". */
+/** File furniture, never used in a design. The person's pick on a choice card in a page's Proposed band: they select the square at the card's top right and set Pick in the right panel. One per choice card, in its Choice's Your call slot, absolute, 64px from its top and right, named "Your call". The card is the square's artboard. */
 export default function Pick({
   pick = 'Waiting',
 }: {

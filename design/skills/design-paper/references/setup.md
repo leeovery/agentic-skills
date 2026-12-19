@@ -22,7 +22,8 @@ Put the list to the person in one line and take their yes before creating pages:
    - `Components` and `Brand`, icon `swatches`;
    - each product page, `1 · <Area>` and on, no icon;
    - `Flow and architecture`, icon `blueprint`;
-   - `Archive`, icon `paper`.
+   - `Archive`, icon `paper`;
+   - `Furniture`, no icon.
 4. `arrange_pages` with the whole order, `{ "type": "divider" }` where each divider goes:
 
    ```
@@ -30,26 +31,42 @@ Put the list to the person in one line and take their yes before creating pages:
    divider,
    1 · <Area>, 2 · <Area>, …,
    divider,
-   Flow and architecture, Archive
+   Flow and architecture, Archive,
+   divider,
+   Furniture
    ```
 
-What each system page holds is in SKILL.md, under "Starting a file". A product page's icon changes only when something waits on the person.
+What each page holds is in SKILL.md, under "Starting a file". A product page's icon changes only when something waits on the person.
 
 ## 3. The tokens
 
 `create_tokens` with the array in `templates/tokens.md`, as it is. These are the furniture's own, so they hold whatever the product's design system turns out to be; the product's tokens come later, from the Foundations work, and the furniture never uses them.
 
-## 4. The components
+## 4. The Furniture page
 
-1. `write_jsx_component` with `templates/call.md`, no `componentId`. Keep the id from `createdComponents[0].id`.
-2. The same with `templates/pick.md`.
-3. On the Components page, `write_jsx` with `templates/call-board.md`, its two ids filled in, at `left: 0`, `top: 0`, into that page's root. It is `C.00 · Your call`.
+The file's own pieces come before any card, since every card is an instance of one.
+
+1. `write_jsx_component` with each component block, no `componentId`, in this order, keeping each id from `createdComponents[0].id` for the blocks that import it:
+   - `templates/call.md`, then `templates/pick.md`;
+   - `templates/proposal.md`, Call's id filled in;
+   - `templates/choice.md`, Pick's id filled in;
+   - `templates/theme.md`;
+   - `templates/notes-entry.md`, then `templates/notes-board.md`, NotesEntry's id filled in.
+2. On the Furniture page, `write_jsx` with each board, its ids filled in, into that page's root, `top: 0`, 160px apart:
+
+   | Board | From | left |
+   |---|---|---|
+   | The file's own pieces | `templates/own-pieces.md` | 0 |
+   | Proposal card | `templates/proposal.md` | 1600 |
+   | Choice card | `templates/choice.md` | 4928 |
+   | Theme card | `templates/theme.md` | 8256 |
+   | Notes board | `templates/notes-board.md` | 11584 |
 
 Write each component once (`known-issues.md`).
 
 ## 5. The rules
 
-Every banded page gets the three rules: the three system pages and every product page. Flow and architecture and Archive have none.
+Every banded page gets the three rules: the three system pages and every product page. Flow and architecture, Archive and Furniture have none.
 
 For each such page, the three `create_artboard` calls in `templates/rules.md` with that page's `pageId`, then `update_styles` on each to its place (`known-issues.md`). On an empty page, 1440 wide:
 
@@ -61,27 +78,25 @@ For each such page, the three `create_artboard` calls in `templates/rules.md` wi
 
 Each rule is 8px tall and sits 240px above the next, and the Canonical design rule's foot is 240px above the first canonical board at y 0. Paper draws each rule's name as its label.
 
-The Components page's Canonical design band starts with the call board, `C.00 · Your call`, at y 0 below its rule.
-
 ## 6. The person binds the page backgrounds
 
 Binding a page's background is the person's one step (`known-issues.md`). Ask them, in the chat:
 
 ```
-In each page's settings, set the background to the --color-paper-page token. It's every page: the three system pages, the product pages, Flow and architecture, and Archive.
+In each page's settings, set the background to the --color-paper-page token. It's every page: the three system pages, the product pages, Flow and architecture, Archive and Furniture.
 ```
 
 Until they have, white boards sit on Paper's own grey.
 
 ## 7. Check it
 
-- `get_basic_info` with each `pageId`: three rules on each banded page, named, at their places; the call board on Components.
-- `get_screenshot` of the call board: the Call and Pick states as `templates/call-board.md` draws them.
-- Read the page list back: three system pages, a divider, the product pages, a divider, Flow and architecture, Archive.
+- `get_basic_info` with each `pageId`: three rules on each banded page, named, at their places; the five boards on Furniture; the seven components by name.
+- `get_screenshot` of each board on Furniture: each component in the states its template draws.
+- Read the page list back: three system pages, a divider, the product pages, a divider, Flow and architecture, Archive, a divider, Furniture.
 
 ## 8. The first proposal: the foundations
 
-A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, written from `templates/proposal-card.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.01` to `F.08`. Where the product already has values named for its own things, a ninth board, `Product tokens`, follows the eight in the same card.
+A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, placed from `templates/proposal.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.01` to `F.08`. Where the product already has values named for its own things, a ninth board, `Product tokens`, follows the eight in the same card.
 
 The proposal sets the product's tokens: it creates the tokens it proposes with `create_tokens`, so its boards are drawn on them, and a redraw changes them with `set_tokens`.
 
