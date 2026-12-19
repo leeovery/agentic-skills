@@ -86,9 +86,9 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 - **The page** holds a card per idea, an Idea from `templates/idea.md`, named `Idea · <short name>` and written in words: what it is, why, which pages it would touch, and its open question in the project's record if there is one. Its first board, `Feature ideas`, says what the page is.
 - **Drawings** already made for an idea are parked under its card.
 - **The call** is made once the idea is talked through, on the card's square, a Verdict, given any way a call is: V1, build it now; V2, later; or Drop.
-- **V1:** its design comes into the right product page's Proposed band as ordinary proposals.
-- **V2:** the card stays on Ideas, its square showing V2.
-- **Drop:** the card goes to Archive.
+- **V1:** its design comes into the right product page's Proposed band as ordinary proposals; drawings already made go with it as those proposals' boards. Once they're up, the card goes to Archive's Ideas group, labelled with where its proposals went.
+- **V2:** the card stays on Ideas, its square showing V2, its drawings parked under it.
+- **Drop:** the card goes to Archive's Ideas group with its drawings.
 
 ## Changing a decided design
 
@@ -177,6 +177,5 @@ When the file is ready to build from, the code keeps to how it was made. Paper's
 ## Open
 
 - Where research boards live once their choice is made.
-- What becomes of a V1 idea's card once its design is up as proposals, and of an idea's drawings once it's called.
 - Whether the system pages split into a file of their own as a file grows.
 - The furniture is sized for desktop-width boards, and is untested beside phone-sized ones.
