@@ -33,8 +33,8 @@ function PickMark({ pick }: { pick: string }) {
 export default function Pick({
   pick = 'Waiting',
 }: {
-  /** The person's pick on this choice. Waiting until they set it; C only where the card has a C. */
-  pick?: 'Waiting' | 'A' | 'B' | 'C' | 'Send back';
+  /** The person's pick on this choice. Waiting until they set it; C and D only where the card has them. */
+  pick?: 'Waiting' | 'A' | 'B' | 'C' | 'D' | 'Send back';
 }) {
   const waiting = pick === 'Waiting';
   const word = waiting ? 'Your call' : pick === 'Send back' ? 'Send back' : 'Option ' + pick;

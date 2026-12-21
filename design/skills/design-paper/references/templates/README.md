@@ -65,12 +65,12 @@ Write each with `write_jsx_component`, then keep the three ids. Each card with a
 
 - **The component** is 3040 wide by default, and its kicker is fixed: `Choice · pick one`. Its board on Furniture goes at `left: 4928`, `top: 0`, its demo's square named `Pick`.
 - **A card** is one per choice, in the Proposed band. Its ground is a proposal's. What tells it apart is the ink kicker, the big letters and the Pick.
-- `{{PICK_LEAD}}` is `Pick A or B.`, or `Pick A, B or C.` with a third option. `{{PICK_MEANS}}` follows it: what the pick replaces and where the other option goes.
+- `{{PICK_LEAD}}` is `Pick A or B.`, `Pick A, B or C.` with a third option, or `Pick A, B, C or D.` with a fourth. `{{PICK_MEANS}}` follows it: what the pick replaces and where the other option goes.
 - The notes are Decided, Then (what follows the pick) and Lean, sized as a proposal's. What each option is goes in its head, not in a note.
 - `{{OPTION_A_NAME}}` and `{{OPTION_B_NAME}}` name each option in two or three words, `{{WHAT_A_IS}}` and `{{WHAT_B_IS}}` say what it is in a line.
 - `{{BOARD_WIDTH}}` sizes both heads, each as wide as its board. `{{CARD_WIDTH}}` is the proposal card's sum.
 - The `Lean` pill sits in the name row of the option Claude leans to. With no lean, delete it.
-- A third option is Head · B again, with the letter C and its own `key`.
+- A third or fourth option is Head · B again, with the letter C or D and its own `key`.
 
 ### `idea.md`
 
