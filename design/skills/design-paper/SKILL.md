@@ -163,7 +163,12 @@ Read [references/known-issues.md](references/known-issues.md) when Paper's MCP m
 
 ## Copy
 
-Copy says only what the screen can't show; it's terse and factual; no em dashes in anything a user reads.
+Copy is written from the user's side, for someone seeing the product for the first time, never from what the agent knows of how it works inside. Read every line as that person before a board is done.
+
+- Say what a thing is for them and why it matters, in words they'd use. The product's own terms appear only where the screen teaches them.
+- Write whole, plain sentences. A compressed fragment such as "Made from the name, for apps to call" means nothing to a newcomer.
+- Copy says only what the screen can't show. Help that can't say why something matters to the user goes.
+- No AI tells: no em dashes, no semicolons joining clauses, no lists of three for rhythm, no "not X, but Y", no colon reveals, no clever compression.
 
 ## Moving to code
 

@@ -18,7 +18,7 @@ These are not design principles in general: an agent knows those. They are the f
 - **Draw every interactive state:** hover, focus, disabled, loading and error, so none is left for code to invent.
 - **A hover state draws the pointer where it hovers,** so it reads as a hover.
 - **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
-- **Write copy in plain verbs, without AI tells:** no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
+- **Write copy from the user's side, for someone seeing the product for the first time:** what a thing is for them and why it matters, in their words and whole plain sentences, never the product's internal terms or compressed fragments. No AI tells: no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
 
 Read [references/product-ui.md](references/product-ui.md) when designing a product's own screens: dashboards, admin panels, editors. Read [references/marketing.md](references/marketing.md) when designing a landing or marketing page.
 
