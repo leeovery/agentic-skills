@@ -29,7 +29,7 @@ function VerdictMark({ verdict }: { verdict: string }) {
   );
 }
 
-/** File furniture, never used in a design. The person's call on an idea card on the Ideas page, made once the idea is talked through: they select the square at the card's top right and set Verdict in the right panel. One per idea card, in its Idea's Your call slot, absolute, 64px from its top and right, named "Your call". The card is the square's artboard. */
+/** File furniture, never used in a design. The person's call on an idea card on the Ideas page, made once the idea is talked through: they select the square at the card's top right and set Verdict in the right panel. One per idea card, beside its Idea instance in the card's artboard, never in the instance's slot, which can't be clicked into: absolute, 64px from the artboard's top and right, named "Your call". The card is the square's artboard. */
 export default function Verdict({
   verdict = 'Waiting',
 }: {

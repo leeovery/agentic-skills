@@ -16,7 +16,7 @@ function CallMark({ call }: { call: string }) {
   );
 }
 
-/** File furniture, never used in a design. The person's call on a proposal card in a page's Proposed band: they select the square at the card's top right and set Call in the right panel. One per proposal card, in its Proposal's Your call slot, absolute, 64px from its top and right, named "Your call". The card is the square's artboard. */
+/** File furniture, never used in a design. The person's call on a proposal card in a page's Proposed band: they select the square at the card's top right and set Call in the right panel. One per proposal card, beside its Proposal instance in the card's artboard, never in the instance's slot, which can't be clicked into: absolute, 64px from the artboard's top and right, named "Your call". The card is the square's artboard. */
 export default function Call({
   call = 'Waiting',
 }: {

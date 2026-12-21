@@ -4,18 +4,15 @@ Copy each block below exactly; fill its `{{PLACEHOLDERS}}` as `README.md` says. 
 
 ## The component
 
-Written once per file with `write_jsx_component`, after Call.
+Written once per file with `write_jsx_component`.
 
 ```tsx
-import Call from 'paper:components/{{CALL_ID}}';
-
-/** File furniture, never used in a design. A proposal card in a page's Proposed band: one design, to take or send back. Placed as the one instance in a top-level artboard named for the card, as wide as its boards and the 160px gaps between them, 200px above them. The square for the person's call fills Your call: a Call named "Your call", absolute, 64px from the card's top and right. Notes fills the row under the hairline, one group per note (Decided, Shows, Same, Lean), 560px wide or 1184px for a long one; a note with nothing to say is left out, and with no notes the row goes. Heads fills the card's foot, one head per board, only where there are two boards or more. */
+/** File furniture, never used in a design. A proposal card in a page's Proposed band: one design, to take or send back. Placed as the one instance in a top-level artboard named for the card, as wide as its boards and the 160px gaps between them, 200px above them. The square for the person's call is not part of this component: a Call named "Your call" sits beside this instance in the card's artboard, absolute, 64px from the artboard's top and right, so the person can click it and set Call. Notes fills the row under the hairline, one group per note (Decided, Shows, Same, Lean), 560px wide or 1184px for a long one; a note with nothing to say is left out, and with no notes the row goes. Heads fills the card's foot, one head per board, only where there are two boards or more. */
 export default function Proposal({
   kicker = 'Proposal',
   title = 'Pictures in the list',
   yesLead = 'A yes',
   yesMeans = 'puts a picture in each row of the list: this replaces 2.01.',
-  yourCall = <Call layer-name="Your call" style={{ position: 'absolute', top: 64, right: 64 }} />,
   notes,
   heads,
   style,
@@ -27,8 +24,6 @@ export default function Proposal({
   yesLead?: string;
   /** The rest of the yes line: what taking it does and which canonical board it replaces. */
   yesMeans?: string;
-  /** The square for the person's call: a Call named Your call, absolute, top 64, right 64. */
-  yourCall?: JSX.Element;
   /** One group per note, each a Label over its Line. */
   notes?: JSX.Element[];
   /** One head per board, each as wide as its board, for a card over two boards or more. */
@@ -61,7 +56,6 @@ export default function Proposal({
         <div layer-name="Title" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '72px', lineHeight: '80px', fontWeight: 600, letterSpacing: '-0.035em', color: 'var(--color-paper-ink)' }}>{title}</div>
         <div layer-name="Yes means" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '26px', lineHeight: '38px', maxWidth: 1100, color: 'var(--color-paper-ink)' }}><span style={{ fontWeight: 600 }}>{yesLead}</span> {yesMeans}</div>
       </div>
-      {yourCall}
       {notes && notes.length > 0 ? (
         <div layer-name="Notes" style={{ position: 'relative', display: 'flex', paddingBottom: 64, paddingInline: 64, boxSizing: 'border-box' }}>
           <div layer-name="Grid" style={{ display: 'flex', flexWrap: 'wrap', columnGap: 64, rowGap: 32, width: '100%', paddingTop: 40, borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: 'var(--color-paper-edge)', boxSizing: 'border-box' }}>
@@ -92,16 +86,16 @@ import Call from 'paper:components/{{CALL_ID}}';
     <div layer-name="About" style={{ display: 'flex', flexDirection: 'column', gap: 10, width: 720, flexShrink: 0 }}>
       <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>Furniture / Proposal card</div>
       <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '30px', lineHeight: '36px', fontWeight: 600, letterSpacing: '-0.035em', color: 'var(--color-paper-ink)' }}>Proposal card</div>
-      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '14px', lineHeight: '22px', color: 'var(--color-paper-muted)' }}>One design, to take or send back, in a page's Proposed band. Each card is a top-level artboard holding one Proposal, both as wide as its boards and the 160px gaps between them, 200px above them. The kicker, title and yes line are props. Its Call fills Your call, absolute at top 64, right 64, named "Your call". Notes takes one group per note, Decided, Shows, Same and Lean, each a Label over its Line, 560px wide or 1184px for a long one; a note with nothing to say is left out, and with none the row goes. Heads takes one head per board, as wide as its board, for a card over two boards or more.</div>
+      <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '14px', lineHeight: '22px', color: 'var(--color-paper-muted)' }}>One design, to take or send back, in a page's Proposed band. Each card is a top-level artboard holding one Proposal, both as wide as its boards and the 160px gaps between them, 200px above them. The kicker, title and yes line are props. Its Call sits beside it in the card's artboard, never in a slot, absolute at top 64, right 64, named "Your call", where the person can click it. Notes takes one group per note, Decided, Shows, Same and Lean, each a Label over its Line, 560px wide or 1184px for a long one; a note with nothing to say is left out, and with none the row goes. Heads takes one head per board, as wide as its board, for a card over two boards or more.</div>
     </div>
     <div layer-name="Props" style={{ display: 'flex', flexDirection: 'column', gap: 6, width: 520, flexShrink: 0, paddingBottom: 2 }}>
       <div style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '12px', lineHeight: '16px', fontWeight: 500, color: 'var(--color-paper-ink)' }}>Props and slots</div>
-      <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '11px', lineHeight: '18px', whiteSpace: 'pre-wrap', color: 'var(--color-paper-muted)' }}>Props: kicker · title · yesLead · yesMeans<br />Slots: yourCall, a Call · notes · heads</div>
+      <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '11px', lineHeight: '18px', whiteSpace: 'pre-wrap', color: 'var(--color-paper-muted)' }}>Props: kicker · title · yesLead · yesMeans<br />Slots: notes · heads</div>
     </div>
   </div>
-  <div layer-name="One board" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+  <div layer-name="One board" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
     <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>One board · notes, no heads · Waiting</div>
-    <Proposal kicker="Proposal" title="One design on one board" yesLead="A yes" yesMeans="says what taking it does, and which canonical board it replaces." yourCall={<Call layer-name="Call" style={{ position: 'absolute', top: 64, right: 64 }} />} notes={[
+    <Proposal kicker="Proposal" title="One design on one board" yesLead="A yes" yesMeans="says what taking it does, and which canonical board it replaces." notes={[
       <div key="decided" layer-name="Decided" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 560, flexShrink: 0 }}>
         <div layer-name="Label" style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '14px', lineHeight: '20px', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-paper-muted)' }}>Decided</div>
         <div layer-name="Line" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>What's already decided that this design carries out.</div>
@@ -119,10 +113,11 @@ import Call from 'paper:components/{{CALL_ID}}';
         <div layer-name="Line" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>Claude leans to taking it.</div>
       </div>
     ]} />
+    <Call layer-name="Call" style={{ position: 'absolute', top: 96, left: 1312 }} />
   </div>
-  <div layer-name="Two boards" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+  <div layer-name="Two boards" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
     <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>Two boards · one design in two states, a head per board, no notes · Yes</div>
-    <Proposal kicker="Proposal · 1 of 2" title="One design in two states" yesLead="One design, two states. A yes takes both," yesMeans="and says what taking it does, and which canonical board it replaces." yourCall={<Call layer-name="Call" call="Yes" style={{ position: 'absolute', top: 64, right: 64 }} />} heads={[
+    <Proposal kicker="Proposal · 1 of 2" title="One design in two states" yesLead="One design, two states. A yes takes both," yesMeans="and says what taking it does, and which canonical board it replaces." heads={[
       <div key="head-1" layer-name="Head · state 1" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 1440, height: 'fit-content', flexShrink: 0, paddingTop: 32, paddingBottom: 56, paddingInline: 64, borderTopWidth: 2, borderTopStyle: 'solid', borderTopColor: 'var(--color-paper-ink)' }}>
         <div layer-name="State" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '32px', lineHeight: '40px', fontWeight: 500, letterSpacing: '-0.02em', color: 'var(--color-paper-ink)' }}>State 1 of 2 · open</div>
         <div layer-name="What it is" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>What the first board shows.</div>
@@ -132,6 +127,7 @@ import Call from 'paper:components/{{CALL_ID}}';
         <div layer-name="What it is" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>What the second board shows.</div>
       </div>
     ]} style={{ width: 3040 }} />
+    <Call layer-name="Call" call="Yes" style={{ position: 'absolute', top: 96, right: 64 }} />
   </div>
 </div>
 ```
@@ -145,7 +141,7 @@ import Proposal from 'paper:components/{{PROPOSAL_ID}}';
 import Call from 'paper:components/{{CALL_ID}}';
 
 <div layer-name="Proposal · {{SHORT_NAME}}" style={{ position: 'absolute', left: {{LEFT}}, top: {{TOP}}, display: 'flex', flexDirection: 'column', overflowWrap: 'anywhere', backgroundColor: 'var(--color-paper-frame)' }}>
-  <Proposal kicker="{{KICKER}}" title="{{TITLE}}" yesLead="{{YES_LEAD}}" yesMeans="{{YES_MEANS}}" yourCall={<Call layer-name="Your call" style={{ position: 'absolute', top: 64, right: 64 }} />} notes={[
+  <Proposal kicker="{{KICKER}}" title="{{TITLE}}" yesLead="{{YES_LEAD}}" yesMeans="{{YES_MEANS}}" notes={[
     <div key="decided" layer-name="Decided" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 560, flexShrink: 0 }}>
       <div layer-name="Label" style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '14px', lineHeight: '20px', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-paper-muted)' }}>Decided</div>
       <div layer-name="Line" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>{{DECIDED}}</div>
@@ -172,5 +168,6 @@ import Call from 'paper:components/{{CALL_ID}}';
       <div layer-name="What it is" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>{{STATE_2_WHAT}}</div>
     </div>
   ]} style={{ width: {{CARD_WIDTH}} }} />
+  <Call layer-name="Your call" style={{ position: 'absolute', top: 64, right: 64 }} />
 </div>
 ```

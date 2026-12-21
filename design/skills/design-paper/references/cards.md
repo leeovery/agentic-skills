@@ -29,10 +29,10 @@ A decision is its card and its boards:
 └────────────────────────────┘     └───────────────────┘
 ```
 
-- **The card** is a top-level artboard named for its decision, holding one instance of its component: Proposal, Choice or Theme. The instance's width is its boards' and the 160px gaps between them, and the artboard fits it. Its left edge lines up with its first board's.
+- **The card** is a top-level artboard named for its decision, holding one instance of its component (Proposal, Choice or Theme) and, on a proposal or a choice, its square beside it. The instance's width is its boards' and the 160px gaps between them, and the artboard fits it. Its left edge lines up with its first board's.
 - **The boards** are top-level artboards at true size, 200px below the card, 160px apart, with no ring and no wrapper. Each board's head sits at the foot of the card, under a 2px ink line exactly as wide as the board, so the card reads as the board's title block.
 - **A one-board card** has no heads: its notes are its last row.
-- **The square for the call,** Call or Pick, fills the instance's Your call slot, absolute at the card's top right, 64px in, named "Your call". The card is the square's artboard; its parent is the instance. Every card has one.
+- **The square for the call,** Call or Pick, is the card artboard's own child, beside the instance: absolute at the card's top right, 64px from the artboard's top and right, named "Your call". It never goes in a slot of the instance, where the person couldn't click it (`known-issues.md`). The card is the square's artboard and its parent. Every card has one.
 
 ### A proposal card
 
@@ -97,7 +97,7 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 
 ## Making one
 
-1. Write the card with `write_jsx` into the page's root from its template's card block, with every placeholder filled: an artboard holding one instance.
+1. Write the card with `write_jsx` into the page's root from its template's card block, with every placeholder filled: an artboard holding one instance, and its square beside it.
 2. Write each new board as a top-level artboard at its place under the card, or move an existing one there: `move_nodes` to `root`, then `left` and `top` with `update_styles` (`known-issues.md`).
 3. A board moved out of a container picks up its old ring or loses `height: fit-content`: take the ring off with `boxShadow: 'none'` and set the height again.
 4. A card's wording changes with `update_props` on its instance. A head or a note added later goes into the instance's slot (`templates/README.md`).

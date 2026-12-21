@@ -28,8 +28,8 @@ Every piece of a file's furniture is built from these files, never drawn from a 
 
 ## Writing one
 
-- **A component** is written with `write_jsx_component` and no `componentId`, once per file (`known-issues.md`), in this order, since each imports one before it: Call, Pick, Verdict, Proposal, Choice, Idea, Theme, NotesEntry, NotesBoard. To change one later, change its template first, then edit the code `get_jsx_component` returns, keeping its `$id`s.
-- **A top-level piece** (a board on Furniture or Ideas, a card, a notes board) is written with `write_jsx` into the page's root, its `rootNodeId`, and becomes an artboard labelled by its `layer-name` and placed by its `left` and `top`. A card or a notes board is an artboard holding one instance of its component, and the artboard fits the instance.
+- **A component** is written with `write_jsx_component` and no `componentId`, once per file (`known-issues.md`), in this order: Call, Pick, Verdict, Proposal, Choice, Idea, Theme, NotesEntry, NotesBoard. NotesBoard imports NotesEntry, so NotesEntry comes first. To change one later, change its template first, then edit the code `get_jsx_component` returns, keeping its `$id`s.
+- **A top-level piece** (a board on Furniture or Ideas, a card, a notes board) is written with `write_jsx` into the page's root, its `rootNodeId`, and becomes an artboard labelled by its `layer-name` and placed by its `left` and `top`. A card or a notes board is an artboard holding one instance of its component, and the artboard fits the instance. A card with a call holds its square too, beside the instance.
 - **A rule** has no children, so it's made with `create_artboard`, then placed with `update_styles` (`known-issues.md`). `rules.md` holds both calls.
 - **A piece added to a placed instance** (a third head, a note, a further entry) is written with `write_jsx`, `targetNodeId` set to the instance, `slot` to the slot's name (`heads`, `notes` or `children`), and `mode: "insert-children"`.
 
@@ -45,7 +45,7 @@ Three per banded page, `Scratch`, `Proposed` and `Canonical design`, each `creat
 
 ### `call.md`, `pick.md` and `verdict.md`
 
-Write each with `write_jsx_component`, then keep the three ids. Each card with a call has one instance, named `Your call`, in its card's `yourCall` slot, written by the card's block. The only others are Furniture's demos, named `Call`, `Pick` and `Verdict`, which reading the calls skips: only an instance named `Your call` is a call.
+Write each with `write_jsx_component`, then keep the three ids. Each card with a call has one instance, named `Your call`, written by the card's block as the card artboard's own child, beside its component's instance, absolute, 64px from the artboard's top and right. It never goes in a slot of the instance, which the person can't click into (`known-issues.md`). On a Furniture board, a demo's square sits beside its instance in the demo's wrapper, `top: 96` to clear the wrapper's label, 64px in from the instance's right edge. The only others are Furniture's demos, named `Call`, `Pick` and `Verdict`, which reading the calls skips: only an instance named `Your call` is a call.
 
 ### `own-pieces.md`
 

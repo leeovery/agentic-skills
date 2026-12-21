@@ -49,9 +49,7 @@ The file's own pieces come before any card, since every card is an instance of o
 
 1. `write_jsx_component` with each component block, no `componentId`, in this order, keeping each id from `createdComponents[0].id` for the blocks that import it:
    - `templates/call.md`, then `templates/pick.md`, then `templates/verdict.md`;
-   - `templates/proposal.md`, Call's id filled in;
-   - `templates/choice.md`, Pick's id filled in;
-   - `templates/idea.md`, Verdict's id filled in;
+   - `templates/proposal.md`, then `templates/choice.md`, then `templates/idea.md`;
    - `templates/theme.md`;
    - `templates/notes-entry.md`, then `templates/notes-board.md`, NotesEntry's id filled in.
 2. On the Furniture page, `write_jsx` with each board, its ids filled in, into that page's root, `top: 0`, 160px apart:
