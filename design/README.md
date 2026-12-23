@@ -4,7 +4,7 @@
 
 **Opinionated design rules for AI coding agents**
 
-The few rules a design drifts from, how public pages and product screens differ,
+The few rules a design drifts from, how public pages and product screens differ, how a terminal UI is designed in cells,
 <br>and how a product's design is kept in Paper and handed to code.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
@@ -39,3 +39,4 @@ Install it per project, in any project with a UI.
 | [**design-copywriting**](skills/design-copywriting/) | Words that sell, for a page, a launch email or an advert: facts first, plain direct-response writing, tests for every line, and real wording to learn from |
 | [**design-product-ui**](skills/design-product-ui/) | Signed-in screens: the task first, dense and scannable, every state designed, and the words on them |
 | [**design-paper**](skills/design-paper/) | How a product's design is kept in a Paper file: system and product pages, the three bands, decisions as cards the person calls, numbering, and moving to code |
+| [**design-terminal**](skills/design-terminal/) | A CLI's or TUI's terminal UI, designed in cells under the terminal's limits: a two-stage spec, looks drawn into Paper by a generator, golden frames the build is held to cell for cell, a width sweep, and VHS recordings |
