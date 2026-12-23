@@ -15,6 +15,7 @@ How I build Laravel, Nuxt, React, Go and Python applications and the OpenTofu in
 [![Go](https://img.shields.io/badge/plugin-Go-00ADD8.svg)](go/)
 [![Python](https://img.shields.io/badge/plugin-Python-3776AB.svg)](python/)
 [![OpenTofu](https://img.shields.io/badge/plugin-OpenTofu-FFDA18.svg)](opentofu/)
+[![Design](https://img.shields.io/badge/plugin-Design-E8590C.svg)](design/)
 [![Agents: Claude Code | Codex | Cursor](https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor-lightgrey.svg)](#installation)
 
 [Plugins](#plugins) · [Installation](#installation) · [How a Skill Loads](#how-a-skill-loads) · [Contributing](#contributing) · [Related](#related)
@@ -23,7 +24,7 @@ How I build Laravel, Nuxt, React, Go and Python applications and the OpenTofu in
 
 ---
 
-Each plugin is a set of skills for one framework or language: how the code is structured, which tools to reach for, and what to avoid, each with the reason behind it. The engineering plugin holds the principles that sit above them all, and installs beside them. An agent working in your project loads the skill that matches the task in front of it and writes the code the way the skill says.
+Each plugin is a set of skills for one framework or language: how the code is structured, which tools to reach for, and what to avoid, each with the reason behind it. The engineering plugin holds the principles that sit above them all, and installs beside them. The design plugin covers the design of anything with a UI, and installs beside the framework that builds it. An agent working in your project loads the skill that matches the task in front of it and writes the code the way the skill says.
 
 ## Why Agentic Skills?
 
@@ -43,6 +44,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 | [**go**](go/) | Go: standard library first, small packages by concern, named types, errors handled once | 8 skills |
 | [**python**](python/) | Python 3.14: uv for everything, strict types as a gate, frozen values, Protocols as seams, nothing at import | 9 skills |
 | [**opentofu**](opentofu/) | OpenTofu modules for Terragrunt: explicit switches, stance-taking defaults, providers set by the unit, building blocks before purpose modules | 1 skill |
+| [**design**](design/) | Design for any product with a UI: the few rules an agent drifts from, public pages that sell, signed-in screens, the words on both, and a product's design kept in a Paper file | 5 skills |
 
 Each plugin's README lists its skills.
 
@@ -64,6 +66,7 @@ npx agntc@latest add leeovery/agentic-skills/react
 npx agntc@latest add leeovery/agentic-skills/go
 npx agntc@latest add leeovery/agentic-skills/python
 npx agntc@latest add leeovery/agentic-skills/opentofu
+npx agntc@latest add leeovery/agentic-skills/design
 ```
 
 Update or remove them later:
@@ -87,6 +90,7 @@ npx skills add leeovery/agentic-skills/react
 npx skills add leeovery/agentic-skills/go
 npx skills add leeovery/agentic-skills/python
 npx skills add leeovery/agentic-skills/opentofu
+npx skills add leeovery/agentic-skills/design
 ```
 
 ## How a Skill Loads

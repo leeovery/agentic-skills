@@ -1,0 +1,34 @@
+---
+name: design-principles
+description: The few design rules an agent drifts from by default, true of every design, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
+---
+
+# Design Principles
+
+These are not design principles in general: an agent knows those. They are the few rules it drifts from by default, the ones that keep a design on task. The numbers (sizes, colours, spacing) belong to each project, set once as its tokens; these rules hold whatever the numbers are.
+
+## Rules
+
+- **Every value comes from the project's tokens.** Colour, size, spacing, radius and shadow are each one of the project's named values, never a raw one, so the design stays one system and a change to a token changes every use of it.
+- **One icon set, at one stroke weight.** Mixed sets and weights read as assembled rather than designed.
+- **A small type ramp, with hierarchy from colour and size before weight.** Few sizes, and weights capped at the few the ramp names, because every extra size or weight is one more level a reader has to rank.
+- **Design with real content and real data, never placeholder text.** Sample names are ordinary, common names. Placeholder text hides how long things really are and what the screen is for.
+- **Break it with the worst content before sign-off:** the longest name, nothing, one item, thousands, an error, a slow load. A design that only works with tidy content doesn't work.
+- **No layout shift, and motion only where it explains a change,** such as where something came from or went. Motion for its own sake is noise, and a shifting layout loses the reader's place.
+- **Draw every interactive state:** hover, focus, disabled, loading and error, so none is left for code to invent.
+- **A hover state draws the pointer where it hovers,** so it reads as a hover.
+- **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
+- **Write copy from the user's side, for someone seeing the product for the first time:** what a thing is for them and why it matters, in their words and whole plain sentences, never the product's internal terms or compressed fragments. No AI tells: no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
+
+## What's being designed
+
+These rules hold for both, but the two jobs are different, so read the skill for the one in hand:
+
+- **A public page that sells the product,** such as a homepage, features or pricing page: [design-marketing-pages](../design-marketing-pages/SKILL.md), with [design-copywriting](../design-copywriting/SKILL.md) for its words. It's read once, by someone deciding whether to care.
+- **A signed-in screen,** such as a dashboard, list, editor or settings page: [design-product-ui](../design-product-ui/SKILL.md), its words included. It's used every day, by someone with something to get done.
+
+Sign-up and sign-in sit between them. The visitor has decided, so they follow design-product-ui, in the look of the public site.
+
+## Related
+
+- [design-paper](../design-paper/SKILL.md): how a design is kept in a Paper file and handed to code
