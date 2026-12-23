@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Draft. The few design rules an agent drifts from by default, for product UI and for marketing pages; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
+description: Draft. The few design rules an agent drifts from by default, true of every design, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
 ---
 
 # Design Principles
@@ -20,7 +20,14 @@ These are not design principles in general: an agent knows those. They are the f
 - **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
 - **Write copy from the user's side, for someone seeing the product for the first time:** what a thing is for them and why it matters, in their words and whole plain sentences, never the product's internal terms or compressed fragments. No AI tells: no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
 
-Read [references/product-ui.md](references/product-ui.md) when designing a product's own screens: dashboards, admin panels, editors. Read [references/marketing.md](references/marketing.md) when designing a landing or marketing page.
+## What's being designed
+
+These rules hold for both, but the two jobs are different, so read the skill for the one in hand:
+
+- **A public page that sells the product,** such as a homepage, features or pricing page: [marketing-pages](../marketing-pages/SKILL.md), with [copywriting](../copywriting/SKILL.md) for its words. It's read once, by someone deciding whether to care.
+- **A signed-in screen,** such as a dashboard, list, editor or settings page: [product-ui](../product-ui/SKILL.md), its words included. It's used every day, by someone with something to get done.
+
+Sign-up and sign-in sit between them. The visitor has decided, so they follow product-ui, in the look of the public site.
 
 ## Related
 
