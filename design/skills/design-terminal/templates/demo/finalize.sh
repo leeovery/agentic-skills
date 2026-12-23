@@ -18,7 +18,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 art="$(dirname "$here")/art"
 fps=30 # the tapes' Framerate
-pad=40 # the margin round the screen, in px
+pad=20 # the margin round the frame, in px: with the frame's own, 40 px at the cells' sides
 
 still=false
 if [ "${1:-}" = "--still" ]; then

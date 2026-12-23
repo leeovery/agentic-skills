@@ -990,7 +990,7 @@ class Round:
     frames. Each frame's artboard is named '<area> · N · <what>', N counting
     from 1 in the order the page lays them out: left to right, then down.
 
-        r = Round('design/paper/round1', area='plan', theme=NORDFOX)
+        r = Round('design/rounds/round1', area='plan', theme=NORDFOX)
         r.add('plan-80x24', canvas, 'A, the rail · 80×24 · a plan in flight')
         r.write(sys.argv[1:])   # [page id, file id] adds the jobs to draw them
 

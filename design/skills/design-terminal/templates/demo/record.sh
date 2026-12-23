@@ -8,11 +8,8 @@
 # vhs records a tape's frames into a directory under $TMPDIR, then moves it
 # to the tape's Output. Where $TMPDIR is on another volume than the
 # repository, the move fails without a word and no frames come, so vhs is
-# given a TMPDIR in demo/out. A tape's old frames are deleted first, so a
-# recording that fails without a word can't leave them to be taken for new.
-#
-# vhs's browser reaches ttyd over loopback: run this with an agent's
-# sandbox off.
+# given a TMPDIR in demo/out. The same move fails where the tape's old frames
+# are still there, leaving them to be taken for new, so they're deleted first.
 #
 # Usage:  demo/record.sh               every tape
 #         demo/record.sh tour plan     the tapes named

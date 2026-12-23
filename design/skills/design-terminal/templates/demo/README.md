@@ -12,7 +12,7 @@ touches, look at the frames, and fix what reads wrong before review.
 ```bash
 demo/record.sh               # every tape: record it, then make its art
 demo/record.sh tour plan     # the tapes named
-demo/review.sh               # every review tape's screenshots, in demo/out/review/
+demo/review.sh               # every review tape's screenshots, in demo/review/shots/
 ```
 
 ## What's recorded
@@ -36,11 +36,12 @@ shows what a recording changed and the art is committed with the change it shows
 `demo/review/` holds a tape per command a change can touch, each taking a `Screenshot` at every
 state the run passes through: each question, each answer, a step running, the close.
 
-| Tape | Screenshots, in `demo/out/review/<tape>/` |
+| Tape | Screenshots, in `demo/review/shots/<tape>/` |
 |---|---|
 | `<name>` | <each state, in order> |
 
-They make no art: the screenshots are never committed, and each run deletes its tape's old ones
+They make no art. The screenshots are committed while the change that made them is under review, so
+the reviewer sees what its author saw, and deleted at sign-off. Each run deletes its tape's old ones
 first.
 
 ## The world
@@ -64,6 +65,7 @@ it takes only a folder that holds nothing, or holds the marker file a world is b
   - `<tool>`, built from this checkout with its version pinned, so the header shows a release.
   - `<program>`, answering what <tool> asks of it from canned replies after a pause, so spinners
     show. `DEMO_FAIL=1` makes it fail, for the failure tape.
+  - `<editor>`, named in `EDITOR` where <tool> opens one: it types a change and quits.
   - `git`, the real git, waiting a moment on a fetch or push as the network would, and answering
     `git remote get-url origin` with the URL as configured.
 
@@ -86,11 +88,10 @@ shell reports `COLORTERM=truecolor`, as a truecolor terminal does.
   and an H.264 MP4 of the same frames; for a still, a lossless WebP of the last frame. Each frame is
   set in a margin of the theme's background.
 - **The crop.** A still's screen is as tall as its run's tallest moment, so its last frame can end
-  in empty rows. `finalize.sh` finds the first and last rows holding a pixel unlike the margin's,
-  reading every pixel, and cuts below the last, leaving under it the margin above the first. Clips
-  keep their full height.
+  in empty rows. `finalize.sh` cuts them, leaving under the last row drawn the margin above the
+  first. Clips keep their full height.
 
-`demo/out/`, the frames and the review screenshots, is remade each time and never committed.
+`demo/out/`, the frames, is remade each time and never committed.
 
 ## Setting up
 
@@ -99,28 +100,14 @@ brew install vhs ffmpeg webp
 ls ~/Library/Fonts /Library/Fonts | grep JetBrainsMono-Regular
 ```
 
-vhs 0.12 or later.
+vhs 2.0 or later.
 
-## Gotchas
+## Writing a tape
 
-- **The sandbox.** vhs drives a headless browser that connects to `ttyd` over loopback, which an
-  agent's sandbox refuses (`could not open ttyd: ... ERR_CONNECTION_REFUSED`): run `record.sh` and
-  `review.sh` with the sandbox off.
-- **Settings come first.** A `Set` after any other command is ignored, and `LetterSpacing` takes no
-  negative value.
-- **Quoted paths.** A path with a `/` in a tape must be quoted, or the tape doesn't parse.
-- **Silent failures.** vhs can run a tape, report nothing wrong, and write nothing, leaving the last
-  recording's frames to be judged as new. `record.sh` and `review.sh` delete a tape's output before
-  they record; `finalize.sh` stops when there are no frames, `review.sh` when there are no
-  screenshots.
-- **`TMPDIR` on another volume.** vhs records a tape's frames into a directory under `$TMPDIR`,
-  then moves it to the tape's `Output`. Across volumes the move fails without a word, and no frames
-  come: `record.sh` and `review.sh` give vhs a `TMPDIR` in `demo/out`.
-- **A screenshot is the next frame.** `Screenshot` saves the next frame vhs captures, and on a tall
-  screen the capture lags the terminal, so it can land after the key typed next: the review tapes
-  wait a second after each one.
-- **`Wait+Screen` reads the top.** It matches against the first screenful of output, not what shows
-  once the output has scrolled, so a tape that waits on the screen is tall enough for its whole
-  run. `Wait`, which looks for the prompt on the cursor's line, isn't affected.
-- **`no frames`.** A tape that shows nothing fails with `no frames`: `Show` before a `Screenshot`,
-  and sleep a little either side of it.
+- **`Set` comes first.** After any other command only `TypingSpeed` takes effect.
+- **Quote every path.** An absolute one doesn't parse without.
+- **`Show` before a `Screenshot`,** or a tape that shows nothing fails with `no frames`.
+- **vhs drops frames it can't move, and reports nothing.** It records under `$TMPDIR`, then moves the
+  frames to the tape's `Output`, which fails where that folder already holds any, or is on another
+  volume. `record.sh` deletes the old ones first and gives vhs a `TMPDIR` in `demo/out`: record
+  through it, not with vhs alone.

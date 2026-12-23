@@ -1,37 +1,44 @@
 # Other tools worth learning from
 
-Public terminal tools, grouped by the job they do well. "Flow" means drawn in the terminal's normal flow, with the scrollback kept. "Full screen" means drawn on the alternate screen.
+What to take from each, and what to avoid. "Flow" means drawn in the terminal's normal flow; the rest
+are full screen.
 
 ## Many tasks at once
 
-- **Bazel** (flow). A live block pinned at the bottom: `[1,234 / 5,678] 8 actions running`, plus the few longest-running actions. Errors print above the block and stay in the scrollback. It's the model that holds up for hundreds of tasks at any width.
-- **Docker buildx** (flow). A `[+] Building 12.3s (8/15)` header and one line per step with its time. A running step shows its last few log lines dimmed, and a finished step collapses to one line. Weakness: once collapsed, those log lines are gone.
-- **Turborepo 2 and Nx 21** (full screen). A task list on the left and the selected task's log on the right, one task at a time rather than interleaved. Nx adds `/` to filter and can pin two logs side by side. Weaknesses reported by users: the list scrolling instead of the log, failures swallowed, logs lost on exit unless printed again. <https://turborepo.dev/blog/turbo-2-0>, <https://nx.dev/blog/nx-21-terminal-ui>
-- **process-compose** (full screen). A process table with a log pane, each pane switching between half and full screen. It marks a process with new unseen output (◆) and one silent for more than 5 seconds (◇). <https://f1bonacc1.github.io/process-compose/tui/>
-- **A live tree that redraws whole** (Pulumi `up`, flow) outgrows the terminal on large runs, and resources that started most recently sink out of sight. Keep only what's running live, and print what finishes above it.
+- **Bazel** (flow) holds up for hundreds of tasks at any width: a count (`[1,234 / 5,678] 8 actions
+  running`) and only the few longest-running actions, pinned at the bottom, with errors printed above
+  into the scrollback.
+- **Docker buildx** (flow) shows a running step's last few log lines, dimmed, and collapses a finished
+  one to a line. Avoid losing the log with the collapse.
+- **Turborepo and Nx** list tasks on the left with the chosen one's log on the right, never
+  interleaved; Nx pins two side by side. Avoid what their users report: the list scrolling instead of
+  the log, failures swallowed, and logs lost on exit unless they're printed again.
+- **process-compose** marks a process with output not yet seen (◆) and one silent for over 5 seconds
+  (◇).
+- **Pulumi `up`** (flow) redraws a live tree whole, which outgrows the terminal on a large run and
+  sinks what started last out of sight. Keep only what's running live, and print what finishes
+  above it.
 
 ## Previewing and approving changes
 
-- **Pulumi `up`** (flow). Each resource line carries a change symbol in the margin and names the properties that change (`[diff: ~tags]`). The prompt offers yes, no (the default) or details. Details prints the diff, then asks again.
-- **tf-summarize.** Groups a plan's changes by kind (add, update, recreate, delete, import), so what gets destroyed sits in a block of its own. <https://github.com/dineshba/tf-summarize>
-- **Atlantis plan comments.** Each project has a header and a one-line count, with the plan collapsed beneath, plus one overall line ("3 projects, 2 with changes"). Counts must be summed across every unit; Atlantis showed only the first unit of a Terragrunt stack.
-- **terraprism** (full screen). Folds large maps and heredocs by default, and shows a changed heredoc (policy JSON) as a line diff. <https://github.com/CaptShanks/terraprism>
-- **Terragrunt's run report.** "Early exit" is an outcome of its own, with its cause naming the failed unit it depended on. <https://docs.terragrunt.com/features/stacks/run-report/>
+- **Pulumi** puts a change symbol in each row's margin and names the properties that change, and its
+  prompt offers yes, no (the default) and details, which prints the diff and asks again.
+- **tf-summarize** groups changes by kind, so what gets destroyed sits in a block of its own.
+- **Atlantis** gives each project a header and a one-line count with the detail folded beneath, under
+  one line for the whole. Sum the counts over every part: it once counted only the first.
+- **terraprism** folds large values by default, and shows a changed multi-line one as a line diff.
+- **Terragrunt's run report** makes "early exit" an outcome of its own, naming the failure that
+  caused it.
 
 ## Moving around and drilling down
 
-- **k9s** (full screen). One table at a time, titled with its scope and count. `:` switches what's listed, `/` filters. Enter drills in and Esc comes back, with breadcrumbs at the bottom. Single keys open describe, logs and YAML. It feels cramped below about 110 columns.
-- **lazygit and lazydocker** (full screen). Panels stacked on the left and a detail pane on the right that follows the cursor. A footer shows the keys that apply in the focused pane, `?` lists every key, and popups ask for confirmation. Panes cycle through normal, half and full size, and the layout stacks on its own when the terminal is narrow.
-- **yazi and ranger** (full screen). Miller columns: parent, current, preview. They fit a fixed hierarchy well, and drop to two columns when narrow. Terragrunt's experimental `terragrunt browse` (v1.1.3) uses them for units, filling in details while discovery finishes.
-- **broot** (full screen). Shows a whole tree trimmed to fit, with a count of what's hidden. Typing fuzzy-filters the entire tree and shows each match in its path.
-- **ncdu** (full screen). One level at a time, sorted, with each row's rollup of everything beneath it.
-- **gh-dash** (full screen). Saved filters appear as tabs. A preview pane sits on the right, and moves below the list when the terminal is narrow.
-
-## Terragrunt and Terraform terminal UIs
-
-These are worth checking before designing anything for infrastructure runs:
-- **terragrunt-tui:** shows the dependency waves before a run. <https://github.com/BranchBrace/terragrunt-tui>
-- **tgdash:** a dashboard of units with change counts and finish estimates from past runs. <https://github.com/garbas/tgdash>
-- **terrax:** Miller columns, then `run --all` on the chosen folder. <https://github.com/israoo/terrax>
-- **tfui:** k9s-style, with risk badges. <https://github.com/lmarqs/terraform-ui>
-- **tftui:** a state browser. <https://github.com/idoavrah/terraform-tui>
+- **k9s** shows one table at a time, titled with its scope and count: `:` switches what's listed, Enter
+  drills in, Esc comes back, and breadcrumbs say where you are. It's cramped below about 110 columns.
+- **lazygit** stacks panels beside a detail pane that follows the cursor, with the focused pane's keys
+  in the footer, and stacks them all when narrow.
+- **yazi** fits a fixed hierarchy with Miller columns (parent, current, preview), dropping one when
+  narrow.
+- **broot** trims a whole tree to fit, counting what's hidden, and shows each match of a filter in its
+  path.
+- **ncdu** shows one level at a time, each row with the total of all beneath it.
+- **gh-dash** makes saved filters into tabs, and moves its preview pane below the list when narrow.

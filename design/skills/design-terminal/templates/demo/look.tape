@@ -1,12 +1,11 @@
-# The look every tape shares, sourced first: JetBrains Mono in Nordfox, as
-# Ghostty draws it (match them to the person's terminal), at 100 × 28.
-# <tool> lays its output out at most 100 columns wide, so at 100 it reaches
-# the right edge as it would in any wider terminal. A tape sets a height of
-# its own after it, for what it shows: 37 px a row, and 64 more, kept even
-# for the MP4.
+# The look every tape shares, sourced first: JetBrains Mono in Nordfox (match
+# them to the person's terminal), at 100 × 28. <tool> lays its output out at
+# most 100 columns wide, so at 100 it reaches the right edge as it would in
+# any wider terminal. A tape sets a height of its own after it, for what it
+# shows: 37 px a row, and 64 more, kept even for the MP4.
 #
-# 100 columns at 28px are 1600 px, twice the 800 the README shows a frame's
-# screen at; with finalize.sh's 40 px margin a frame is 1680, twice 840.
+# 100 columns at 28px are 1600 px, in a frame of 1640; with finalize.sh's
+# margin the art is 1680, twice the 840 the README shows it at.
 
 Set Shell "bash"
 Set FontFamily "JetBrains Mono"
@@ -20,8 +19,8 @@ Set Padding 16
 Set CursorBlink false
 Set Framerate 30
 Set TypingSpeed 45ms
-# Nordfox, Ghostty's own values. The cursor takes the background, so stills
-# show no block. termgrid.py theme nordfox prints this line.
+# The cursor takes the background, so stills show no block. termgrid.py theme
+# nordfox prints this line.
 Set Theme { "name": "Nordfox", "background": "#2E3440", "foreground": "#CDCECF", "cursor": "#2E3440", "selection": "#3E4A5B", "black": "#3B4252", "red": "#BF616A", "green": "#A3BE8C", "yellow": "#EBCB8B", "blue": "#81A1C1", "magenta": "#B48EAD", "cyan": "#88C0D0", "white": "#E5E9F0", "brightBlack": "#53648D", "brightRed": "#D06F79", "brightGreen": "#B1D196", "brightYellow": "#F0D399", "brightBlue": "#8CAFD2", "brightMagenta": "#C895BF", "brightCyan": "#93CCDC", "brightWhite": "#E7ECF4" }
 # The world's prompt, as Wait looks for it on the cursor's line.
 Set WaitPattern /❯/

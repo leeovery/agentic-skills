@@ -1,15 +1,14 @@
 # <tool> terminal UI design
 
 <!--
-Two stages. Write "Before the looks" first, draw the looks, and ask the person to pick. Once they have, replace
-"Before the looks" with the full spec under "The design", keeping the opening paragraph's record of
-the looks and the pick. Delete every comment like this one as its section is written.
-references/spec.md in the design-terminal skill says what each section settles.
+Two stages. Write "Before the looks" first, draw the looks, and ask the person to pick. Once they
+have, replace it with "The design", keeping the opening paragraph's record of the looks and the pick.
+Delete each comment like this one as its section is written. references/spec.md in the
+design-terminal skill says how the spec reads.
 -->
 
 <What the output is today, in a sentence or two.> <Why it gets a designed look.> <Once picked:
-N looks were drawn on <date> in the Paper file "<file>": <Look>, <Look>, <Look>, each on the same
-screens. <Name> picked **<Look>** on <date>: <its idea in a sentence>. This doc settles that look and
+N looks were drawn on <date>, <where they are>: <Look>, <Look>, <Look>, each on the same screens. <Name> picked **<Look>** on <date>: <its idea in a sentence>. This doc settles that look and
 how it's built.>
 
 ## Before the looks
@@ -18,8 +17,8 @@ how it's built.>
 output, machine output, exit codes, the questions asked and the keys that answer them, wording but
 where a row needs it.>
 
-**The sizes.** The terminals, panes and devices the tool is used in; every look is drawn and every
-view tested at these:
+**The sizes.** The terminals, panes and devices the tool is used in. The layout fills whatever it
+gets; these are where it's checked:
 
 | Size | Where |
 |---|---|
@@ -43,20 +42,22 @@ view tested at these:
 - <Meaning never rests on colour alone: every state has its own mark.>
 - <Every command to copy on a line of its own, never cut or wrapped.>
 - <Nothing cut that can't be scrolled to; what's out of view is said.>
-- <Works at every size listed above, the narrowest included.>
+- <Works at every size listed above, the narrowest included, and between them.>
+- <Glyphs: box drawing, blocks and shapes, no emoji.>
 - <Plain output unchanged.>
 
 **Open questions for <name>.** Asked one at a time; each answer recorded in the decision log.
-1. <Question.> Recommended: <answer>, because <why>.
-2. <Question.> Recommended: <answer>, because <why>.
+1. <One accent or themes?> Recommended: <answer>, because <why>.
+2. <What does Ctrl-Z do?> Recommended: <answer>, because <why>.
+3. <Is the mouse on? Is plain output ASCII alone?> Recommended: <answer>, because <why>.
+4. <Question.> Recommended: <answer>, because <why>.
 
 **The looks.**
 - **<Look>:** <its idea in a sentence>.
 - **<Look>:** <its idea in a sentence>.
 - **<Look>:** <its idea in a sentence>.
 
-Drawn by `design/paper/round1/round1.py` into the Paper file "<file>", page "round 1 · <what it
-tests>".
+Drawn by `design/rounds/round1/round1.py`<, into the design tool's file "<file>", page "<page>">.
 
 ## The design
 
@@ -81,13 +82,18 @@ rows streamed in one at a time still line up.>
 erase below, draw again. Its height limit. Around an editor or a subprocess. Narrow, short or dumb
 terminals.> <Or: none; every line settles as it's written.>
 
-**Progress.** <Spinner glyphs and frame rate. Bars. Running text. What a finished step leaves behind.>
+**Progress.** <Spinner glyphs and frame rate. Bars. Running text. What a finished step leaves behind.
+A step's time, without its wait for an answer. What else moves, and when it stops.>
 
 **Questions.** <Layout, key hints, the default key, single keypress or typed line, what an answer
 leaves behind, cancel.>
 
 **Interactive views.** <Each view: what it lists, the chosen row's mark and band, drilling in and
-out, the key line, filtering, what's out of view, empty and loading states.>
+out, the key line and `?` help, a key that can't act now (drawn faint, say), filtering, what's out of
+view, empty and loading states.>
+
+**The terminal.** <Ctrl-Z: left alone, or caught and redrawn. The mouse: off, or what a click does.
+Whether the background is asked for or painted. What every exit puts back.>
 
 **Failure.** <How a failed step reads. Captured output under it. Unwinding. What the close claims
 after a failure.>
@@ -101,8 +107,9 @@ nothing more.>
 **Colour.** <The model: one accent over the terminal's colours, or themes. The accent at each colour
 depth. Bold for names, faint for metadata. `NO_COLOR`.>
 
-**Width.** <Everything fits: what wraps, what's cut and from which end, what drops below which
-width, the order parts give way in. Control characters in shown text made harmless.>
+**Width and height.** <Each part's least, natural and most. What wraps, what's cut and from which end,
+each number's bound. The order parts give way in, across and down. Control characters in shown text
+made harmless.>
 
 **Per command:**
 - **<command>:** <its start, steps or views, questions and end, in the look's terms.>
@@ -115,10 +122,9 @@ each carries, and what goes.>
   escape codes for each element with colour on.>
 - **The live region:** <its exact writes: the cursor-up count, the erase, the redraw.>
 - **Golden runs and frames:** <whole runs through a virtual terminal at <100> columns, kept as
-  `testdata/frames/<name>.txt` and `.ansi`; every cell's glyph, foreground, background and bold
-  compared, the first 20 differences listed; `go test <package> -run Frames -update` writes them
-  again.>
-- **Width:** <every view at every size listed above, with the four sweep checks.>
+  `testdata/frames/<name>.txt` and `.ansi`, every cell compared; `go test <package> -run Frames
+  -update` writes them again.>
+- **The sweep:** <every view at every size listed above, and a full grid for one of each kind.>
 - **Plain:** <its goldens unchanged, passing untouched.>
 
 **Pictures.** <The demo world: where it's built, what's in it, the shims. The tapes, each a clip or a
@@ -130,7 +136,8 @@ flag (`NO_COLOR` covers it), rewording beyond what the rows need.>
 
 ## Known limits
 
-- **<A terminal narrowed mid-run>** <what happens, and why it's left so.>
+- **<A terminal narrowed mid-run, a program that asks on the terminal mid-step>** <what happens, and
+  why it's left so.>
 
 ## Build
 
@@ -139,7 +146,8 @@ ready.>
 
 1. **The payloads.** <The program hands the seam everything the new look draws; the old look still
    draws from it; plain stays byte for byte.>
-2. **The demo world and tapes,** <recording today's look, beside 1.>
+2. **The demo world and tapes,** <recording today's look, beside 1, so every later slice can check
+   itself against recordings.>
 3. **The renderer,** <built beside the old one, not yet wired in: colour, width, every element, the
    live region or the views, the golden-frame harness.>
 4. **The switch,** <one slice per command or view, each writing its golden frames and recording its
