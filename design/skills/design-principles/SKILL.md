@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: Draft. The few design rules an agent drifts from by default, true of every design, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
+description: The few design rules an agent drifts from by default, true of every design, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
 ---
 
 # Design Principles
@@ -24,10 +24,10 @@ These are not design principles in general: an agent knows those. They are the f
 
 These rules hold for both, but the two jobs are different, so read the skill for the one in hand:
 
-- **A public page that sells the product,** such as a homepage, features or pricing page: [marketing-pages](../marketing-pages/SKILL.md), with [copywriting](../copywriting/SKILL.md) for its words. It's read once, by someone deciding whether to care.
-- **A signed-in screen,** such as a dashboard, list, editor or settings page: [product-ui](../product-ui/SKILL.md), its words included. It's used every day, by someone with something to get done.
+- **A public page that sells the product,** such as a homepage, features or pricing page: [design-marketing-pages](../design-marketing-pages/SKILL.md), with [design-copywriting](../design-copywriting/SKILL.md) for its words. It's read once, by someone deciding whether to care.
+- **A signed-in screen,** such as a dashboard, list, editor or settings page: [design-product-ui](../design-product-ui/SKILL.md), its words included. It's used every day, by someone with something to get done.
 
-Sign-up and sign-in sit between them. The visitor has decided, so they follow product-ui, in the look of the public site.
+Sign-up and sign-in sit between them. The visitor has decided, so they follow design-product-ui, in the look of the public site.
 
 ## Related
 

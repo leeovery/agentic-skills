@@ -1,6 +1,6 @@
 ---
-name: marketing-pages
-description: Draft. Designing a public page that sells a product, such as a homepage, landing, features, pricing or industry page. Work out what customers care about, give each feature the room it has earned, order the page as a story that leads to signing up, agree the words, then design. Use when planning, designing, redesigning or reviewing any public-facing marketing page, or when one feels boring, heavy on features, generic or beside the point. Not for signed-in screens (product-ui).
+name: design-marketing-pages
+description: Designing a public page that sells a product, such as a homepage, landing, features, pricing or industry page. Work out what customers care about, give each feature the room it has earned, order the page as a story that leads to signing up, agree the words, then design. Use when planning, designing, redesigning or reviewing any public-facing marketing page, or when one feels boring, heavy on features, generic or beside the point. Not for signed-in screens (design-product-ui).
 ---
 
 # Marketing pages
@@ -40,7 +40,7 @@ Problem, the product solving it, proof, the worries, the offer. Beside each sect
 
 **The end asks for the order.** By then the question is whether it suits them. Say what signing up gives them, what it costs and what it doesn't need. Never tell them how to start using it, or what to bring.
 
-Write the words with [copywriting](../copywriting/SKILL.md) and agree them with the person as text. Aim for most of the way, not perfection: the words are polished once the page is built, but they have to be close before it's drawn, or the sections will move.
+Write the words with [design-copywriting](../design-copywriting/SKILL.md) and agree them with the person as text. Aim for most of the way, not perfection: the words are polished once the page is built, but they have to be close before it's drawn, or the sections will move.
 
 ## 4. Design it
 
@@ -71,6 +71,6 @@ Write the words with [copywriting](../copywriting/SKILL.md) and agree them with 
 
 ## Related
 
-- [copywriting](../copywriting/SKILL.md): the words
+- [design-copywriting](../design-copywriting/SKILL.md): the words
 - [design-principles](../design-principles/SKILL.md): the rules true of every design
 - [design-paper](../design-paper/SKILL.md): keeping the design in a Paper file

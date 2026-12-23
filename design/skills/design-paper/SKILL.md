@@ -1,6 +1,6 @@
 ---
 name: design-paper
-description: Draft. A way of designing a product's UI in Paper through the Paper MCP; what the pages are for, how a file is set up, the code its furniture is written from, the scratch, proposed and canonical bands on each page, the Ideas page for features not yet agreed, numbering, keeping and archiving, how the person's calls are read and their comments answered, how design agents are briefed and checked, moving to code, and the Paper quirks it works around.
+description: A way of designing a product's UI in Paper through the Paper MCP; what the pages are for, how a file is set up, the code its furniture is written from, the scratch, proposed and canonical bands on each page, the Ideas page for features not yet agreed, numbering, keeping and archiving, how the person's calls are read and their comments answered, how design agents are briefed and checked, moving to code, and the Paper quirks it works around.
 ---
 
 # Designing in Paper

@@ -53,6 +53,12 @@ engineering/               # Engineering skills plugin, above every framework an
   .mint.toml
   release
   skills/                 # 2 engineering skills: engineering-principles and chestertons-fence (SKILL.md each)
+design/                    # Design skills plugin, for any project with a UI
+  agntc.json
+  README.md
+  .mint.toml
+  release
+  skills/                 # 5 design skills (SKILL.md, plus references/ where needed)
 .mint.toml                # mint config read by `mint commit` (the root never releases)
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
@@ -75,7 +81,7 @@ laravel/release -d         # Dry run (prints the plan, changes nothing)
 laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
 
-`nuxt/release`, `react/release`, `go/release`, `python/release`, `opentofu/release` and `engineering/release` take the same flags.
+`nuxt/release`, `react/release`, `go/release`, `python/release`, `opentofu/release`, `engineering/release` and `design/release` take the same flags.
 
 ## Development Notes
 

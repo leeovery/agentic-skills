@@ -1,6 +1,6 @@
 ---
-name: product-ui
-description: Draft. Designing the signed-in screens of a product, such as dashboards, lists, editors, settings, forms, dialogs and empty states, and writing the words on them. Use when designing, restyling or reviewing a product's own screens, or writing their labels, buttons, errors, confirmations and help. Not for public pages that sell the product (marketing-pages).
+name: design-product-ui
+description: Designing the signed-in screens of a product, such as dashboards, lists, editors, settings, forms, dialogs and empty states, and writing the words on them. Use when designing, restyling or reviewing a product's own screens, or writing their labels, buttons, errors, confirmations and help. Not for public pages that sell the product (design-marketing-pages).
 ---
 
 # Product UI
@@ -32,4 +32,4 @@ Interface words help someone use the product. They explain a technical thing in 
 
 - [design-principles](../design-principles/SKILL.md): the rules true of every design
 - [design-paper](../design-paper/SKILL.md): keeping the design in a Paper file
-- [copywriting](../copywriting/SKILL.md): words that sell, which is a different job
+- [design-copywriting](../design-copywriting/SKILL.md): words that sell, which is a different job

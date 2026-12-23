@@ -1,6 +1,6 @@
 ---
-name: copywriting
-description: Draft. Writing words that sell, for a homepage, landing page, launch email or advert. Facts and worth first, then plain direct-response copy written as text and agreed before anything is designed. Use when writing or rewriting website or marketing copy, choosing headlines, or when copy is called bad, weird, clever, boring or beside the point. Not for labels, messages and settings inside a product (product-ui), a README or docs.
+name: design-copywriting
+description: Writing words that sell, for a homepage, landing page, launch email or advert. Facts and worth first, then plain direct-response copy written as text and agreed before anything is designed. Use when writing or rewriting website or marketing copy, choosing headlines, or when copy is called bad, weird, clever, boring or beside the point. Not for labels, messages and settings inside a product (design-product-ui), a README or docs.
 ---
 
 # Copywriting
@@ -13,7 +13,7 @@ Copy is selling in print. It does what a good salesperson would do with one cust
 
 - **What the product really does,** from its docs or code. Every claim must be true on the day it goes live. Roles, limits and what's automatic are where copy most often lies.
 - **Who reads it, what they do today, what that costs them, and what would stop them buying.**
-- **What each feature is worth to them.** For a page, [marketing-pages](../marketing-pages/SKILL.md) steps 1 to 3 settle this and the order.
+- **What each feature is worth to them.** For a page, [design-marketing-pages](../design-marketing-pages/SKILL.md) steps 1 to 3 settle this and the order.
 - **How they talk.** Reviews of rivals, forums, job adverts, support threads. Use their nouns and verbs.
 
 ## Writing
@@ -86,5 +86,5 @@ Read [references/models.md](references/models.md) for real wording from companie
 
 ## Related
 
-- [marketing-pages](../marketing-pages/SKILL.md): what a page says, in what order, and its design
-- [product-ui](../product-ui/SKILL.md): the words inside a product
+- [design-marketing-pages](../design-marketing-pages/SKILL.md): what a page says, in what order, and its design
+- [design-product-ui](../design-product-ui/SKILL.md): the words inside a product
