@@ -8,7 +8,7 @@ How I build Laravel, Nuxt, React, Go and Python applications and the OpenTofu in
 <br>packaged as skills for any agent that reads the SKILL.md format.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Principles](https://img.shields.io/badge/plugin-Principles-6E56CF.svg)](principles/)
+[![Engineering](https://img.shields.io/badge/plugin-Engineering-6E56CF.svg)](engineering/)
 [![Laravel](https://img.shields.io/badge/plugin-Laravel-FF2D20.svg)](laravel/)
 [![Nuxt](https://img.shields.io/badge/plugin-Nuxt-00DC82.svg)](nuxt/)
 [![React](https://img.shields.io/badge/plugin-React-61DAFB.svg)](react/)
@@ -23,7 +23,7 @@ How I build Laravel, Nuxt, React, Go and Python applications and the OpenTofu in
 
 ---
 
-Each plugin is a set of skills for one framework or language: how the code is structured, which tools to reach for, and what to avoid, each with the reason behind it. The principles plugin holds what sits above them all, and installs beside them. An agent working in your project loads the skill that matches the task in front of it and writes the code the way the skill says.
+Each plugin is a set of skills for one framework or language: how the code is structured, which tools to reach for, and what to avoid, each with the reason behind it. The engineering plugin holds the principles that sit above them all, and installs beside them. An agent working in your project loads the skill that matches the task in front of it and writes the code the way the skill says.
 
 ## Why Agentic Skills?
 
@@ -36,7 +36,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 
 | Plugin | Description | Skills |
 |--------|-------------|--------|
-| [**principles**](principles/) | The principles above every framework and language: one way kept, a pure core and pipelines, data typed at the edge, errors handled once, tests given the product's care, gates over sentences | 5 skills |
+| [**engineering**](engineering/) | The engineering principles above every framework and language: one way kept, a pure core and pipelines, data typed at the edge, errors handled once, tests given the product's care, gates over sentences | 2 skills |
 | [**laravel**](laravel/) | Laravel development: action-oriented architecture, strict typing, DTOs, and maintainability | 24 skills |
 | [**nuxt**](nuxt/) | Nuxt 4 + Vue 3: domain-driven, type-safe, composable-first architecture | 18 skills |
 | [**react**](react/) | React on Vite+: one strict static check, the React Compiler, shadcn's components as generated, and every form control in a FormField | 2 skills |
@@ -57,7 +57,7 @@ npx agntc@latest add leeovery/agentic-skills
 You're asked which plugins to install. Or install one directly:
 
 ```bash
-npx agntc@latest add leeovery/agentic-skills/principles
+npx agntc@latest add leeovery/agentic-skills/engineering
 npx agntc@latest add leeovery/agentic-skills/laravel
 npx agntc@latest add leeovery/agentic-skills/nuxt
 npx agntc@latest add leeovery/agentic-skills/react
@@ -80,7 +80,7 @@ See [agntc](https://github.com/leeovery/agntc) for more.
 The plugins also install with the [Vercel skills](https://github.com/vercel-labs/skills) CLI:
 
 ```bash
-npx skills add leeovery/agentic-skills/principles
+npx skills add leeovery/agentic-skills/engineering
 npx skills add leeovery/agentic-skills/laravel
 npx skills add leeovery/agentic-skills/nuxt
 npx skills add leeovery/agentic-skills/react

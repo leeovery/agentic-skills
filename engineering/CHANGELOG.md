@@ -38,6 +38,6 @@ Principles now defer to an existing project's settled way and stay within the ta
 - The rule against changing value types once built is gone.
 - The "functional" rule is gone.
 
-## [0.1.0] - 2026-12-17
+## [0.1.0] - 2026-12-19
 
 Initial release.
