@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: The few design rules an agent drifts from by default, true of every design, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
+description: The few design rules an agent drifts from by default, true of every screen and page drawn in pixels, web and app, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
 ---
 
 # Design Principles
@@ -29,6 +29,9 @@ These rules hold for both, but the two jobs are different, so read the skill for
 
 Sign-up and sign-in sit between them. The visitor has decided, so they follow design-product-ui, in the look of the public site.
 
+A terminal UI, a CLI's output or a TUI, is designed in cells, not pixels: [design-terminal](../design-terminal/SKILL.md), not these rules.
+
 ## Related
 
 - [design-paper](../design-paper/SKILL.md): how a design is kept in a Paper file and handed to code
+- [design-terminal](../design-terminal/SKILL.md): a terminal UI, designed in cells under the terminal's limits

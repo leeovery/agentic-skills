@@ -44,7 +44,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 | [**go**](go/) | Go: standard library first, small packages by concern, named types, errors handled once | 8 skills |
 | [**python**](python/) | Python 3.14: uv for everything, strict types as a gate, frozen values, Protocols as seams, nothing at import | 9 skills |
 | [**opentofu**](opentofu/) | OpenTofu modules for Terragrunt: explicit switches, stance-taking defaults, providers set by the unit, building blocks before purpose modules | 1 skill |
-| [**design**](design/) | Design for any product with a UI: the few rules an agent drifts from, public pages that sell, signed-in screens, the words on both, and a product's design kept in a Paper file | 5 skills |
+| [**design**](design/) | Design for any product with a UI: the few rules an agent drifts from, public pages that sell, signed-in screens, the words on both, terminal UIs designed in cells, and a product's design kept in a Paper file | 6 skills |
 
 Each plugin's README lists its skills.
 

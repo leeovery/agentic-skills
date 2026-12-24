@@ -58,7 +58,7 @@ design/                    # Design skills plugin, for any project with a UI
   README.md
   .mint.toml
   release
-  skills/                 # 5 design skills (SKILL.md, plus references/ where needed)
+  skills/                 # 6 design skills (SKILL.md, plus references/ where needed)
 .mint.toml                # mint config read by `mint commit` (the root never releases)
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
