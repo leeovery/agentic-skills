@@ -12,19 +12,20 @@ regression to fix, never a frame to rewrite.
 
 A frame is two files by one stem, in the package's `testdata/frames/` or its like:
 
-- **`<stem>.txt`**: its glyphs, a line a row, each line's trailing blanks trimmed.
+- **`<stem>.txt`**: its glyphs, a line a row, each line's trailing blanks trimmed, a newline at the end.
 - **`<stem>.ansi`**: its cells as SGR and glyphs, rows joined by newlines, no newline after the last
   row, so `cat` in a terminal its size shows it without scrolling.
 
 The stem names the view, its state and its size: `plan-applying-100`, `resources-drilled-108x44`. A
-width alone where the height is the view's usual; `WxH` where the height matters.
+width alone where the height is the view's usual; `WxH` where the height matters. A round's frame is
+copied in under such a name, its look's dropped.
 
 ## The test
 
 1. **Parse the ANSI as a terminal reads it,** and fail on what can't be read so (an escape that's
-   neither SGR nor a link, an unknown attribute, a control character) rather than guess. A glyph is
-   one code point, one cell wide or two: one made of several fails, as terminals disagree on its
-   width, unless the spec chose such glyphs.
+   neither SGR nor a link, an unknown attribute, an underline outside a link, a control character)
+   rather than guess. A glyph is one code point, one cell wide or two: one made of several fails, as
+   terminals disagree on its width, unless the spec chose such glyphs.
 2. **Compare every cell:** glyph, foreground, background, bold, faint, reverse and link. Skip only
    what nobody can see, a blank's foreground and weight, but do compare the foreground of a reversed
    blank, which shows as a block, and the link of any blank, which can be clicked.
@@ -35,7 +36,8 @@ width alone where the height is the view's usual; `WxH` where the height matters
    many more.
 5. **Hold the files to each other:** each `.ansi` reads to its `.txt`, at the size its stem names, and
    a frame nothing draws fails: draw it, or delete it.
-6. **`-update` writes the frames again,** and deletes the ones nothing draws.
+6. **An update run, asked for by a flag, writes the frames again,** leaves alone any whose cells match,
+   and deletes the ones nothing draws.
 
 ## What makes a frame drift
 
@@ -47,14 +49,33 @@ Draw frames in process, from inputs that can't vary:
   (`references/known-issues.md`).
 - **Name the frames' theme in the test,** apart from the tool's default, so a new default rewrites no
   frame.
-- **Draw each one twice, from worlds built separately,** and once more under another `HOME`. That
-  catches state one draw leaves for the next, map order, and a path that leaked in.
+- **Draw each one twice, from sample data built separately,** and once more under another `HOME`. That
+  catches state one draw leaves for the next, unordered data, and a path that leaked in.
+
+## In any language
+
+The test writes what the view draws to a file, and termgrid, copied beside the tests, is the terminal
+and the check, steps 1 to 4 above:
+
+```bash
+termgrid.py read run.ansi --key run-midflight-62 --width 62 --height 24 --out "$TMP"
+termgrid.py compare testdata/frames/run-midflight-62.ansi "$TMP/frames/run-midflight-62.ansi"
+```
+
+`read` applies the output as a terminal that size would, its scrollback included (`--screen` leaves
+that off), and writes the frame's two files, which an update copies over the old. `compare` exits 1
+and says what differs; a tool that paints its canvas gives it as `--ground`. A Python test imports
+`read_ansi`, `compare` and `describe` instead. Links are skipped, so hold those by their exact escape
+codes in the renderer's own tests.
+
+A framework that keeps a buffer of cells can be read without the escape codes: Ratatui's `TestBackend`
+buffer, the segments in Textual's strips (`render_line`), and Rich's `Console.render_lines`.
 
 ## Go
 
 A test-support package that only tests import, so it never links into the binary, such as
-`internal/presenter/frametest/`. A full-screen tool can keep it beside its capture tool, whose
-fixtures are named after frames (`references/views.md`).
+`internal/presenter/frametest/`. A full-screen tool can keep it beside its capture tool
+(`references/views.md`), a `cmd/capturetool`, whose fixtures are named after frames.
 
 ```go
 // Package frametest holds drawn terminal output to golden frames cell by cell.
@@ -75,7 +96,7 @@ func Compare(frame, drawn Grid) ([]Difference, error) // the cells that differ, 
 func Describe(name string, diffs []Difference) string // the first 20, then how many more
 
 // Check holds each frame drawn, by name, to the one dir keeps, cell for cell, and fails
-// on a kept frame nothing draws. Run with -update, it writes them instead.
+// on a kept frame nothing draws. Run with -update, it writes the ones that differ.
 func Check(t *testing.T, dir string, drawn map[string]string)
 
 // Terminal applies writes as a terminal width × height would (CR, LF as CRLF, CSI A, C,
@@ -102,7 +123,8 @@ func TestRunFrames(t *testing.T) {
 ```
 
 For a full-screen view, the frame is the view's own string at a size (Bubble Tea's `View()`), drawn
-by the capture tool's fixture of that name.
+by the capture tool's fixture of that name. Run the size sweep (`references/width.md`) without `-race`,
+which has cost ten times the time.
 
 ## TypeScript
 

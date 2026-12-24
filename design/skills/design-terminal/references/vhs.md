@@ -5,20 +5,29 @@ A tool uses it for two things: art for its README, which is kept, and screenshot
 change touches, which are kept only while the change is reviewed.
 
 Copy `templates/demo/` into the tool's `demo/` and fill in its placeholders. Its README says what each
-script does, how the fake world is built, and how a tape's frames become art.
+script does, how the world the tapes record in is built, and how a tape's frames become art.
 
 ```bash
-brew install vhs ffmpeg webp        # vhs 2.0 or later
+brew install vhs ffmpeg webp                                    # macOS
 ls ~/Library/Fonts /Library/Fonts | grep JetBrainsMono-Regular
+sudo apt install vhs ffmpeg webp                                # Debian and Ubuntu
+fc-list | grep JetBrainsMono-Regular
 ```
+
+On Linux vhs comes from Charm's own package repository, and Fedora's webp is `libwebp-tools`. It has to
+be vhs 2.0 or later: older ones record through a browser, which an agent's sandbox may refuse, and can
+miss a screenshot or take it late.
 
 ## What a tape runs
 
-- **The real binary in a fake world** (`world.sh`), for a CLI that draws in the flow, prompts
-  included. The world has a home, git and shims of its own, so nothing real is reached.
+- **The real binary in a world of its own** (`world.sh`), for a CLI that draws in the flow, prompts
+  included. The world is a sandbox, with its own home, config and shims, so nothing real is reached.
 - **The capture tool** (`references/views.md`), for a full-screen tool, and for any tool that changes
-  the machine it runs on. A still records a fixture; a clip records a **scenario**, a fixture's world
+  the machine it runs on. A still records a fixture; a clip records a **scenario**, a fixture's data
   with timed cues, played in real time.
+- **A live view held mid-run,** for a still: the world's shim answers the tool's command with the
+  capture tool's fixture, which draws its moment and stays there. The tape ends on a `Wait+Screen` for
+  its words, with no `Wait` for a prompt after it.
 
 ## The look and the size
 
@@ -62,13 +71,8 @@ width the README shows it at, so a high-density screen draws it sharp: 100 colum
 virtual clock at its own size, and check what the screen shows as each still or clip needs it. No
 checkpoint sits within a quarter second of a change, as a recording's keys land a little late.
 
-Worth reaching for:
-
-- **Keycaps:** the capture tool draws the last few keys pressed at the screen's foot, for a second or
-  so, never moving the tool's own rows.
-- **One clip across two terminals:** two tapes, joined with a short crossfade.
-- **Noise thinned:** frames that repaint the whole window, kept one in N.
-- **The art in a branch's last commit alone,** so a re-record's megabytes never reach history twice.
+**In a clip of a tool driven by keys,** the capture tool draws the last few pressed at the screen's foot,
+for a second or so, never moving the tool's own rows.
 
 ## Review tapes
 
@@ -80,6 +84,9 @@ one that types a change and quits.
 
 **The screenshots are committed while the work is under review,** so the reviewer opens the frame its
 author saw, and deleted at sign-off with any tape made only for that work. The art stays.
+
+**On a branch that isn't squash-merged,** all that's re-recorded or deleted stays in history. There, the
+screenshots are attached to the review instead, and the art goes in the last commit alone.
 
 For each slice that changes what the tool draws: record its tapes, look at every frame for
 alignment, cuts, wraps, colour and what moved, fix what reads wrong, and record again before review.

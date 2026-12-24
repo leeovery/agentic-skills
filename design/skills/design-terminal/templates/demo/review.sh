@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Record the review tapes: every state a change passes through caught in a
 # screenshot. They make no art: their screenshots go to
-# demo/review/shots/<tape>/, committed while the change is reviewed, so the
-# reviewer sees what its author saw, and deleted at sign-off. A tape's old
-# screenshots are deleted first, so none is taken for new.
+# demo/review/shots/<tape>/, for whoever reviews the change to see what its
+# author saw. A tape's old screenshots are deleted first, so none is taken for
+# new.
 #
 # Usage:  demo/review.sh                every review tape
 #         demo/review.sh plan apply     the review tapes named

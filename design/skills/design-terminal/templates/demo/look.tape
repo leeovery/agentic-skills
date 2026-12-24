@@ -1,5 +1,5 @@
 # The look every tape shares, sourced first: JetBrains Mono in Nordfox (match
-# them to the person's terminal), at 100 × 28. <tool> lays its output out at
+# them to the terminal <tool> is used in), at 100 × 28. <tool> lays its output out at
 # most 100 columns wide, so at 100 it reaches the right edge as it would in
 # any wider terminal. A tape sets a height of its own after it, for what it
 # shows: 37 px a row, and 64 more, kept even for the MP4.

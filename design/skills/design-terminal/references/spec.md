@@ -8,7 +8,7 @@ one out only by saying so in a line.
 ## How it reads
 
 - What is, in the present tense: "A step's row is the mark, two spaces, the name bold in a 14-column
-  name column". Never "should" or "could", and no history, which goes in the tool's decision log.
+  name column". Never "should" or "could", and no history beyond the opening paragraph.
 - Concrete numbers: columns, rows, milliseconds, hex values, the order things give way in.
 - Each glyph, colour and word exactly as drawn, in backticks: `✓`, `▸ work-team…`, `#5FD7AF`.
 - What stays the same is said as plainly as what changes: plain output byte for byte, exit codes,
@@ -16,20 +16,19 @@ one out only by saying so in a line.
 
 ## Stage 1: before the looks
 
-- **The screens.** Every look draws the same set, so they compare. Pick the moments that stress a
-  design: the common path mid-run, a question waiting, a failure, the close, the longest names, the
-  most items, the narrowest width, the shortest height. For a tool with both kinds of view, draw
-  both: a run mid-flight and closed, each interactive view at rest and drilled in.
+- **The screens.** Every look draws the same set, so they compare: each kind of view the tool has, at
+  the moments that stress a design. Those are the common path mid-run, a question waiting, a failure,
+  the close, the longest names, the most items, the narrowest width and the shortest height.
 - **The sizes** to check the layout at (`references/width.md`).
 - **The rules every look keeps,** so the person judges the looks on their idea alone. The template
   lists the usual ones.
 - **The open questions,** each with your recommendation and why, and its answer recorded where the
-  tool logs decisions. Four are always open, as each tool answers them for itself: the colour model
-  (`references/colour.md`), what Ctrl-Z does and whether the mouse is on (`references/input.md`), and
-  whether plain output is ASCII alone (`references/views.md`).
+  tool logs decisions, or here where it has no log. The colour model (`references/colour.md`), Ctrl-Z
+  and the mouse (`references/input.md`) and plain output (`references/views.md`) have defaults: ask
+  about one only where the tool gives a reason to differ.
 - **The looks.** Three or four, each named for its idea in a word (such as Tree, Rail and Receipt),
-  with a sentence on what it tries. Recommend quiet chrome: colour carries state, and blocks, pills
-  and shaped edges are the alternative look, as decoration competes with state for the eye.
+  with a sentence on what it tries. Recommend the quiet one, where colour carries state alone: blocks,
+  pills and shaped edges are the alternative look, as decoration competes with state for the eye.
 
 ## Stage 2: after the pick
 

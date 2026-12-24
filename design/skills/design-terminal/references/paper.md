@@ -9,13 +9,13 @@ is the terminal's theme and the tool's accent, and the HTML is copied whole, a c
 
 ## What termgrid writes for Paper
 
-- **`python3 round1.py`** writes `paper/<key>/` for each frame: `titlebar.html`, the chunks `01.html`
-  and on (up to eight rows and 16 KB each, as one write takes only so much), and `rows.txt`, the
-  structure `get_tree_summary` should show. `preview.html` draws the same chunks.
-- **`python3 round1.py <page id> <file id>`** writes `jobs/` too: `job_a.txt` and on, two frames each,
+- **`python3 round1.py --paper`** writes `paper/<key>/` for each frame: `titlebar.html`, the chunks
+  `01.html` and on (up to eight rows and 16 KB each, as one write takes only so much), and `rows.txt`,
+  the structure `get_tree_summary` should show. `preview.html` draws the same chunks.
+- **`python3 round1.py <page id> <file id>`** writes those and `jobs/`: `job_a.txt` and on, two frames each,
   their `expected_*.txt`, and `BRIEF.md`, the drawing brief for an agent. A round in two terminal
-  themes gets a brief for each. `termgrid.py read` takes the same two ids after its flags, to draw a
-  build's output.
+  themes gets a brief for each. `termgrid.py read` takes `--paper` or the same two ids, to draw a build's
+  output.
 - **`termgrid.py rows <paper/<key> dir>`** prints the expected structure from the chunks.
 - **`scripts/check_text.py`** checks a drawn frame's text against its chunks. Copy it beside the round
   script.
@@ -33,8 +33,8 @@ holds the chunks.
 - **A row of artboards is one look, a column one screen.** Each artboard is numbered `<area> · N · what
   it shows`, left to right, then down, as `Round` names them.
 - **A READ ME artboard** sits at the page's top left: what the round tests, each look's idea in a
-  sentence, what to compare, and every mark with its meaning. Draw it from the round script,
-  first, with `name='READ ME'`. It's also the round's first test of its glyphs in Paper.
+  sentence, what to compare, and every mark with its meaning. Draw it from the round script, first:
+  `r.add('readme', canvas, '', name='READ ME')`. It's also the round's first test of its glyphs in Paper.
 - **FINAL pages are drawn only from the generator,** never edited by hand: `FINAL · <area> · signed off
   <date>`. To change one, change the generator, regenerate, redraw the frame or replace its changed
   rows, check it, export it, then change the spec.

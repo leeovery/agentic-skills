@@ -1,24 +1,33 @@
 # Colour, marks and glyphs
 
-A terminal tool uses one of two colour models. Ask the person, with a recommendation, before the
-looks are drawn. What decides it is whether the tool owns its screen:
+The colour model follows who owns the screen. Ask about it only where the tool gives a reason to
+differ:
 
 - **A tool that prints into the scrollback takes one accent,** even with a full-screen view or two,
   so long as those are short visits.
 - **A tool that owns its screen for long stretches takes themes,** which only pay off where the tool
   paints its own canvas.
 
-## Marks and glyphs
+**Settle the colour after the look.** Every look in a round shares a stand-in accent, or the default
+theme, so none is picked for its colour.
+
+## Marks, glyphs and attributes
 
 - **Meaning never rests on colour alone.** Every state has a mark of its own (`✓ ! ✗ ○ ●`), so a frame
   read as `.txt` says all that the coloured one does.
 - **Anything told by its background needs a glyph too,** as `NO_COLOR` and a theme that paints nothing
   take the background away: a bar's track is `░` under a `█` fill, a chosen button is bracketed, a
   heat shade is the glyph's density (`· ░ ▒ ▓ █`).
+- **Bars on neighbouring rows are line bars** (`━` on `─`), or have a blank row between them, as full
+  blocks one above another fuse into a slab.
 - **The glyph set is box drawing, blocks and shapes.** No emoji unless the spec chooses them, as
   terminals disagree on how many cells some take (`references/known-issues.md`). Nerd Font glyphs sit
   behind a setting, off by default: the tool can't tell whether the font has them, and one that
   doesn't draws a box.
+- **Bold, faint and reverse are the only attributes,** as terminals differ on the rest. Underline marks
+  a link, and nothing else.
+- **`NO_COLOR` drops colour and keeps bold, faint and reverse,** which stands in for a band. Only plain
+  output (`references/views.md`) drops every code.
 
 ## One accent over the terminal's colours
 
@@ -26,17 +35,18 @@ looks are drawn. What decides it is whether the tool owns its screen:
   green done, yellow needs a look, red failed.
 - **One brand colour, the accent:** 24-bit where `COLORTERM` says `truecolor` or `24bit`, the nearest
   xterm-256 colour where `TERM` says 256, a named ANSI colour otherwise.
-- **Names bold, metadata faint** (times, counts, reasons, rules). A line saying what the tool did is in
-  the normal ink.
-- **`NO_COLOR` drops every styling code,** bold and faint included: the marks carry the meaning.
+- **Names bold, metadata faint** (times, counts, reasons, rules), as faint falls below the text floor in
+  most terminal themes: only for what a reader can miss. A line saying what the tool did is in the
+  normal ink.
 - **The tool paints no background,** except a band made from the terminal's own (below).
 
 **The accent has to read on a background the tool doesn't own.** Give it a shade for dark backgrounds
-and one for light, picked by asking the terminal (below). One mid-tone for both reaches 3.3 : 1 at
-best on a pair such as Nord's dark and light, enough for a mark but not for text. Check each shade,
-and its nearest 256-colour, which can miss a floor the 24-bit one clears, on the common backgrounds:
-Nordfox, Tokyo Night, Catppuccin Mocha, Solarized Dark and black; Dayfox, Catppuccin Latte, Solarized
-Light and white. Draw the candidates on a dark and a light background, in a round of their own.
+and one for light, picked by asking the terminal (below), as one mid-tone for both is enough for a
+mark but not for text. Draw the candidates on one of each, in a round of their own.
+
+**Check each shade, and its nearest 256-colour,** against the floors on the common backgrounds: Nordfox
+`#2E3440`, Tokyo Night `#1A1B26`, Catppuccin Mocha `#1E1E2E`, Solarized Dark `#002B36` and black;
+Dayfox `#F6F2EE`, Catppuccin Latte `#EFF1F5`, Solarized Light `#FDF6E3` and white.
 
 **Keep the accent's hue away from the statuses'.** Light themes darken yellow towards orange (Dayfox's
 is `#AC5402`), so a warm accent reads as a warning there. Blue is safe on both.
@@ -44,6 +54,9 @@ is `#AC5402`), so a warm accent reads as a warning there. Blue is safe on both.
 **A band for the chosen row** is the accent mixed into the terminal's background (22% reads well), so
 it suits light and dark alike. It's drawn only where the terminal answered with its background and has
 256 colours or more; without that, the row's mark carries it alone.
+
+**The chosen row's words are in the normal ink,** its mark alone keeping its colour, as the floors hold
+on a band too. There, faint text comes to 2.5 : 1 in Nordfox, and its red to 2 : 1.
 
 ## Themes
 
@@ -57,12 +70,12 @@ chart's in `viz.*`).
   `text.on-attention`, `accent.primary`, `accent.key`, `accent.mode`, `accent.attention`,
   `state.positive`, `state.destructive`, `canvas`, `bg.selection`, `bg.attention`, `bg.subtle`,
   `border`.
-- **Every colour comes from a token.** A test draws every fixture under two made-up palettes and fails
+- **Every colour comes from a token.** A test draws every view under two made-up palettes and fails
   on any of the first's colours left under the second, as that spot was never moved onto the theme.
-- **A theme is built in or a file of `token = #RRGGBB` lines,** and the loader refuses any other value
-  itself, as colour libraries accept more than a theme means (`references/known-issues.md`).
+- **A theme is built in, or a file** in the tool's own config format, or of `token = #RRGGBB` lines
+  where it has none. The loader refuses any other value itself, as colour libraries accept more than a
+  theme means (`references/known-issues.md`).
 - **One theme is chosen, or a pair,** one for a light terminal and one for a dark.
-- **`NO_COLOR` paints no canvas and no colour,** but keeps bold, and reverses what a band would show.
 - **One theme paints nothing,** for a terminal with a transparent or image background: it draws in the
   terminal's own sixteen colours, with glyphs for what others paint. So "no canvas" and "no colour"
   are two switches in the code, not one.
@@ -71,17 +84,19 @@ chart's in `viz.*`).
   works. Light tints on a light canvas are the usual failure, and the numbers don't settle them.
 - **A round draws in the default theme,** with one frame in each other theme where it changes colour.
 
-### Contrast floors
+## Contrast floors
+
+They hold for both models:
 
 | Pairing | Floor |
 |---|---|
-| Text on its ground (the canvas, a band) | 4.5 : 1 |
+| Text on its ground (the background, the canvas, a band) | 4.5 : 1 |
 | A mark or bar that carries a UI distinction | 3 : 1 |
-| A tint (a selection band, a track) against the canvas | 1.1 : 1, perceptible |
+| A tint (a selection band, a track) against its ground | 1.1 : 1, perceptible |
 
-A test measures every pairing in every theme, and that tokens meant to differ (positive and
-destructive, say) do, since two equal ones clear every floor. The numbers are a floor, not the
-judgement: what reads washed out gets more contrast, in the token itself, never a lower floor.
+A test measures every pairing the tool chooses, in every theme, and that tokens meant to differ
+(positive and destructive, say) do, since two equal ones clear every floor. The numbers are a floor,
+not the judgement: what reads washed out gets more contrast, in the token itself, never a lower floor.
 
 ## The terminal's background
 

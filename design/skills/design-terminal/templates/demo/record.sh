@@ -33,7 +33,7 @@ for name in "${names[@]}"; do
 	}
 	rm -rf "demo/out/$name"
 	TMPDIR="$PWD/demo/out/.vhs" vhs --quiet "demo/$name.tape"
-	if head -n1 "demo/$name.tape" | grep -q '^# art: still'; then
+	if [[ "$(head -n1 "demo/$name.tape")" == '# art: still'* ]]; then
 		demo/finalize.sh --still "$name"
 	else
 		demo/finalize.sh "$name"

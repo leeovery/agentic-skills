@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""termgrid: terminal screens as grids of cells, drawn for Paper and kept as golden frames.
+"""termgrid: terminal screens as grids of cells, drawn for a preview page, a design tool and golden frames.
 
 A Canvas is a terminal screen, W columns by H rows. Each cell holds one glyph
 in a Pen: a foreground, a background, bold, faint and reverse. A colour is the
 terminal's own ('default', 'ansi:0' to 'ansi:15', '256:N') or 24-bit
 ('#RRGGBB'), as the SGR that sets it says. A Theme, the terminal's own colours,
-resolves them to hex for Paper; the same theme gives look.tape its Set Theme.
+resolves them to hex to draw them; the same theme gives look.tape its Set Theme.
 
 Out of a Canvas come:
-- HTML that Paper draws as a terminal does (the design-terminal skill's
-  references/paper.md has the rules);
+- a preview page to open in a browser;
 - golden frames: <key>.txt, the glyphs, and <key>.ansi, every cell as SGR;
-- a preview page to open in a browser.
+- asked for, HTML that Paper draws as a terminal does (the design-terminal
+  skill's references/paper.md has the rules).
 
-read_ansi() reads a real build's output into the same Canvas: SGR, newlines,
-and the cursor moves a live region makes. compare() and describe() hold one
-grid to another, cell for cell, as a golden-frame test does. sweep() runs the
-width checks on a drawn frame.
+read_ansi() and read_file() read a real build's output into the same Canvas:
+SGR, newlines, and the cursor moves a live region makes. compare() and
+describe() hold one grid to another, cell for cell, as a golden-frame test
+does. sweep() runs the layout checks on a drawn frame.
 
 Python 3 standard library only. Import it, or run it:
 
     termgrid.py read <file> --key K [--width W] [--height H] [--theme T] [--out DIR]
-    termgrid.py compare <frame.ansi> <drawn.ansi>
+    termgrid.py compare <frame.ansi> <drawn.ansi> [--ground HEX]
     termgrid.py rows <dir of chunks>
-    termgrid.py theme <name>
+    termgrid.py theme <name or file>
 """
 import argparse
 import html
@@ -44,6 +44,7 @@ ANSI_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'whi
               'brightMagenta', 'brightCyan', 'brightWhite']
 
 _HEX = re.compile(r'#[0-9A-Fa-f]{6}')
+_SET_THEME = re.compile(r'^\s*Set Theme\s+(.+)$', re.MULTILINE)
 
 
 def colour(spec):
@@ -95,8 +96,18 @@ class Theme:
 
     @classmethod
     def from_vhs(cls, text):
-        """A theme from vhs's Set Theme JSON, with or without the 'Set Theme'."""
-        d = json.loads(text.split('Set Theme', 1)[-1])
+        """A theme from vhs's Set Theme line, alone or in a tape, or from its
+        JSON. The line may name one of THEMES; vhs names hundreds more, but
+        gives no way to ask it for their colours."""
+        line = _SET_THEME.search(text)
+        value = (line.group(1) if line else text).strip()
+        if not value.startswith('{'):
+            name = value.strip('"\'`')
+            if name.lower() in THEMES:
+                return THEMES[name.lower()]
+            raise ValueError(f'no colours known for the theme {name!r}: write them out, as Set Theme {{ … }}, '
+                             f'or name one of {", ".join(THEMES)}')
+        d = json.loads(value)
         return cls(d.get('name', 'theme'), d['background'], d['foreground'],
                    [d[k] for k in ANSI_NAMES], d.get('selection'), d.get('cursor'))
 
@@ -193,9 +204,14 @@ def cut(text, n):
 
 
 def cut_left(text, n):
-    """text in at most n cells, its start cut to an ellipsis where it doesn't fit."""
+    """text in at most n cells, its start cut to an ellipsis where it doesn't
+    fit: a path at a folder ('…/infra/network'), inside its last part only
+    where that alone doesn't fit."""
     if width_of(text) <= n:
         return text
+    for at in (i for i, ch in enumerate(text) if ch == '/' and 0 < i < len(text) - 1):
+        if width_of(text[at:]) < n:
+            return '…' + text[at:]
     out = ''
     for ch in reversed(text):
         if width_of(ch + out) > n - 1:
@@ -207,6 +223,12 @@ def cut_left(text, n):
 TAG = re.compile(r'\{([\w.-]+)\|([^}]*)\}')
 BOXES = {'light': '┌┐└┘─│', 'heavy': '┏┓┗┛━┃', 'round': '╭╮╰╯─│', 'double': '╔╗╚╝═║'}
 EIGHTHS = ' ▏▎▍▌▋▊▉'
+
+
+def _unpainted(cell):
+    """Whether a cell shows nothing: a blank on the terminal's own ground."""
+    glyph, p = cell
+    return glyph == ' ' and p.bg == DEFAULT and not p.reverse
 
 
 class Canvas:
@@ -346,6 +368,14 @@ class Canvas:
         if rest:
             self.put(x + width - rest, y, track * rest, track_style or style)
 
+    def trim(self):
+        """Drop the unpainted rows at the foot and return the canvas: a live
+        view's frame holds the rows the tool prints, and no more."""
+        while self.rows and all(_unpainted(cell) for cell in self.rows[-1]):
+            self.rows.pop()
+        self.height = len(self.rows)
+        return self
+
     # ---- reading
 
     def cell(self, x, y):
@@ -367,8 +397,7 @@ class Canvas:
         out = []
         for row in self.rows:
             end = len(row)
-            while end and row[end - 1][0] == ' ' and row[end - 1][1].bg == DEFAULT \
-                    and not row[end - 1][1].reverse:
+            while end and _unpainted(row[end - 1]):
                 end -= 1
             line, cur = [], PLAIN
             for g, p in row[:end]:
@@ -427,7 +456,8 @@ def _colour_code(c, base, bright, extended):
 # ---------------------------------------------------------------- reading real output
 
 _CSI = re.compile(r'\x1b\[([0-?]*)([ -/]*)([@-~])')
-_OSC = re.compile(r'\x1b\][^\x07\x1b]*(\x07|\x1b\\)')
+_OSC = re.compile(r'\x1b\]([^\x07\x1b]*)(\x07|\x1b\\)')
+_LINK = re.compile(r'8;[^;]*;(.*)')
 _IGNORED_PRIVATE = {'?25', '?2026'}  # cursor shown or hidden, synchronised output
 
 
@@ -441,6 +471,7 @@ class _Screen:
         self.top = 0
         self.row = self.col = 0
         self.pen = PLAIN
+        self.linked = False
 
     def _blank(self):
         return (' ', Pen(bg=self.pen.bg))
@@ -507,7 +538,7 @@ class _Screen:
         if inter:
             raise ValueError(f'escape {seq!r} is not read')
         if final == 'm':
-            self.pen = _apply_sgr(self.pen, params, seq)
+            self.pen = _apply_sgr(self.pen, params, seq, self.linked)
             return
         nums = [int(n) if n else 0 for n in params.split(';')] if params else []
         n = max(nums[0], 1) if nums else 1
@@ -554,6 +585,8 @@ class _Screen:
                     continue
                 m = _OSC.match(text, i)
                 if m:
+                    link = _LINK.fullmatch(m.group(1))
+                    self.linked = bool(link.group(1)) if link else self.linked
                     i = m.end()
                     continue
                 raise ValueError(f'escape {text[i:i + 6]!r} is not read')
@@ -575,7 +608,7 @@ class _Screen:
             i += 1
 
 
-def _apply_sgr(p, params, seq):
+def _apply_sgr(p, params, seq, linked=False):
     codes = params.split(';') if params else ['0']
     i = 0
     while i < len(codes):
@@ -592,6 +625,8 @@ def _apply_sgr(p, params, seq):
             p = p._replace(reverse=True)
         elif n == 27:
             p = p._replace(reverse=False)
+        elif n == 24 or (n == 4 and linked):
+            pass  # an underline marks a link alone, and is skipped as the link is
         elif n == 39:
             p = p._replace(fg=DEFAULT)
         elif n == 49:
@@ -620,8 +655,8 @@ def read_ansi(text, width=None, height=None, scrollback=True):
     would apply it: SGR, newlines as carriage return and line feed, carriage
     returns, tabs, the cursor moves and erases a live region makes (CSI A B C
     D G H J K), its wrap at the width. OSC sequences draw nothing and are
-    skipped, as are cursor shown or hidden and synchronised output. Anything
-    else is an error rather than a guess.
+    skipped, as are a link's underline, cursor shown or hidden and synchronised
+    output. Anything else is an error rather than a guess.
 
     With no width, nothing wraps and the canvas is as wide as the widest row.
     The canvas holds every row written, the scrollback too, the blank rows at
@@ -643,6 +678,13 @@ def read_ansi(text, width=None, height=None, scrollback=True):
     return c
 
 
+def read_file(path, width=None, height=None, scrollback=True):
+    """read_ansi on a file, '-' for stdin. Its carriage returns are kept, where
+    Python's own newline handling would read a spinner's as new lines."""
+    with open(0 if path == '-' else path, newline='', encoding='utf-8') as f:
+        return read_ansi(f.read(), width, height, scrollback)
+
+
 # ---------------------------------------------------------------- holding one grid to another
 
 class Difference(NamedTuple):
@@ -660,23 +702,30 @@ def _alike(a, b):
     return (a[0] == ' ' and not a[1].reverse and not b[1].reverse) or a[1] == b[1]
 
 
-def compare(frame, drawn):
+def compare(frame, drawn, ground=None):
     """The cells drawn differs from frame in, rows and columns counted from 1.
     A blank's ink and weight aren't compared, as nothing shows them. A drawn
-    row may be shorter than the frame's, read as blank, never wider."""
+    row may be shorter than the frame's, read as blank, never wider; a row more
+    or fewer is a ValueError. ground is the canvas a tool paints, as a hex: a
+    cell either leaves unpainted counts as on it, as the terminal's own
+    background is set to it."""
     if drawn.height != frame.height:
         raise ValueError(f'drawn {drawn.height} rows, where the frame has {frame.height}')
+    ground = colour(ground)
+
+    def at(c, x, y):
+        g, p = c.rows[y][x] if x < c.width else (' ', PLAIN)
+        return g, p._replace(bg=ground) if p.bg == DEFAULT else p
+
     diffs = []
-    blank = (' ', PLAIN)
     for y in range(frame.height):
-        width = max(frame.width, drawn.width)
-        for x in range(width):
-            a = frame.rows[y][x] if x < frame.width else blank
-            b = drawn.rows[y][x] if x < drawn.width else blank
-            if x >= frame.width and b != blank:
+        for x in range(max(frame.width, drawn.width)):
+            a, b = at(frame, x, y), at(drawn, x, y)
+            if _alike(a, b):
+                continue
+            if x >= frame.width:
                 raise ValueError(f'row {y + 1} drawn past the frame\'s {frame.width} columns')
-            if not _alike(a, b):
-                diffs.append(Difference(y + 1, x + 1, a, b))
+            diffs.append(Difference(y + 1, x + 1, a, b))
     return diffs
 
 
@@ -697,76 +746,114 @@ def describe(name, diffs, shown=20):
     return '\n'.join(lines)
 
 
-# ---------------------------------------------------------------- the width checks
+# ---------------------------------------------------------------- the layout checks
 
-RULE_GLYPHS = '─━┄┅┈┉╌╍═│┃┆┊╎┬┴┼├┤╵╷╴╶'
-_JOINING = re.compile(r'[^\W_]')
+LINE_GLYPHS = set('─━┄┅┈┉╌╍═')
+RULE_GLYPHS = LINE_GLYPHS | set('│┃┆┊╎┬┴┼├┤╵╷╴╶').union(*BOXES.values())
+# Digits run into an ellipsis: '8,2…', '2026-12-2…'; not 'v1.4…', '7c1e0…' or
+# '1…5', whose digits are part of a word or a range.
+_CUT_NUMBER = re.compile(r'(?<!\w)(?<!\w[.,:/-])\d[\d.,:/-]*…(?!\d)')
 
 
 def _cut_of(text, name):
-    """(shown, cells cut) for name as text holds it cut: its longest prefix
-    there, at a word's start, followed by '…'; None for a name not cut there."""
-    for kept in range(len(name) - 1, 0, -1):
-        prefix = name[:kept].rstrip()
-        shown = prefix + '…'
-        if len(prefix) < 2:
-            continue
-        at = text.find(shown)
-        while at != -1:
-            if at == 0 or not _JOINING.match(text[at - 1]):
-                return shown, width_of(name) - width_of(prefix)
-            at = text.find(shown, at + 1)
+    """(shown, cells cut) for name as text holds it cut: the most of it there
+    as a word followed by '…', or, cut from its start, led by one; None for a
+    name not cut there."""
+    if '…' not in text:
+        return None
+    for kept in range(len(name) - 1, 1, -1):
+        head, tail = name[:kept].rstrip(), name[-kept:].lstrip()
+        if len(head) > 1 and re.search(rf'(?<![^\W_]){re.escape(head)}…', text):
+            return head + '…', width_of(name) - width_of(head)
+        if len(tail) > 1 and re.search(rf'…{re.escape(tail)}(?![^\W_])', text):
+            return '…' + tail, width_of(name) - width_of(tail)
     return None
 
 
+def _cuts(text, names, name_most):
+    """{shown: cells cut} for each of names cut in text, but for one that fills
+    a name column of name_most."""
+    cuts = {}
+    for name in names:
+        shown, cells = _cut_of(text, name) or (None, 0)
+        if shown is None or name_most and shown in (cut(name, name_most), cut_left(name, name_most)):
+            continue
+        cuts[shown] = max(cuts.get(shown, 0), cells)
+    return cuts
+
+
+def _content_end(glyphs):
+    """The column after a row's last glyph of content: not a rule, nor a box's
+    side or edge. A run of two line glyphs is a bar, ━ on ─, and content."""
+    end = len(glyphs)
+    while end and (glyphs[end - 1] == ' ' or glyphs[end - 1] in RULE_GLYPHS):
+        start = end - 1
+        while start and glyphs[end - 1] in LINE_GLYPHS and glyphs[start - 1] in LINE_GLYPHS:
+            start -= 1
+        if len(set(glyphs[start:end])) > 1:
+            break
+        end = start
+    return end
+
+
 def reach(c, rows=None):
-    """How far across the rows content runs, rules left out: the column after
-    the last cell drawn on."""
-    most = 0
-    for y in rows if rows is not None else range(c.height):
-        cells = [g for g, _ in c.rows[y]]
-        end = len(cells)
-        while end and (cells[end - 1] in ('', ' ') or cells[end - 1] in RULE_GLYPHS):
-            end -= 1
-        most = max(most, end)
-    return most
+    """How far across the rows content runs, rules and boxes left out."""
+    return max((_content_end([g for g, _ in c.rows[y]]) for y in (range(c.height) if rows is None else rows)), default=0)
 
 
-def sweep(c, names=(), view=None, out_of_view=None, draws=None, fold_spare=3, least_view=6, most=None):
-    """The width rules frame c breaks, as (rule, what shows it):
-    - a cut name with room: one of names cut, as 'work-tea…', on a row with
-      more blank cells at its end than the cut took;
+def _reach_of_body(c, rows):
+    """reach, the frame's header left out: its first drawn row, whose right-hand
+    side reaches the edge over a body that may not."""
+    header = next((y for y in range(c.height) if c.text(y)), None)
+    return reach(c, [y for y in rows if y != header])
+
+
+def _row_breaks(text, names, room, name_most):
+    """The cut names with room and the cut numbers in one row."""
+    spare, cuts = room - width_of(text), _cuts(text, names, name_most)
+    for shown, cells in cuts.items():
+        if spare > cells:
+            yield 'a cut name with room', f'{shown!r}: {cells} cells cut, {spare} blank at its row\'s end'
+        text = text.replace(shown, '')
+    for number in _CUT_NUMBER.findall(text):
+        yield 'a cut number', repr(number)
+
+
+def sweep(c, names=(), view=None, out_of_view=None, draws=None, fold_spare=3, least_view=6, most=None,
+          name_most=None, height=None, fills=False):
+    """The layout rules frame c breaks, as (rule, what shows it):
+    - a cut name with room: one of names cut, as 'work-tea…' or '…/network', on
+      a row with more blank cells at its end than the cut took;
+    - a cut number: digits run into an ellipsis, as '8,2…';
     - a fold with rows spare: a row matching out_of_view (a regex: '▼ 3 more',
       a folded heading) while fold_spare or more rows are blank at the foot;
     - nothing drawn: least_view rows or more of view, and draws(rows) false;
-    - a wasted third: content, rules left out, short of two thirds of the width.
-    view is the (first, last) rows the checks read, the whole frame by default.
-    most is the widest a capped layout draws (a view in the flow that stops at
-    120 columns): past it the width is the cap's, not the frame's."""
+    - a wasted third, only where fills says the view is full screen or has a
+      part that grows: its content, the header, rules and boxes left out,
+      short of two thirds of the width.
+    view is the (first, last) rows checked, counted from 0, both included: the
+    ones between the header and the key line. The whole frame by default.
+    most is the widest a capped layout draws, and name_most its name column:
+    past them there's no room, whatever the frame's width.
+    height is the terminal's, for a live view, whose frame holds only the rows
+    it prints: the rest, but the one the cursor ends on, are its rows to spare."""
     first, last = view or (0, c.height - 1)
+    if not 0 <= first <= last < c.height:
+        raise ValueError(f'view {view} is outside the frame\'s rows, 0 to {c.height - 1}')
     rows = range(first, last + 1)
     texts = [c.text(y) for y in rows]
-    breaks = []
-    for t in texts:
-        spare = c.width - width_of(t)
-        took = {}
-        for shown, cells in filter(None, (_cut_of(t, n) for n in names)):
-            took[shown] = max(took.get(shown, 0), cells)
-        for shown, cells in took.items():
-            if spare > cells:
-                breaks.append(('a cut name with room', f'{shown!r}: {cells} cells cut, {spare} blank at its row\'s end'))
-    foot = 0
-    while foot < len(texts) and not texts[len(texts) - 1 - foot].strip():
-        foot += 1
-    if out_of_view is not None and foot >= fold_spare:
-        hit = next((t.strip() for t in texts if re.search(out_of_view, t)), None)
-        if hit:
-            breaks.append(('a fold with rows spare', f'{hit!r} over {foot} blank rows'))
+    room = min(c.width, most or c.width)
+    breaks = [b for t in texts for b in _row_breaks(t, names, room, name_most)]
+    foot = next((n for n, t in enumerate(reversed(texts)) if t), len(texts)) + max((height or 0) - 1 - c.height, 0)
+    fold = next((t.strip() for t in texts if re.search(out_of_view, t)), None) if out_of_view else None
+    if fold and foot >= fold_spare:
+        breaks.append(('a fold with rows spare', f'{fold!r} over {foot} blank rows'))
     if draws is not None and len(texts) >= least_view and not draws(texts):
         breaks.append(('nothing drawn', f'none in {len(texts)} rows of view'))
-    r, room = reach(c, rows), min(c.width, most or c.width)
-    if r * 3 < room * 2:
-        breaks.append(('a wasted third', f'content reaches {r} of {room} columns'))
+    if fills:
+        r = _reach_of_body(c, rows)
+        if r * 3 < room * 2:
+            breaks.append(('a wasted third', f'content reaches {r} of {room} columns'))
     return breaks
 
 
@@ -918,6 +1005,9 @@ def contrast(a, b):
     return (la + .05) / (lb + .05)
 
 
+_TERMINAL = '<div layer-name="Terminal" style="display:flex;flex-direction:column;padding:16px 24px 20px"></div>'
+
+
 def titlebar(text, theme):
     """The window's title bar, then the empty Terminal its chunks go into."""
     if _luminance(theme.background) >= .5:
@@ -932,8 +1022,7 @@ def titlebar(text, theme):
             f'background:{bar};flex-shrink:0"><div style="display:flex;gap:7px">{dots}</div>'
             f'<span style="flex:1;text-align:center;font-family:\'JetBrains Mono\';font-size:12px;line-height:16px;'
             f'color:{mix(theme.background, theme.foreground, .5)}">{html.escape(text)}</span>'
-            f'<div style="width:47px"></div></div>'
-            f'<div layer-name="Terminal" style="display:flex;flex-direction:column;padding:16px 24px 20px"></div>')
+            f'<div style="width:47px"></div></div>{_TERMINAL}')
 
 
 def artboard_size(c):
@@ -966,44 +1055,83 @@ def row_structure(chunk):
     return ' '.join('R' if n == 0 else str(n) for n in p.rows)
 
 
+NAME_H, PAGE_GAP, PAGE_PAD = 48, 40, 40  # the preview page's px: a board's name, between boards, round them all
+
+
+class Drawn(NamedTuple):
+    """A frame as a page draws it: its name over the board, its title on the
+    board's title bar."""
+    key: str
+    name: str
+    row: int
+    title: str
+    canvas: Canvas
+    chunks: list
+    theme: Theme
+
+
 def preview_page(frames):
-    """A page that draws frames as Paper will, to look at in a browser first.
-    frames: (title, canvas, chunks, theme) each."""
-    boards = []
-    for title, c, chunks, theme in frames:
-        w, h = artboard_size(c)
-        bar = titlebar(title, theme).replace(
-            '<div layer-name="Terminal" style="display:flex;flex-direction:column;padding:16px 24px 20px"></div>', '')
-        boards.append(f'<div style="width:{w}px;min-height:{h}px;display:flex;flex-direction:column;'
-                      f'background:{theme.background};flex-shrink:0">{bar}'
-                      f'<div style="display:flex;flex-direction:column;padding:16px 24px 20px">{"".join(chunks)}</div></div>')
-    return ('<!doctype html><html><head><meta charset="utf-8"><title>frames</title>'
+    """(page, width, height): a page that draws every frame as Paper would, to
+    judge and pick from in a browser, and its size in px. Each row's boards sit
+    side by side, never wrapping, so a look reads across."""
+    lines = {}
+    for f in frames:
+        w, h = artboard_size(f.canvas)
+        bar = titlebar(f.title, f.theme).replace(_TERMINAL, '')
+        board = (f'<div style="width:{w}px;flex-shrink:0"><p>{html.escape(f.name)}</p>'
+                 f'<div style="height:{h}px;background:{f.theme.background}">{bar}'
+                 f'<div style="padding:16px 24px 20px">{"".join(f.chunks)}</div></div></div>')
+        lines.setdefault(f.row, []).append((w, h + NAME_H, board))
+    width = max((sum(w + PAGE_GAP for w, _, _ in line) for line in lines.values()), default=0) - PAGE_GAP + 2 * PAGE_PAD
+    height = sum(max(h for _, h, _ in line) + PAGE_GAP for line in lines.values()) - PAGE_GAP + 2 * PAGE_PAD
+    page = ('<!doctype html><html><head><meta charset="utf-8"><title>frames</title>'
             '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=block" rel="stylesheet">'
-            '<style>body{margin:0;padding:40px;background:#1C1F26;display:flex;flex-wrap:wrap;gap:60px}</style>'
-            '</head><body>' + ''.join(boards) + '</body></html>')
+            f'<style>body{{margin:0;padding:{PAGE_PAD}px;background:#1C1F26;display:grid;gap:{PAGE_GAP}px}}'
+            f'.row{{display:flex;gap:{PAGE_GAP}px}}'
+            f'p{{margin:0;height:{NAME_H - 8}px;padding-bottom:8px;display:flex;align-items:end;'
+            'font:600 14px/20px system-ui;color:#E6E8EC}</style></head><body>'
+            + ''.join(f'<div class="row">{"".join(b for _, _, b in line)}</div>' for line in lines.values())
+            + '</body></html>')
+    return page, width, height
 
 
 # ---------------------------------------------------------------- a round of frames
 
+def _write(folder, files):
+    """Write {name: text} into folder, made where it isn't there."""
+    os.makedirs(folder, exist_ok=True)
+    for name, text in files.items():
+        with open(os.path.join(folder, name), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+
+def _empty(folder):
+    """Clear folder of an earlier run's files."""
+    os.makedirs(folder, exist_ok=True)
+    for name in os.listdir(folder):
+        os.remove(os.path.join(folder, name))
+
+
 class Round:
-    """The frames of one round, written for judging, for Paper and as golden
-    frames. Each frame's artboard is named '<area> · N · <what>', N counting
-    from 1 in the order the page lays them out: left to right, then down.
+    """The frames of one round, written to be judged and picked from, and as
+    golden frames. Each is named '<area> · N · <what>', N counting from 1 in
+    the order the page lays them out: left to right, then down.
 
         r = Round('design/rounds/round1', area='plan', theme=NORDFOX)
-        r.add('plan-80x24', canvas, 'A, the rail · 80×24 · a plan in flight')
-        r.write(sys.argv[1:])   # [page id, file id] adds the jobs to draw them
+        r.add('rail-80x24', canvas, 'Rail · 80×24 · a plan in flight')
+        r.write(sys.argv[1:])   # [--paper | page id, file id]
 
     It writes, under out:
       frames/<key>.txt, .ansi   the glyphs, and every cell as SGR
-      paper/<key>/titlebar.html, 01.html…, rows.txt
       preview.html              every frame, to look at in a browser
+    and only where --paper or the ids ask for it:
+      paper/<key>/titlebar.html, 01.html…, rows.txt
       jobs/job_<g>.txt, expected_<g>.txt, BRIEF.md   with a page and file id
     """
 
     def __init__(self, out, area, theme=NORDFOX, title='{key} — {w}×{h}', stripes='', gap=100):
-        """out is the round's folder; area names its artboards; theme is the
-        terminal the frames are drawn in; title the title bar's text; stripes the
+        """out is the round's folder; area opens its frames' names; theme is
+        the terminal they're drawn in; title the title bar's text; stripes the
         glyphs drawn as a stripe down their cell; gap the px between artboards."""
         self.out, self.area, self.theme = out, area, theme
         self.title, self.stripes, self.gap = title, stripes, gap
@@ -1012,69 +1140,66 @@ class Round:
     def add(self, key, canvas, what, title=None, name=None, row=0, theme=None):
         """Add a frame. row lays frames out in rows on the page (a look a row,
         say), each row's frames left to right in the order added. name, given,
-        is the artboard's whole name, and the frame takes no number: a READ ME.
-        theme, given, draws this frame in a theme of its own: a round that
-        shows a look on a dark and a light terminal."""
+        is the frame's whole name, and it takes no number. theme, given, draws
+        this frame in a theme of its own: a round that shows a look on a dark
+        and a light terminal."""
         if any(f[0] == key for f in self.frames):
             raise ValueError(f'two frames keyed {key}')
         title = title or self.title.format(key=key, w=canvas.width, h=canvas.height)
         self.frames.append((key, canvas, what, title, row, name, theme or self.theme))
 
-    def _named(self):
-        """The frames in the page's order, left to right, then down, each with
-        its artboard's name."""
+    def _drawn(self):
+        """The frames as the page draws them, in its order: left to right, then
+        down."""
         out, n = [], 0
         for key, c, what, title, row, name, theme in sorted(self.frames, key=lambda f: f[4]):
             if name is None:
                 n += 1
                 name = f'{self.area} · {n} · {what}'
-            out.append((key, c, name, title, row, theme))
+            out.append(Drawn(key, name, row, title, c, paper_chunks(c, theme, self.stripes), theme))
         return out
 
     def write(self, argv=(), per_job=2):
-        page, file = (list(argv) + [None, None])[:2]
-        for d in ('frames', 'paper'):
-            os.makedirs(os.path.join(self.out, d), exist_ok=True)
+        ids = [arg for arg in argv if arg != '--paper']
+        page, file = (ids + [None, None])[:2]
+        drawn = self._drawn()
+        for f in drawn:
+            _write(os.path.join(self.out, 'frames'), {f'{f.key}.txt': f.canvas.txt(), f'{f.key}.ansi': f.canvas.ansi()})
+            print(f'{f.key}: {f.canvas.width}×{f.canvas.height} · {f.name}')
+        preview, width, height = preview_page(drawn)
+        _write(self.out, {'preview.html': preview})
+        print(f'preview.html: {width} × {height} px')
+        if ids or '--paper' in argv:
+            jobs = self._paper(drawn, page, file)
+            if page and file:
+                self._jobs(jobs, page, file, per_job)
+
+    def _paper(self, drawn, page, file):
+        """Write each frame's chunks for Paper; returns the lines that draw
+        them, each frame placed on the page."""
         tops, top = {}, 0
-        for r in sorted({f[4] for f in self.frames}):
-            tops[r] = top
-            top += max(artboard_size(f[1])[1] for f in self.frames if f[4] == r) + self.gap
+        for row in sorted({f.row for f in drawn}):
+            tops[row] = top
+            top += max(artboard_size(f.canvas)[1] for f in drawn if f.row == row) + self.gap
         lefts = dict.fromkeys(tops, 0)
-        jobs, shown = [], []
-        for key, c, name, title, row, theme in self._named():
-            with open(os.path.join(self.out, 'frames', key + '.txt'), 'w') as f:
-                f.write(c.txt())
-            with open(os.path.join(self.out, 'frames', key + '.ansi'), 'w') as f:
-                f.write(c.ansi())
-            d = os.path.join(self.out, 'paper', key)
-            os.makedirs(d, exist_ok=True)
-            for old in os.listdir(d):
-                os.remove(os.path.join(d, old))
-            with open(os.path.join(d, 'titlebar.html'), 'w') as f:
-                f.write(titlebar(title, theme))
-            chunks = paper_chunks(c, theme, self.stripes)
-            for i, h in enumerate(chunks, 1):
-                with open(os.path.join(d, f'{i:02d}.html'), 'w') as f:
-                    f.write(h)
-            structure = '\n'.join(f'  chunk {i}: {row_structure(h)}' for i, h in enumerate(chunks, 1))
-            with open(os.path.join(d, 'rows.txt'), 'w') as f:
-                f.write(f'{key}\n{structure}\n')
-            w, h = artboard_size(c)
-            jobs.append((key, f'{os.path.abspath(d)} | {name} | {w} | {h} | {lefts[row]} | {tops[row]} '
-                              f'| {len(chunks)} | page {page} | file {file}', f'{key}\n{structure}', theme))
-            lefts[row] += w + self.gap
-            shown.append((title, c, chunks, theme))
-            print(f'{key}: {c.width}×{c.height}, {len(chunks)} chunks · {name}')
-        with open(os.path.join(self.out, 'preview.html'), 'w') as f:
-            f.write(preview_page(shown))
-        if page and file:
-            self._jobs(jobs, page, file, per_job)
+        jobs = []
+        for f in drawn:
+            folder = os.path.join(self.out, 'paper', f.key)
+            _empty(folder)
+            structure = f.key + '\n' + '\n'.join(f'  chunk {i}: {row_structure(h)}' for i, h in enumerate(f.chunks, 1))
+            _write(folder, {'titlebar.html': titlebar(f.title, f.theme), 'rows.txt': structure + '\n',
+                            **{f'{i:02d}.html': h for i, h in enumerate(f.chunks, 1)}})
+            w, h = artboard_size(f.canvas)
+            jobs.append((f.key, f'{os.path.abspath(folder)} | {f.name} | {w} | {h} | {lefts[f.row]} | {tops[f.row]} '
+                                f'| {len(f.chunks)} | page {page} | file {file}', structure, f.theme))
+            lefts[f.row] += w + self.gap
+        print(f'paper: {len(jobs)} frames in {os.path.join(self.out, "paper")}')
+        return jobs
 
     def _jobs(self, jobs, page, file, per_job):
         d = os.path.join(self.out, 'jobs')
-        os.makedirs(d, exist_ok=True)
-        for old in os.listdir(d):
-            os.remove(os.path.join(d, old))
+        _empty(d)
+
         def job_id(n):  # a to z, then aa, ab and on
             return chr(ord('a') + n) if n < 26 else job_id(n // 26 - 1) + chr(ord('a') + n % 26)
 
@@ -1086,17 +1211,14 @@ class Round:
             # A job holds one theme's frames; each theme has its own brief.
             brief = 'BRIEF.md' if len(themes) == 1 else f'BRIEF-{name.lower()}.md'
             theme = own[0][3]
-            with open(os.path.join(d, brief), 'w') as f:
-                f.write(DRAW_BRIEF.format(dir=os.path.abspath(self.out), page=page, file=file,
-                                          background=theme.background, foreground=theme.foreground))
+            _write(d, {brief: DRAW_BRIEF.format(dir=os.path.abspath(self.out), page=page, file=file,
+                                                background=theme.background, foreground=theme.foreground)})
             for i in range(0, len(own), per_job):
                 g = job_id(n)
                 n += 1
                 part = own[i:i + per_job]
-                with open(os.path.join(d, f'job_{g}.txt'), 'w') as f:
-                    f.write('\n'.join(line for _, line, _, _ in part) + '\n')
-                with open(os.path.join(d, f'expected_{g}.txt'), 'w') as f:
-                    f.write('\n'.join(exp for _, _, exp, _ in part) + '\n')
+                _write(d, {f'job_{g}.txt': '\n'.join(line for _, line, _, _ in part) + '\n',
+                           f'expected_{g}.txt': '\n'.join(exp for _, _, exp, _ in part) + '\n'})
                 if len(themes) > 1:
                     print(f'job {g}: {brief}')
         print(f'jobs: {n} in {d}')
@@ -1139,16 +1261,50 @@ def _theme(name):
     if name in THEMES:
         return THEMES[name]
     if os.path.exists(name):
-        with open(name) as f:
+        with open(name, encoding='utf-8') as f:
             return Theme.from_vhs(f.read())
-    raise SystemExit(f'no theme {name!r}: one of {", ".join(THEMES)}, or a file holding a Set Theme line')
+    raise ValueError(f'no theme {name!r}: one of {", ".join(THEMES)}, or a file holding a Set Theme line')
+
+
+def _canvas(path, *size):
+    """A file's canvas, or a line saying what in it can't be read."""
+    try:
+        return read_file(path, *size)
+    except ValueError as e:
+        raise ValueError(f'{path}: {e}') from None
+
+
+def _read(a):
+    r = Round(a.out, a.area, _theme(a.theme))
+    r.add(a.key, _canvas(a.file, a.width, a.height, not a.screen), a.what)
+    r.write((['--paper'] if a.paper else []) + a.ids)
+    return 0
+
+
+def _compare(a):
+    diffs = compare(_canvas(a.frame), _canvas(a.drawn), a.ground)
+    print(describe(os.path.basename(a.drawn), diffs) if diffs else f'{a.drawn} draws {a.frame} cell for cell')
+    return 1 if diffs else 0
+
+
+def _rows(a):
+    for i, name in enumerate(sorted(n for n in os.listdir(a.dir) if re.fullmatch(r'\d\d\.html', n)), 1):
+        with open(os.path.join(a.dir, name), encoding='utf-8') as f:
+            print(f'  chunk {i}: {row_structure(f.read())}')
+    return 0
+
+
+def _print_theme(a):
+    print(_theme(a.name).vhs())
+    return 0
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='termgrid.py', description=__doc__.split('\n\n')[0])
     sub = ap.add_subparsers(dest='cmd', required=True)
 
-    rd = sub.add_parser('read', help="a build's ANSI output as frames, Paper chunks and a preview")
+    rd = sub.add_parser('read', help="a build's ANSI output as a frame and a preview")
+    rd.set_defaults(run=_read)
     rd.add_argument('file', help="the output, as the build wrote it ('-' for stdin)")
     rd.add_argument('--key', required=True)
     rd.add_argument('--what', default='as the build draws it')
@@ -1158,39 +1314,29 @@ def main(argv=None):
     rd.add_argument('--screen', action='store_true', help='the screen alone, its scrollback left off')
     rd.add_argument('--theme', default='nordfox')
     rd.add_argument('--out', default='.')
-    rd.add_argument('ids', nargs='*', help='page id and file id, to write the drawing jobs too')
+    rd.add_argument('--paper', action='store_true', help='write its chunks for Paper too')
+    rd.add_argument('ids', nargs='*', help="Paper's page id and file id, to write the drawing jobs too")
 
     cp = sub.add_parser('compare', help='hold a drawn frame to a golden one, cell for cell')
+    cp.set_defaults(run=_compare)
     cp.add_argument('frame')
     cp.add_argument('drawn')
+    cp.add_argument('--ground', help='the canvas the tool paints, as #RRGGBB: an unpainted cell counts as on it')
 
     rw = sub.add_parser('rows', help="a frame's expected row structure, from its chunks")
+    rw.set_defaults(run=_rows)
     rw.add_argument('dir')
 
-    th = sub.add_parser('theme', help="a theme's Set Theme line for look.tape")
-    th.add_argument('name')
+    th = sub.add_parser('theme', help="a theme's Set Theme line, for look.tape")
+    th.set_defaults(run=_print_theme)
+    th.add_argument('name', help=f"one of {', '.join(THEMES)}, or a file holding a Set Theme line")
 
     a = ap.parse_args(argv)
-    if a.cmd == 'read':
-        text = sys.stdin.read() if a.file == '-' else open(a.file).read()
-        c = read_ansi(text, a.width, a.height, scrollback=not a.screen)
-        r = Round(a.out, a.area, _theme(a.theme))
-        r.add(a.key, c, a.what)
-        r.write(a.ids)
-    elif a.cmd == 'compare':
-        frame, drawn = (read_ansi(open(p).read()) for p in (a.frame, a.drawn))
-        diffs = compare(frame, drawn)
-        if diffs:
-            print(describe(os.path.basename(a.drawn), diffs))
-            return 1
-        print(f'{a.drawn} draws {a.frame} cell for cell')
-    elif a.cmd == 'rows':
-        for i, name in enumerate(sorted(n for n in os.listdir(a.dir) if re.fullmatch(r'\d\d\.html', n)), 1):
-            with open(os.path.join(a.dir, name)) as f:
-                print(f'  chunk {i}: {row_structure(f.read())}')
-    elif a.cmd == 'theme':
-        print(_theme(a.name).vhs())
-    return 0
+    try:
+        return a.run(a)
+    except ValueError as e:
+        print(f'termgrid: {e}', file=sys.stderr)
+        return 1
 
 
 if __name__ == '__main__':

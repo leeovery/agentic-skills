@@ -14,18 +14,6 @@ version in use before relying on it; drop it once it no longer holds. Paper's ar
   `finalize.sh` stops when there are none. A tape run by hand needs the same.
 - **Fixed when:** a second run of the same tape replaces its frames.
 
-## vhs before 2.0 records through a browser
-
-- **Seen:** vhs 0.12 and earlier, with ttyd, 2026-06 to 2026-11
-- **What happens:** an agent's sandbox refuses its loopback connection (`could not open ttyd: ...
-  ERR_CONNECTION_REFUSED`). A screenshot can go unwritten with exit 0, or land after the key typed
-  next. `Wait+Screen` reads the first screenful of output, not what shows once it has scrolled. The
-  cells come out about 1% large.
-- **Affects:** the scaffold asks for vhs 2.0 or later, and `finalize.sh`'s margin is set for its
-  frames, which are wider than the older version's.
-- **Fixed when:** fixed in 2.0.0, which runs the terminal itself; all of it checked on 2.0.1,
-  2026-12-23. Drop this entry once nothing ships an older version.
-
 ## vhs can't fit some row counts
 
 - **Seen:** vhs 2.0.1, 2026-12-23
@@ -67,17 +55,8 @@ version in use before relying on it; drop it once it no longer holds. Paper's ar
 - **Seen:** macOS, whose stock `TMPDIR` is a long path under `/var/folders`, 2026-10-17
 - **What happens:** a golden run that prints a command holding a temporary path passes under a short
   `TMPDIR` and wraps under the stock one, so the suite fails on the next machine or at release.
-- **Affects:** test worlds sit at a fixed path, or the test's terminal is wider than the layout.
+- **Affects:** a test's sample project sits at a fixed path, or its terminal is wider than the layout.
 - **Fixed when:** no frame prints a path from the environment.
-
-## A frame that spans a clock change differs by time zone
-
-- **Seen:** 2026-10-11, tests run under `TZ`
-- **What happens:** frames whose world covers days or weeks pass in UTC, London, Tokyo and Los Angeles,
-  and fail in Sydney, whose clocks change within the days drawn.
-- **Affects:** fixtures and tapes run in UTC, and a tool that splits days in local time has a test in
-  a zone with a change.
-- **Fixed when:** it isn't a bug: a day there is 23 or 25 hours.
 
 ## Lip Gloss takes any string for a colour
 
