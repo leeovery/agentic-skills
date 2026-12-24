@@ -171,7 +171,7 @@ git_world() {
 	cat >"$GIT_CONFIG_GLOBAL" <<EOF
 [user]
 	name = Sarah Collins
-	email = sarah@acme.dev
+	email = sarah@example.com
 [commit]
 	gpgSign = false
 [tag]
