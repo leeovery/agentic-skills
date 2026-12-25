@@ -12,7 +12,7 @@ An Inertia front end starts from Laravel's React starter kit: its Inertia 3 setu
 ### The kit and the toolchain
 
 - **The starter kit's files are the baseline, react-tooling's settings go on top, and this skill's changes on top of both.** The kit wires Laravel, Inertia and Wayfinder into `vite.config.ts`, `tsconfig.json` and `package.json`, which react-tooling's config, written for a front end on its own, doesn't.
-- **The source lives in `resources/js/`, not `src/`.** Every path and glob react-tooling and react-components write under `src/` takes `resources/js/` in its place: the test files' lint override, the `components/ui/**` override and format ignore, and the tsconfig's `include` and `@/*` path. Tailwind's classes sort against `resources/css/app.css`. A glob left on `src/` matches nothing, so its rules stop applying without a word.
+- **The source lives in `resources/js/`, not `src/`.** Every path and glob react-tooling and react-components write under `src/` takes `resources/js/` in its place: the test files' lint override, the `components/ui/**` override, and the tsconfig's `include` and `@/*` path. Tailwind's classes sort against `resources/css/app.css`. A glob left on `src/` matches nothing, so its rules stop applying without a word.
 - **react-tooling's plugins join the kit's in its `lazyPlugins()`,** beside `laravel()`, `inertia()` and Wayfinder's, so a command that only reads the config, such as `vp check`, doesn't start them.
 - **The `staged` block is [laravel-quality](../laravel-quality/SKILL.md)'s, Pint's line beside `vp fmt`'s.** react-tooling's has only the `vp fmt` line, so taken alone it stops PHP being formatted on commit.
 - **Read [references/vite-config.md](references/vite-config.md)** when creating or changing `vite.config.ts`.
@@ -105,7 +105,7 @@ export default function CreateOrder() {
 - ❌ `` href={`/orders/${order.ulid}`} ``, or `import { store } from '@/actions/App/Http/Web/Controllers/OrderController'`.
 - ❌ A `required` attribute on a control, standing in for the form request.
 - ❌ react-tooling's `staged` block in place of laravel-quality's, with no `composer pint` line.
-- ❌ A `src/` glob kept from react-tooling's config, or `resources/js/components/ui/*` left in the lint's `ignorePatterns`, as the kit has it.
+- ❌ A `src/` glob kept from react-tooling's config, or `resources/js/components/ui/*` left in the lint's or the formatter's `ignorePatterns`, as the kit has it.
 
 ## Related
 

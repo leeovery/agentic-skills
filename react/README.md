@@ -18,7 +18,7 @@ The toolchain, shadcn's components and form fields,
 
 ---
 
-**These are opinionated.** They hold the choices made for a React app, not how to write React: one static check, a strict lint and tsconfig, the React Compiler in place of hand-written memoisation, shadcn's components kept as its registry writes them, and every form control in one `FormField`. They won't be for everyone, and that's okay.
+**These are opinionated.** They hold the choices made for a React app, not how to write React: one static check, a strict lint and tsconfig, the React Compiler in place of hand-written memoisation, shadcn's components owned by the app and restyled in place, and every form control in one `FormField`. They won't be for everyone, and that's okay.
 
 **This is a work in progress.** The plugin holds only what's been decided, and it grows as real projects make more choices.
 
@@ -43,4 +43,4 @@ npx skills add leeovery/agentic-skills/react
 | Skill | Description |
 |-------|-------------|
 | [**react-tooling**](skills/react-tooling/) | Vite+ with `vp check` as the one static check, a strict lint and tsconfig, oxfmt, formatting on commit, and the React Compiler |
-| [**react-components**](skills/react-components/) | shadcn's components left as generated, behaviour in wrappers, and every form control in a `FormField` |
+| [**react-components**](skills/react-components/) | shadcn's components owned and restyled in place, driven by tokens, and every form control in a `FormField` |

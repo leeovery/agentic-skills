@@ -7,4 +7,11 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Seen:** shadcn 4.24.1, oxlint 1.98.0, 2026-12-16
 - **What happens:** shadcn's generated components fail `jsx-a11y/label-has-associated-control`, `jsx-a11y/prefer-tag-over-role`, `react/no-array-index-key` and `react/only-export-components`, so the `components/ui/**` override turns those four off.
 - **Affects:** the scoped lint override on `components/ui/**`.
-- **Fixed when:** turning one of the four back on reports nothing in `components/ui/`. Then remove it from the override.
+- **Fixed when:** turning one of the four back on reports nothing in `components/ui/`. Then remove it from the override. Restyling a component often gets there by itself.
+
+## `shadcn add --diff` shows formatting as changes
+
+- **Seen:** shadcn 4.24.1, oxfmt 0.84.0, 2026-12-25
+- **What happens:** `--diff` says "Formatting-only changes" when a file differs from the registry's in format alone. Once the file has any other change, such as one class restyled, it shows every formatting difference too, and the real changes are lost among them: a button with two classes changed showed nearly every line.
+- **Affects:** how shadcn's later changes are read. Overwriting, formatting and reading `git diff` shows only the real ones.
+- **Fixed when:** a component formatted the house's way, with one class changed, shows only that class in `--diff`.
