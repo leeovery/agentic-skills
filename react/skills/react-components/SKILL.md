@@ -13,6 +13,7 @@ A React app takes its components from shadcn's registry and owns them from then 
 
 - **The app owns what's in `components/ui/`.** `shadcn add` copies a component in, and it's restyled there to match the design. Tokens alone can't do it, because shadcn writes control heights, radii and the focus ring into its classes, and a wrapper that fights those classes never reaches a select's or a menu's inner parts.
 - **Every themeable value is a token:** colours, the font, control heights, the radius for each role and the focus edge. Each is a CSS variable made a utility by Tailwind's `@theme`, and a component names the utility, never the value. The look then changes in one place, and the components can move to another project that sets its own.
+- **A component's names are the design's,** one for one: its own name, its props and their values. The design plugin's design-principles skill holds the house's list. shadcn's differ in places, such as a button's `default` for `primary`, so they're changed when the component comes in, and the type check finds what still uses the old ones.
 - **Nothing in `components/ui/` knows about the product:** no routes, no imports from the page framework, no app data, no business logic. Behaviour that needs any of those goes in a component of the app's own, outside `ui/`, that wraps one, as `FormField` wraps `Field`. That's what lets the folder move to another project whole.
 - **shadcn runs on the UI SDK base,** from `shadcn init -b ui-sdk`: it holds the keyboard, focus and accessibility behaviour under the components, so restyling one never touches how it works. While the UI SDK is in beta, its packages are pinned to an exact version and upgraded one release at a time.
 - **shadcn's later changes are taken by hand.** From a clean tree, run `shadcn add <component> --overwrite`, format, and read `git diff`. Each hunk is either the app's own restyling undone, which goes back, or shadcn's change, which is weighed on its merits.
@@ -31,18 +32,20 @@ The theme's tokens, in the app's stylesheet. The first block is what a project s
 ```css
 :root {
     --primary: oklch(0.21 0 0);
-    --control-height: 2rem;
+    --control-height-sm: 1.75rem;
+    --control-height-md: 2rem;
     --control-radius: 0.5rem;
 }
 
 @theme inline {
     --color-primary: var(--primary);
-    --spacing-control: var(--control-height);
+    --spacing-control-sm: var(--control-height-sm);
+    --spacing-control-md: var(--control-height-md);
     --radius-control: var(--control-radius);
 }
 ```
 
-A component in `components/ui/` then says `h-control rounded-control bg-primary`, where shadcn wrote `h-8 rounded-lg bg-primary`.
+A component in `components/ui/` then says `h-control-md rounded-control bg-primary`, where shadcn wrote `h-8 rounded-lg bg-primary`.
 
 `vite.config.ts`, merged into the lint config:
 

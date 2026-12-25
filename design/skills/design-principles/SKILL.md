@@ -1,6 +1,6 @@
 ---
 name: design-principles
-description: The few design rules an agent drifts from by default, true of every screen and page drawn in pixels, web and app, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, and copy without AI tells. Use when designing or restyling a screen, a component or a page, or reviewing one before sign-off.
+description: The few design rules an agent drifts from by default, true of every screen and page drawn in pixels, web and app, public page or signed-in screen; tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, a component reused before a variant, one set of names for common components, and copy without AI tells. Use when designing or restyling a screen, a component or a page, naming a component, its variants or a token, or reviewing one before sign-off.
 ---
 
 # Design Principles
@@ -18,6 +18,7 @@ These are not design principles in general: an agent knows those. They are the f
 - **Draw every interactive state:** hover, focus, disabled, loading and error, so none is left for code to invent.
 - **A hover state draws the pointer where it hovers,** so it reads as a hover.
 - **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
+- **A common component has one name,** the same in the design, the code and every project, so that work on one carries over to the next. Its variants, sizes, states and tokens do too. [references/names.md](references/names.md) says which: read it before naming any of them.
 - **Write copy from the user's side, for someone seeing the product for the first time:** what a thing is for them and why it matters, in their words and whole plain sentences, never the product's internal terms or compressed fragments. No AI tells: no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
 
 ## What's being designed
