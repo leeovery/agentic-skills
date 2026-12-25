@@ -18,7 +18,7 @@ These are not design principles in general: an agent knows those. They are the f
 - **Draw every interactive state:** hover, focus, disabled, pending and invalid, and loading where content has to arrive, so none is left for code to invent.
 - **A hover state draws the pointer where it hovers,** so it reads as a hover.
 - **Reuse a component before making a variant,** and a variant before a new component, because each new one is another thing to keep consistent.
-- **A common component has one name,** the same in the design, the code and every project, so that work on one carries over to the next. Its variants, sizes, states and tokens do too. [references/names.md](references/names.md) says which: read it before naming any of them.
+- **A common component has one name,** always the same in the design and the code, and the same across projects unless one has a good reason to differ, so that work on one carries over to the next. Its variants, sizes, states and tokens do too. [references/names.md](references/names.md) holds the names to start from: read it before naming any of them.
 - **Write copy from the user's side, for someone seeing the product for the first time:** what a thing is for them and why it matters, in their words and whole plain sentences, never the product's internal terms or compressed fragments. No AI tells: no em dashes, no lists of three for rhythm, no "It's about…" or "not just X, but Y". Say what the thing does.
 
 ## What's being designed
