@@ -34,11 +34,11 @@ export default defineConfig({
             stylesheet: 'resources/css/app.css',
         },
         ignorePatterns: [
-            // ...the kit's patterns, 'resources/js/components/ui/*' among them
+            // ...the kit's patterns, without 'resources/js/components/ui/*'
             // ...react-tooling's patterns
         ],
     },
 });
 ```
 
-The kit leaves `resources/js/components/ui/*` out of the lint; react-components lints the folder under its override instead, so that one pattern goes from the kit's `lint.ignorePatterns`. The `staged` block is [laravel-quality](../../laravel-quality/SKILL.md)'s.
+The kit leaves `resources/js/components/ui/*` out of the lint and the format. In react-components the folder is the app's own code, linted under an override and formatted like the rest, so that one pattern goes from both of the kit's `ignorePatterns`. The `staged` block is [laravel-quality](../../laravel-quality/SKILL.md)'s.

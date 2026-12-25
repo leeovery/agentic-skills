@@ -1,21 +1,24 @@
 ---
 name: react-components
-description: How a React app keeps shadcn's components and wires its forms - components left as shadcn add writes them, behaviour in wrappers of the app's own outside components/ui, that folder linted under a scoped override and never formatted, and every form control inside one FormField. Use when adding or changing a shadcn component or a component that wraps one, building a form or a form control, or changing the lint or format rules for components/ui.
+description: How a React app owns its shadcn components and wires its forms - components copied in by shadcn add and restyled in place, every themeable value a token, nothing about the product inside components/ui, shadcn's later changes taken by hand, and every form control inside one FormField. Use when adding, restyling or updating a shadcn component or a component that wraps one, building a form or a form control, or changing the lint or format rules for components/ui.
 ---
 
 # React Components
 
-A React app takes its components from shadcn's registry and keeps them as the registry writes them. The look reaches them through the theme's CSS tokens, and behaviour goes in components of the app's own that wrap them. The wrapper every form uses is `FormField`: each control sits in one, so its label, error and description are wired once.
+A React app takes its components from shadcn's registry and owns them from then on. They're restyled in place, in `components/ui/`, until they match the design, and the theme's CSS tokens carry every value a theme would change. What a component does for the product goes in components of the app's own that wrap them. The wrapper every form uses is `FormField`: each control sits in one, so its label, error and description are wired once.
 
 ## Rules
 
 ### shadcn
 
-- **Vendored components stay as `shadcn add` writes them.** Never edit a file in `components/ui/`: an edited file breaks `shadcn add --overwrite`, and a move to a private registry. The look reaches them through the theme's CSS tokens. The one edit kept is one strict TypeScript can't compile without, since the type check still covers the folder.
-- **Behaviour goes in a component of your own that wraps one, outside `ui/`**, as `FormField` wraps `Field`. The registry's files stay untouched, and the behaviour lives in the app's code, where it's tested and changed like the rest.
-- **`components/ui/**` is linted under a scoped override, and the formatter ignores it.** The override turns off only the rules shadcn's idiom trips, so every other rule still runs there; leaving the folder out of the lint would turn them all off. The formatter never rewrites what shadcn wrote.
+- **The app owns what's in `components/ui/`.** `shadcn add` copies a component in, and it's restyled there to match the design. Tokens alone can't do it, because shadcn writes control heights, radii and the focus ring into its classes, and a wrapper that fights those classes never reaches a select's or a menu's inner parts.
+- **Every themeable value is a token:** colours, the font, control heights, the radius for each role and the focus edge. Each is a CSS variable made a utility by Tailwind's `@theme`, and a component names the utility, never the value. The look then changes in one place, and the components can move to another project that sets its own.
+- **Nothing in `components/ui/` knows about the product:** no routes, no imports from the page framework, no app data, no business logic. Behaviour that needs any of those goes in a component of the app's own, outside `ui/`, that wraps one, as `FormField` wraps `Field`. That's what lets the folder move to another project whole.
+- **shadcn runs on the UI SDK base,** from `shadcn init -b ui-sdk`: it holds the keyboard, focus and accessibility behaviour under the components, so restyling one never touches how it works. While the UI SDK is in beta, its packages are pinned to an exact version and upgraded one release at a time.
+- **shadcn's later changes are taken by hand.** From a clean tree, run `shadcn add <component> --overwrite`, format, and read `git diff`. Each hunk is either the app's own restyling undone, which goes back, or shadcn's change, which is weighed on its merits.
+- **`components/ui/**` is linted and formatted like the rest of the app,** because it's the app's code. An override on the folder turns off only the rules shadcn's idiom trips as it arrives, and a rule goes back on once nothing there trips it.
 
-Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, or to check whether one in the override can go back on.
+Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, to check whether one in the override can go back on, or before reading `shadcn add --diff`.
 
 ### Forms
 
@@ -23,13 +26,31 @@ Read [references/known-issues.md](references/known-issues.md) when a lint rule f
 
 ## Example
 
-`vite.config.ts`, merged into the lint and format config:
+The theme's tokens, in the app's stylesheet. The first block is what a project sets, the second makes each one a utility:
+
+```css
+:root {
+    --primary: oklch(0.21 0 0);
+    --control-height: 2rem;
+    --control-radius: 0.5rem;
+}
+
+@theme inline {
+    --color-primary: var(--primary);
+    --spacing-control: var(--control-height);
+    --radius-control: var(--control-radius);
+}
+```
+
+A component in `components/ui/` then says `h-control rounded-control bg-primary`, where shadcn wrote `h-8 rounded-lg bg-primary`.
+
+`vite.config.ts`, merged into the lint config:
 
 ```ts
 lint: {
     overrides: [
         {
-            // shadcn's components stay as its registry writes them, so the rules its idiom trips are off here.
+            // The rules shadcn's idiom trips as it arrives. Turn one back on once nothing here trips it.
             files: ['src/components/ui/**'],
             rules: {
                 'jsx-a11y/label-has-associated-control': 'off',
@@ -39,9 +60,6 @@ lint: {
             },
         },
     ],
-},
-fmt: {
-    ignorePatterns: ['src/components/ui/**'],
 },
 ```
 
@@ -77,13 +95,15 @@ export function OrderFields({ errors }: { errors: OrderErrors }) {
 
 **A field needs something beside its label**, such as a link to reset a password. Pass it as `aside`, and `FormField` sets it opposite the label.
 
-**A shadcn update trips a rule in `components/ui/`.** Turn the rule off in the folder's override, not with a comment in the file, and add it to the known issues with the versions seen.
+**A component arrives and trips a rule in `components/ui/`.** Fix it if restyling will reach it anyway. Otherwise turn the rule off in the folder's override, not with a comment in the file.
 
 ## Anti-patterns
 
-- ❌ A colour changed in `components/ui/button.tsx`, or a lint rule silenced inside a vendored file.
-- ❌ A component of the app's own written into `components/ui/`.
-- ❌ `src/components/ui/**` in the lint's `ignorePatterns`.
+- ❌ `h-8`, `rounded-lg` or a colour's value in `components/ui/button.tsx`, where a token holds it.
+- ❌ A component in `components/ui/` that imports a route or the app's data.
+- ❌ A wrapper that overrides a component's classes to restyle it, in place of restyling it in `components/ui/`.
+- ❌ `shadcn add --overwrite` committed without its diff read.
+- ❌ `src/components/ui/**` in the lint's or the formatter's `ignorePatterns`.
 - ❌ A `<label htmlFor>`, `aria-describedby` or error `<p>` written by hand beside a control.
 
 ## Related
