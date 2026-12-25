@@ -15,3 +15,10 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **What happens:** `--diff` says "Formatting-only changes" when a file differs from the registry's in format alone. Once the file has any other change, such as one class restyled, it shows every formatting difference too, and the real changes are lost among them: a button with two classes changed showed nearly every line.
 - **Affects:** how shadcn's later changes are read. Overwriting, formatting and reading `git diff` shows only the real ones.
 - **Fixed when:** a component formatted the house's way, with one class changed, shows only that class in `--diff`.
+
+## shadcn's `Alert` interrupts a screen reader
+
+- **Seen:** shadcn 4.24.1, on the UI SDK base, 2026-12-25
+- **What happens:** `Alert` always sets `role="alert"`, which has a screen reader read it out at once, over whatever it was saying.
+- **Affects:** a note that's there when the page loads. Take the role out of the component as it comes in, and have the caller pass it for a message that appears because something went wrong.
+- **Fixed when:** `alert.tsx` as shadcn writes it has no role of its own.

@@ -34,7 +34,7 @@ Install it per project, in any project with a UI.
 
 | Skill | Description |
 |-------|-------------|
-| [**design-principles**](skills/design-principles/) | Tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, and copy without AI tells; true of every design |
+| [**design-principles**](skills/design-principles/) | Tokens only, one icon set, a small type ramp, real and worst-case content, every state drawn, no layout shift, one set of names for common components, and copy without AI tells; true of every design |
 | [**design-marketing-pages**](skills/design-marketing-pages/) | Public pages that sell a product: what customers care about, the room each feature has earned, the page as a story that leads to signing up, then its design |
 | [**design-copywriting**](skills/design-copywriting/) | Words that sell, for a page, a launch email or an advert: facts first, plain direct-response writing, tests for every line, and real wording to learn from |
 | [**design-product-ui**](skills/design-product-ui/) | Signed-in screens: the task first, dense and scannable, every state designed, and the words on them |
