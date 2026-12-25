@@ -2,11 +2,13 @@
 
 What to call the parts any product has, in the design and in the code. Several names would do for most of these. Every project using the same one is what matters, because a component, a token or a fix can then move between projects, and nobody has to choose again.
 
+This is where a project starts, not a rule it's held to. Keep a name unless there's a good reason to change it. With one, change it, and write down the name and the reason with the project's other decisions, so the design and the code still agree. A project adds the names it needs, and one that a second project needs too belongs here.
+
 ## Where a name comes from
 
 1. **shadcn's name,** for a component and for its props.
 2. **The UI SDK's,** where shadcn has none, and for states.
-3. **The lists below,** where those two disagree, or where their name says too little. These win over both.
+3. **The lists below,** where those two disagree, or where their name says too little. So look here first.
 
 A component only this product has keeps a name of the product's own. Where a project's components come from a library with names of its own, such as Nuxt UI, that library's names stand, and the design takes them.
 
