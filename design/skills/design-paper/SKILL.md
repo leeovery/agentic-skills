@@ -100,7 +100,7 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 ## Numbering
 
 - A board below the rule on a product page is `page.board · name`, as in `3.04 · Field card`. A state of the same screen takes a letter: `3.04b · Field card · pinned`.
-- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.02 · Type`, `C.03 · Callout`, `C.03b · Callout · in a panel`, `B.01 · Logo`. Components holds only the product's components, numbered from `C.01`.
+- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.02 · Type`, `C.03 · Alert`, `C.03b · Alert · in a panel`, `B.01 · Logo`. Components holds only the product's components, numbered from `C.01`.
 - Numbers follow reading order, left to right, top to bottom.
 - A board in Scratch or Proposed has no number: it takes the name it will keep, and an option's board leads with its letter, as in `A · Alone`. It gets its number when taken. Nor is a new board waiting at the top of the canonical band for an order. Ideas, Archive and Furniture aren't numbered.
 - Numbers are redone only when a round lands, never mid-round, and every cross-reference in board copy is updated with them.
