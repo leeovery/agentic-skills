@@ -63,6 +63,6 @@ A design has a `state` prop, because it has to draw a hover. Code never does: ho
 ## Tokens
 
 - **A role, then the part, then the state:** `primary`, `primary-foreground`, `input-hover`. A name says what the value is for, never what it looks like.
-- **shadcn's tokens keep shadcn's meanings.** `input` is the one that catches people out: it's the colour of a field's edge, and shadcn also fills a switch that's off with it. A field's fill is `input-background`.
+- **shadcn's tokens keep shadcn's meanings.** `input` is the one that catches people out: it's the colour of a field's edge, and shadcn also uses it to fill a switch that's off and a disabled input. A field's fill is `input-background`.
 - **Heights are `control-xs` to `control-lg`,** one for each size.
 - **Corners are named by what they're on:** `control`, `menu`, `panel`, `dialog`, and `pill` for fully round.

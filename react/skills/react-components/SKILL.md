@@ -19,7 +19,7 @@ A React app takes its components from shadcn's registry and owns them from then 
 - **shadcn's later changes are taken by hand.** From a clean tree, run `shadcn add <component> --overwrite`, format, and read `git diff`. Each hunk is either the app's own restyling undone, which goes back, or shadcn's change, which is weighed on its merits.
 - **`components/ui/**` is linted and formatted like the rest of the app,** because it's the app's code. An override on the folder turns off only the rules shadcn's idiom trips as it arrives, and a rule goes back on once nothing there trips it.
 
-Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, to check whether one in the override can go back on, or before reading `shadcn add --diff`.
+Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, to check whether one in the override can go back on, when adding an `Alert`, or before reading `shadcn add --diff`.
 
 ### Forms
 
