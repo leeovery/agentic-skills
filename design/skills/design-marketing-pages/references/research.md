@@ -25,6 +25,8 @@ Each is its own file, opens with its answer, and can run beside the others.
 
 Then write, as text: one reader, the abilities in order of worth, and the story.
 
+All this settles what the page says. It doesn't make the page look good: before drawing, study finished pages at full size, and name what's being taken from which.
+
 ## Rules
 
 - **Be hard on "only we do this".** Look for the free tool, the feature a big company added last month, and the thing people make for themselves. A claim that fails is found now or by a customer.

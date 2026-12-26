@@ -50,18 +50,19 @@ Write the words with [design-copywriting](../design-copywriting/SKILL.md) and ag
 
 ## Trying several directions
 
-- **Each makes a different case:** its own promise, opening and first picture, over the same facts. Write each one's promise in a sentence first. If two sentences say the same thing, one goes.
-- **Draw whole pages, finished enough to judge.** Ask what the person makes of them. Near-identical options leave them unsure what they're choosing between.
+- **One opening screen comes first,** finished enough to judge. Show it and hear what the person makes of it before drawing the rest of the page. Whole pages drawn at once cost far more, and are turned down for what the opening already showed.
+- **Asked for several, draw several opening screens.** Each makes a different case, with its own layout, type and picture, started from an empty page. Write each one's promise in a sentence first. If two sentences say the same thing, one goes.
+- **Look at them side by side, small.** If only the colours and headlines differ, it's one design. Pages built from one shared set of drawings come out that way.
 - **Keep their reaction in their own words,** page by page, with the reason. The next round answers each reason, and says where.
-- **A reason is about the case before it's about the look.** "That's misleading" sends it back to step 1. Another headline won't mend it.
+- **Hear whether it's the case or the look.** "That's misleading" sends it back to step 1. "It's ugly" means the design is bad, and no amount of research or argument mends it.
 - **Make it plain which round is current.** Older ones stay, moved out of the way and labelled with what became of them.
 - **Settle one page whole before drawing the next.** It becomes the pattern, and its shared parts become components. Pages drawn early copy its faults.
 
 ## 4. Design it
 
-- **It looks like a website.** A homepage laid out as the product's own window reads as an application. A headline over a strip of product frames reads as a page further in.
-- **Show the real product.** Its own screens, large enough to read, in its own colours. A simplified copy of a good screen looks worse than the screen, and a customer who signs up meets something else. While the product's own look is unsettled, show what people make with it, with little of its frame, and swap the pictures in later.
-- **One sample customer, chosen early.** A believable, ordinary business and ordinary names, put to the person before they're everywhere, and drawn as components: one name changed by hand across every picture takes days.
+- **It looks like a website.** A homepage laid out as the product's own window reads as an application. A headline over a strip of product frames reads as a page further in. One window of the product, large enough to read, is neither.
+- **Show the real product.** Its own screens, large enough to read, in its own colours. A simplified copy of a good screen looks worse than the screen, and a customer who signs up meets something else. While its look is still changing, draw it as it stands and swap the pictures later. Never leave it out.
+- **The product is the picture, and what's on its screens stays in the background.** Fill them with the product's own work where it can hold it, as a design tool can show its own website being designed. Where a customer's name has to appear, keep it plain and small, and ask the person before inventing a company. An invented shop with its own colours and drawings takes the page over.
 - **Mark a picture from outside it.** A line and a label may point at the part that matters. A highlight painted inside the screen reads as something the product does.
 - **Weight follows worth.** The most valuable section has the most room and the boldest picture. A grid of equal cards says nothing matters more than anything else.
 - **Space separates sections,** not lines. A few bands of colour change the pace, and two never touch.
@@ -76,6 +77,7 @@ Write the words with [design-copywriting](../design-copywriting/SKILL.md) and ag
 
 - Read the headings alone, top to bottom. Do they make the case?
 - Look at the pictures alone. Do they tell the story?
+- Cover the words. Can you tell what the product is, or could it be its sample customer's website?
 - Does the first screen sell what the product is worth most for, or only the part that's easiest to draw?
 - Read each section aloud beside its picture. Do they say the same thing?
 - Cover the logo. Could it be a rival's page?
