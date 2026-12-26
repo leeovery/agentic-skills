@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-26
+
+✨ Added
+
+- The `react-components` skill now holds Tailwind classes to your design's tokens, covering stylesheet setup, a `cn` that knows your token names, and tests that catch classes that don't fit.
+- The `react-tooling` skill now has tests that depend on layout, focus or CSS run in real browsers, with the setup to do it and a fix for failures that look like flaky tests.
+- The `react-tooling` skill now covers walling a folder off from React or the rest of the app, with lint rules, a separate type check and a test that the walls hold.
+- The `react-components` skill now explains how to set up the UI SDK's styles so they don't override your utilities or get blocked by a strict content security policy.
+- The `react-components` skill now warns that `shadcn add` can add nothing when nobody can answer its prompt, as in a script or agent shell, and gives a workaround.
+
 ## [0.2.0] - 2026-12-25
 
 The React components skill now has your app own its shadcn components, so you can restyle them to match your design.
