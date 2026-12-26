@@ -16,6 +16,13 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** how shadcn's later changes are read. Overwriting, formatting and reading `git diff` shows only the real ones.
 - **Fixed when:** a component formatted the house's way, with one class changed, shows only that class in `--diff`.
 
+## `shadcn add` adds nothing where nobody answers
+
+- **Seen:** shadcn 4.24.1, 2026-12-26
+- **What happens:** adding a component that's built on one the app has, as a dialog is on a button, stops to ask whether to overwrite it, with `--yes` or without. With no terminal to answer, it writes nothing and exits 0. `--overwrite` adds it, and writes shadcn's button over the app's.
+- **Affects:** adding a component from a script or an agent's shell. From a clean tree, use `--overwrite`, then `git restore` each component the app already had.
+- **Fixed when:** `shadcn add dialog --yes < /dev/null`, with a changed `button.tsx`, adds `dialog.tsx` or exits with an error.
+
 ## shadcn's `Alert` interrupts a screen reader
 
 - **Seen:** shadcn 4.24.1, on the UI SDK base, 2026-12-25

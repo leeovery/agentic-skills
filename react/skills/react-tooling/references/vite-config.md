@@ -7,11 +7,16 @@ import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
+import { playwright } from 'vite-plus/test/browser-playwright';
 
 export default defineConfig({
     plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
     resolve: {
         tsconfigPaths: true,
+    },
+    // Bundled ahead, these can give the browser tests a second React.
+    optimizeDeps: {
+        exclude: ['@ui-sdk/react', '@ui-sdk/core', 'cn'],
     },
     staged: {
         // A project that formats another language on commit, such as a Laravel app with Pint, keeps that line beside this one.
@@ -28,7 +33,7 @@ export default defineConfig({
             'import/no-duplicates': 'error',
             'import/no-unassigned-import': [
                 'error',
-                { allow: ['@testing-library/jest-dom/vitest'] },
+                { allow: ['**/*.css', '@testing-library/jest-dom/vitest'] },
             ],
             'react/jsx-no-target-blank': 'error',
             'react/no-array-index-key': 'error',
@@ -91,7 +96,36 @@ export default defineConfig({
         },
         ignorePatterns: ['**/*.md', '.agntc/**', '.claude/**'],
     },
+    test: {
+        projects: [
+            {
+                extends: true,
+                test: {
+                    name: 'node',
+                    include: ['src/**/*.test.{ts,tsx}'],
+                    exclude: ['src/**/*.browser.test.*'],
+                },
+            },
+            {
+                extends: true,
+                test: {
+                    name: 'browser',
+                    include: ['src/**/*.browser.test.{ts,tsx}'],
+                    testTimeout: 10_000,
+                    browser: {
+                        enabled: true,
+                        headless: true,
+                        provider: playwright(),
+                        // The browsers the project promises.
+                        instances: [{ browser: 'chromium' }, { browser: 'webkit' }],
+                    },
+                },
+            },
+        ],
+    },
 });
 ```
 
 The React Compiler's plugin needs `@rolldown/plugin-babel` and `babel-plugin-react-compiler`; [known-issues.md](known-issues.md) says when plugin-react's own `compiler` option replaces them.
+
+The browser project needs `@vitest/browser-playwright` and `playwright`, and `vitest-browser-react` to mount a component. `extends: true` gives it the app's plugins, Tailwind among them. The stylesheet isn't loaded by itself, so a test that mounts the app's components imports `@/index.css`. A folder with no framework brings its own styles.

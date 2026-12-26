@@ -1,6 +1,6 @@
 ---
 name: react-tooling
-description: The house's Vite+ toolchain for a React app - vp check as the one static check with the type check inside it, Oxlint's correctness and suspicious categories as errors, a tsconfig stricter than strict, oxfmt at 100 columns, formatting on commit with vp staged, and the React Compiler in place of hand-written memoisation. Use when setting up or changing a React app's vite.config.ts, tsconfig.json or package.json scripts, its lint, format or commit hook, or when reaching for useMemo, useCallback or memo.
+description: The house's Vite+ toolchain for a React app - vp check as the one static check with the type check inside it, Oxlint's correctness and suspicious categories as errors, a tsconfig stricter than strict, oxfmt at 100 columns, formatting on commit with vp staged, the React Compiler in place of hand-written memoisation, tests in real browsers, and folders walled off from React or the app. Use when setting up or changing a React app's vite.config.ts, tsconfig.json or package.json scripts, its lint, format or commit hook, when a test depends on layout, focus or CSS, when a folder must stay free of React or the app, or when reaching for useMemo, useCallback or memo.
 ---
 
 # React Tooling
@@ -18,10 +18,17 @@ A React app runs on Vite+, configured in one `vite.config.ts`, and the house run
 - **Format on commit, nothing else.** `vp staged` runs `vp fmt` on the staged files, so it formats exactly what's committed and no commit carries style noise. `vp check` and `vp test` run on demand, not as hooks.
 - **The React Compiler runs as its stable Babel plugin, for now.** `babel({ presets: [reactCompilerPreset()] })`, from `@rolldown/plugin-babel`, beside a plain `react()`, in place of `react({ compiler: true })`.
 - **No hand-written `useMemo`, `useCallback` or `memo`.** The compiler memoises every component and hook it compiles; one written by hand beside it is noise.
+- **Tests that depend on layout, focus or CSS run in real browsers,** as a Vitest project of their own beside the Node one, in the browsers the project promises, Chromium at least. A simulated DOM has no layout and doesn't apply a stylesheet as a browser does. A test that mounts the app's components loads the app's plugins and its real stylesheet, or it proves an unstyled component.
+- **The browser project has a `testTimeout` of its own, about 10 seconds.** A locator that never matches waits out the whole timeout, in each browser: at 30 seconds, one broken line takes over half a minute to go red.
+- **A folder kept free of React, or of the app, is walled by an allowlist:** `*`, then `!` for what it may import. A list of what's banned lets in every package nobody thought to name.
+- **A walled folder is also type-checked by itself,** by a `tsconfig.json` of its own with `types: []`. The lint says what's wrong at the line; this catches what it can't see, such as `React.ReactNode` with no import.
+- **The walls are tested.** One test lints sample files, each trying one way round, in a temporary project with the real config, because a lint rule that matches nothing looks the same as one that holds.
 
-Read [references/vite-config.md](references/vite-config.md) when creating or changing `vite.config.ts`: a lint rule, a plugin, the format or the commit hook.
+Read [references/vite-config.md](references/vite-config.md) when creating or changing `vite.config.ts`: a lint rule, a plugin, the format, the commit hook or the test projects.
 
-Read [references/known-issues.md](references/known-issues.md) when the check, the lint, the type check or the React Compiler misbehaves.
+Read [references/walled-folder.md](references/walled-folder.md) before walling off a folder, or changing what one may import. It has the lint for a project that imports by alias and for one that uses relative paths, what gets round each rule, the `tsconfig.json` and the test.
+
+Read [references/known-issues.md](references/known-issues.md) when the check, the lint, the type check or the React Compiler misbehaves, when a refused import gets past the lint, or when a browser test fails once and then passes.
 
 ## Example
 
@@ -73,6 +80,7 @@ export function OrderSummary({ lines }: { lines: OrderLine[] }) {
 - ❌ An `eslint.config.js`, a `.prettierrc`, or a `tsc --noEmit` script.
 - ❌ lint-staged or Husky beside `vp staged`, or `vp check` or `vp test` as a commit hook.
 - ❌ `const total = useMemo(() => sum(lines), [lines])`, `const onSave = useCallback(...)`, or `export default memo(OrderRow)`.
+- ❌ A walled folder's lint that lists the packages it bans.
 - ❌ A strict flag turned off because a type won't fit.
 
 ## Related
