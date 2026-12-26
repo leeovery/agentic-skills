@@ -42,5 +42,5 @@ npx skills add leeovery/agentic-skills/react
 
 | Skill | Description |
 |-------|-------------|
-| [**react-tooling**](skills/react-tooling/) | Vite+ with `vp check` as the one static check, a strict lint and tsconfig, oxfmt, formatting on commit, and the React Compiler |
+| [**react-tooling**](skills/react-tooling/) | Vite+ with `vp check` as the one static check, a strict lint and tsconfig, oxfmt, formatting on commit, the React Compiler, tests in real browsers, and walled folders |
 | [**react-components**](skills/react-components/) | shadcn's components owned and restyled in place, driven by tokens, and every form control in a `FormField` |

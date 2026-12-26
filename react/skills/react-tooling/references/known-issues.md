@@ -23,6 +23,20 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** testing-library's rules on test files.
 - **Fixed when:** Oxlint's plugin list includes testing-library. Then move the rules to it and drop the `jsPlugins` entry.
 
+## A `!` in one pattern group lets an import past the others
+
+- **Seen:** vite-plus 1.12.0, oxlint 1.99.0, 2026-12-26
+- **What happens:** in `no-restricted-imports`, an import that one group lets in with `!` isn't checked against the other groups either, whatever order they're in. A `regex` entry placed before that group still holds; one placed after it doesn't.
+- **Affects:** a walled folder with more than one message. Every refusal but the allowlist is a `regex`, and comes before it.
+- **Fixed when:** `{ group: ['../**'] }` beside `{ group: ['*', '!../**'] }` refuses `../x`.
+
+## A package with many entry points gives the browser tests a second React
+
+- **Seen:** vite-plus 1.12.0, vitest 5.1.2, @ui-sdk/react 0.1.0-beta.26, cn 0.5.2, 2026-12-26
+- **What happens:** Vite bundles dependencies ahead, and again when a test first imports another entry point of one, such as a second UI SDK component. The page then holds two Reacts, and tests fail with "Invalid hook call" or an undefined store. The next run passes, so it looks like a flaky test.
+- **Affects:** `optimizeDeps.exclude` in `vite.config.ts` names `@ui-sdk/react`, `@ui-sdk/core` and `cn`. They're ES modules already, so they need no bundling ahead.
+- **Fixed when:** with the exclusion gone, the first run after a test imports a new entry point passes.
+
 ## agntc installs the skills inside the project
 
 - **Seen:** agntc, version not recorded, installing laravel/v0.2.10, 2026-12-16
