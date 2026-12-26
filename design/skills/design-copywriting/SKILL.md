@@ -67,7 +67,7 @@ When the person asks what a line is trying to say, answer that before writing an
 
 ## Agreeing it
 
-Show the words as text, in reading order, before any design. Give one recommended version, and up to three for a main headline with a reason for each. What the person words themselves is final. Whoever draws the page uses the agreed words exactly, and anything that won't fit comes back here.
+Show the words as text, in reading order, before any design. Give one recommended version, and up to three for a main headline with a reason for each. Some people would rather react to a finished page than read its words. Write the text first all the same, then draw without waiting for a yes, and take their comments there. What the person words themselves is final. Whoever draws the page uses the agreed words exactly, and anything that won't fit comes back here.
 
 ## Who to turn to
 
