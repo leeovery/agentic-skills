@@ -1,6 +1,6 @@
 ---
 name: react-components
-description: How a React app owns its shadcn components and wires its forms - components copied in by shadcn add and restyled in place, every themeable value a token, nothing about the product inside components/ui, shadcn's later changes taken by hand, and every form control inside one FormField. Use when adding, restyling or updating a shadcn component or a component that wraps one, building a form or a form control, or changing the lint or format rules for components/ui.
+description: How a React app owns its shadcn components and wires its forms - components copied in by shadcn add and restyled in place, every themeable value a token, nothing about the product inside components/ui, shadcn's later changes taken by hand, Tailwind classes held to the design's tokens, and every form control inside one FormField. Use when adding, restyling or updating a shadcn component or a component that wraps one, building a form or a form control, setting up the app's Tailwind stylesheet, cn or content security policy, or changing the lint or format rules for components/ui.
 ---
 
 # React Components
@@ -19,7 +19,18 @@ A React app takes its components from shadcn's registry and owns them from then 
 - **shadcn's later changes are taken by hand.** From a clean tree, run `shadcn add <component> --overwrite`, format, and read `git diff`. Each hunk is either the app's own restyling undone, which goes back, or shadcn's change, which is weighed on its merits.
 - **`components/ui/**` is linted and formatted like the rest of the app,** because it's the app's code. An override on the folder turns off only the rules shadcn's idiom trips as it arrives, and a rule goes back on once nothing there trips it.
 
-Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, to check whether one in the override can go back on, when adding an `Alert`, or before reading `shadcn add --diff`.
+Read [references/known-issues.md](references/known-issues.md) when a lint rule fires in `components/ui/`, to check whether one in the override can go back on, when adding an `Alert`, before running `shadcn add` where nobody can answer it, or before reading `shadcn add --diff`.
+
+### Stylesheet and classes
+
+- **`@layer ui-sdk;` is the stylesheet's first line.** The UI SDK adds that layer as its parts are first used, and a layer named last beats every utility.
+- **Under a content security policy with no inline styles, the page's head has the UI SDK's `csp-nonce` tag:** `<meta property="csp-nonce" nonce="..." />` with the policy's nonce where it has one, and `<meta property="csp-nonce" />` where it has none, which has the UI SDK add its styles as constructed sheets. Without the tag it writes a `<style>` the policy refuses, and the page can look right until a popup opens, so a browser test opens one under the real policy.
+- **No class works that gives a value the design doesn't have.** `rounded-lg` or `shadow-md` otherwise works, and nobody sees that the value isn't the design's. Clearing Tailwind's own scales in `@theme` holds it: `--color-*`, `--text-*`, `--radius-*` and every shadow scale to `initial`, with the project's own values after. Whether `dark:` and bracketed values are allowed is each project's call.
+- **Tailwind scans the app's folder and nothing else,** with `@import 'tailwindcss' source('.')`, and `@source not './**/*.test.*'` for the tests in it. Left alone it scans the whole repository, so a class named in a doc, a skill or a test ends up in the shipped CSS.
+- **A test finds every class that makes no CSS.** Tailwind says nothing of one, and shadcn's components arrive with classes for tokens an app may not have.
+- **`cn` is told the app's token names, in one file, and the lint refuses the plain `cn`.** It takes a text size it doesn't know for a colour, so `cn('text-body', 'text-primary')` drops the size. A test reads the tokens out of the stylesheet, so a new one can't be forgotten.
+
+Read [references/tailwind-classes.md](references/tailwind-classes.md) when setting up the stylesheet, adding a token or a utility of the app's own, or when `cn` drops a class or keeps two that clash. It has the stylesheet, `cn`'s setup and both tests.
 
 ### Forms
 
@@ -27,7 +38,7 @@ Read [references/known-issues.md](references/known-issues.md) when a lint rule f
 
 ## Example
 
-The theme's tokens, in the app's stylesheet. The first block is what a project sets, the second makes each one a utility:
+The theme's tokens, in the app's stylesheet, after its opening lines. The first block is what a project sets, the second makes each one a utility:
 
 ```css
 :root {
@@ -105,6 +116,7 @@ export function OrderFields({ errors }: { errors: OrderErrors }) {
 - ❌ `h-8`, `rounded-lg` or a colour's value in `components/ui/button.tsx`, where a token holds it.
 - ❌ A component in `components/ui/` that imports a route or the app's data.
 - ❌ A wrapper that overrides a component's classes to restyle it, in place of restyling it in `components/ui/`.
+- ❌ `import { cn } from 'cn'` in a component.
 - ❌ `shadcn add --overwrite` committed without its diff read.
 - ❌ `src/components/ui/**` in the lint's or the formatter's `ignorePatterns`.
 - ❌ A `<label htmlFor>`, `aria-describedby` or error `<p>` written by hand beside a control.
