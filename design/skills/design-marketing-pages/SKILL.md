@@ -1,6 +1,6 @@
 ---
 name: design-marketing-pages
-description: Designing a public page that sells a product, such as a homepage, landing, features, pricing or industry page. Research who it's for, the market and how others sold the same kind of thing, work out what customers care about, give each feature the room it has earned, order the page as a story that leads to signing up, agree the words, then design. Use when researching, planning, sketching ideas for, designing, redesigning or reviewing any public-facing marketing page, or when one feels boring, heavy on features, generic or beside the point. Not for signed-in screens (design-product-ui).
+description: Designing a public page that sells a product, such as a homepage, landing, features, pricing or industry page. Work out what customers care about, give each feature the room it has earned, order the page as a story that leads to signing up, agree the words, then design. Use when planning, designing, redesigning or reviewing any public-facing marketing page, or when one feels boring, heavy on features, generic or beside the point. Not for signed-in screens (design-product-ui).
 ---
 
 # Marketing pages
@@ -9,12 +9,6 @@ A marketing page takes someone who doesn't know the product to the point of sign
 
 **Design comes after the argument.** If the words change, the sections change, and the design is redone. So the first three steps happen as text.
 
-**That holds when the person asks for a few quick ideas.** Ideas for a page are different cases for the product, not different layouts. Drawn before these steps, they look finished and miss the point, and the person ends up explaining the product back.
-
-## Before you plan
-
-Find out who it's for, what they say, what else they could use, and how others sold the same kind of thing. Look well past the direct rivals. [references/research.md](references/research.md) says what to find and how to run it: read it for a new site, a new homepage, or a page whose words keep failing.
-
 ## 1. What do customers care about?
 
 Start from the customer, then look for the feature that answers them. A list of features turned into headings makes a page nobody asked for.
@@ -22,7 +16,7 @@ Start from the customer, then look for the feature that answers them. A list of 
 - **One reader, by job:** whoever feels the problem, rather than whoever signs for it. A second audience, such as developers, gets a page of its own and one section here.
 - **What they do today,** and what it costs them.
 - **What would stop them,** in their words: will I break something, is it a big project, can it cope with what we have, what does it cost?
-- **What only this product does,** checked against the market. If a free tool or a big company does it too, it isn't this.
+- **What only this product does.**
 
 ## 2. What does each feature earn?
 
@@ -48,20 +42,9 @@ Problem, the product solving it, proof, the worries, the offer. Beside each sect
 
 Write the words with [design-copywriting](../design-copywriting/SKILL.md) and agree them with the person as text. Aim for most of the way, not perfection: the words are polished once the page is built, but they have to be close before it's drawn, or the sections will move.
 
-## Trying several directions
-
-- **Each makes a different case:** its own promise, opening and first picture, over the same facts. Write each one's promise in a sentence first. If two sentences say the same thing, one goes.
-- **Draw whole pages, finished enough to judge.** Ask what the person makes of them. Near-identical options leave them unsure what they're choosing between.
-- **Keep their reaction in their own words,** page by page, with the reason. The next round answers each reason, and says where.
-- **A reason is about the case before it's about the look.** "That's misleading" sends it back to step 1. Another headline won't mend it.
-- **Make it plain which round is current.** Older ones stay, moved out of the way and labelled with what became of them.
-- **Settle one page whole before drawing the next.** It becomes the pattern, and its shared parts become components. Pages drawn early copy its faults.
-
 ## 4. Design it
 
-- **It looks like a website.** A homepage laid out as the product's own window reads as an application. A headline over a strip of product frames reads as a page further in.
-- **Show the real product.** Its own screens, large enough to read, in its own colours. A simplified copy of a good screen looks worse than the screen, and a customer who signs up meets something else. While the product's own look is unsettled, show what people make with it, with little of its frame, and swap the pictures in later.
-- **One sample customer, chosen early.** A believable, ordinary business and ordinary names, put to the person before they're everywhere, and drawn as components: one name changed by hand across every picture takes days.
+- **Show the real product.** Its own screens, large enough to read, in its own colours. A simplified copy of a good screen looks worse than the screen, and a customer who signs up meets something else.
 - **Mark a picture from outside it.** A line and a label may point at the part that matters. A highlight painted inside the screen reads as something the product does.
 - **Weight follows worth.** The most valuable section has the most room and the boldest picture. A grid of equal cards says nothing matters more than anything else.
 - **Space separates sections,** not lines. A few bands of colour change the pace, and two never touch.
@@ -76,7 +59,6 @@ Write the words with [design-copywriting](../design-copywriting/SKILL.md) and ag
 
 - Read the headings alone, top to bottom. Do they make the case?
 - Look at the pictures alone. Do they tell the story?
-- Does the first screen sell what the product is worth most for, or only the part that's easiest to draw?
 - Read each section aloud beside its picture. Do they say the same thing?
 - Cover the logo. Could it be a rival's page?
 - Is each claim true on the day it goes live?
