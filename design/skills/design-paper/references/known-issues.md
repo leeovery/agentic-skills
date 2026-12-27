@@ -135,12 +135,12 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** each card's square is the card artboard's own child, beside its component's instance, absolute, 64px from the artboard's top and right; no card component has a slot for it. A square moved out of a slot with `move_nodes` lands at the artboard's left edge, so it's placed again with `update_styles`.
 - **Fixed when:** a slot's contents can be selected on the canvas. Then the square can go back into a slot of its card's component.
 
-## A scale set with transform is dropped
+## A scale set with transform is dropped, and zoom can draw wrong on an iPad
 
-- **Seen:** Paper MCP, version not recorded, 2026-12-27
-- **What happens:** `transform: scale(2)` is dropped without a word, so what's meant to show at twice its size is drawn at its true size. `zoom: 2` is kept.
-- **Affects:** a close-up whose words say it's at twice its size, which anyone measuring from it would then halve. Draw one with `zoom`, and measure it once it's drawn.
-- **Fixed when:** `transform` is kept, or refused with a reason.
+- **Seen:** Paper MCP, version not recorded, 2026-12-23 and 2026-12-27
+- **What happens:** `transform: scale(2)`, or the `scale` property, is dropped without a word, so what's meant to show at twice its size is drawn at its true size. `zoom` is kept, and is right on a Mac and in every MCP screenshot, but in Safari on an iPad, boards shrunk with it had their boxes shrink and their text not, so the words ran over each other.
+- **Affects:** a close-up, or a preview at a smaller size. Write the bigger or smaller sizes out where that's practical. Where `zoom` is used, measure what's drawn, and say that it hasn't been seen on an iPad, since a screenshot won't show it.
+- **Fixed when:** `transform` is kept, or refused with a reason, and `zoom` draws the same in Safari on an iPad.
 
 ## A part of an instance can be left empty when its component is rewritten
 
