@@ -134,3 +134,17 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **What happens:** clicking anything an instance holds in a slot selects the whole instance, and a double or triple click doesn't get in. A square in a card component's slot can't be selected, so the person can't set its call in the right panel.
 - **Affects:** each card's square is the card artboard's own child, beside its component's instance, absolute, 64px from the artboard's top and right; no card component has a slot for it. A square moved out of a slot with `move_nodes` lands at the artboard's left edge, so it's placed again with `update_styles`.
 - **Fixed when:** a slot's contents can be selected on the canvas. Then the square can go back into a slot of its card's component.
+
+## A scale set with transform is dropped, and zoom can draw wrong on an iPad
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-23 and 2026-12-27
+- **What happens:** `transform: scale(2)`, or the `scale` property, is dropped without a word, so what's meant to show at twice its size is drawn at its true size. `zoom` is kept, and is right on a Mac and in every MCP screenshot, but in Safari on an iPad, boards shrunk with it had their boxes shrink and their text not, so the words ran over each other.
+- **Affects:** a close-up, or a preview at a smaller size. Write the bigger or smaller sizes out where that's practical. Where `zoom` is used, measure what's drawn, and say that it hasn't been seen on an iPad, since a screenshot won't show it.
+- **Fixed when:** `transform` is kept, or refused with a reason, and `zoom` draws the same in Safari on an iPad.
+
+## A part of an instance can be left empty when its component is rewritten
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-27, once; the cause isn't known
+- **What happens:** after a component is written again, an icon inside one of its instances can be gone, its frame still there and nothing in it. The other instances are whole, and nothing says so.
+- **Affects:** every rewrite of a component. After one, look through the boards that use it for a frame with nothing in it that had something before, and look at each at full size.
+- **Fixed when:** an instance keeps what it holds through a rewrite.
