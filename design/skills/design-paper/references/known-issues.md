@@ -134,3 +134,17 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **What happens:** clicking anything an instance holds in a slot selects the whole instance, and a double or triple click doesn't get in. A square in a card component's slot can't be selected, so the person can't set its call in the right panel.
 - **Affects:** each card's square is the card artboard's own child, beside its component's instance, absolute, 64px from the artboard's top and right; no card component has a slot for it. A square moved out of a slot with `move_nodes` lands at the artboard's left edge, so it's placed again with `update_styles`.
 - **Fixed when:** a slot's contents can be selected on the canvas. Then the square can go back into a slot of its card's component.
+
+## A scale set with transform is dropped
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-27
+- **What happens:** `transform: scale(2)` is dropped without a word, so what's meant to show at twice its size is drawn at its true size. `zoom: 2` is kept.
+- **Affects:** a close-up whose words say it's at twice its size, which anyone measuring from it would then halve. Draw one with `zoom`, and measure it once it's drawn.
+- **Fixed when:** `transform` is kept, or refused with a reason.
+
+## A part of an instance can be left empty when its component is rewritten
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-27, once; the cause isn't known
+- **What happens:** after a component is written again, an icon inside one of its instances can be gone, its frame still there and nothing in it. The other instances are whole, and nothing says so.
+- **Affects:** every rewrite of a component. After one, look through the boards that use it for a frame with nothing in it that had something before, and look at each at full size.
+- **Fixed when:** an instance keeps what it holds through a rewrite.
