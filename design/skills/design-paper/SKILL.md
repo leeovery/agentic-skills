@@ -20,7 +20,7 @@ Every piece of file furniture, the tokens, the rules, the components on Furnitur
 By design time there is usually a spec, or at least the talk behind one, so a file starts from its structure:
 
 1. **The system pages,** three, unnumbered, each laid out in bands like a product page:
-   - **Foundations:** every foundation the design uses, a board each: colour by role, the states of a control, type, spacing, radius, borders and lines, elevation, icons, motion, then the product's own ("Components and tokens", below).
+   - **Foundations:** every foundation the design uses, a board each: colour by role, the states of each kind of control, type, spacing, radius, borders and lines, elevation, icons, motion, then the product's own ("Components and tokens", below).
    - **Components:** every component of the product, large ones such as a floating toolbar included, each on boards of its own. No component gets a page of its own.
    - **Brand:** logo, wordmark, app icon, favicon, social image.
 2. A divider.
@@ -92,7 +92,7 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 
 ## Changing a decided design
 
-- **A change of look starts at Foundations.** Colour, states, corners, sizes and shadows are settled there, in light and dark, then the components are drawn from them, then the screens. When the person dislikes how a screen looks, find the foundation that's wrong and change that, never the screen. Rounds of colour tried on one screen each bring a new inconsistency, since nothing says what the other states and controls do.
+- **A change of look starts at Foundations.** Colour, states, corners, sizes and shadows are settled there, in each theme the product has, then the components are drawn from them, then the screens. When the person dislikes a screen's colour, states, corners, sizes or shadows, find the foundation that's wrong and change that, not the screen. What's on the screen, and how it's laid out, is the screen's own to fix. Rounds of colour tried on one screen each bring a new inconsistency, since nothing says what the other states and controls do.
 - **A spike may come first,** on a screen in Scratch, to find the direction. It's never put to the person as the design.
 - **Before proposing a new look, compare the file with what's built.** Foundations or components that have fallen behind the code are brought up first, or the proposal starts from something that isn't true.
 - A design is tweaked in place below the rule, usually through the person's comments.
