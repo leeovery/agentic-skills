@@ -77,7 +77,7 @@ Cards are named short (`Proposal · History pictures`, `Choice · Publish pictur
 
 **Once the person has called it:** a yes sends the boards below the rule, where they take their numbers, and the card is deleted, its square with it. A pick does the same for the winning boards; the losing boards and the card go to Archive, the card retexted "· not chosen". A no sends boards and card to Archive. After a Send back, Claude redraws the boards where they stand and resets the square to Waiting with `update_props` and `resetProps: ["call"]` (or `["pick"]`). A theme card whose decisions have all moved on is deleted, and the bands close up.
 
-**Components before the screens that use them.** The person reviews Foundations first, then Components, then the product pages, so a component is settled before its uses are judged. A product page's card that uses a component still waiting on its own card is held, even once it has a yes: it lands after the component's call, and if the component is sent back, it's redrawn with it. Its yes line names the component's card.
+**Foundations before components, and components before the screens that use them.** The person reviews Foundations first, then Components, then the product pages, so a component is settled before its uses are judged. A product page's card that uses a component still waiting on its own card is held, even once it has a yes: it lands after the component's call, and if the component is sent back, it's redrawn with it. Its yes line names the component's card.
 
 ## Ideas
 
@@ -94,6 +94,7 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 
 - **A change of look starts at Foundations.** Colour, states, corners, sizes and shadows are settled there, in each theme the product has, then the components are drawn from them, then the screens. When the person dislikes a screen's colour, states, corners, sizes or shadows, find the foundation that's wrong and change that, not the screen. What's on the screen, and how it's laid out, is the screen's own to fix. Rounds of colour tried on one screen each bring a new inconsistency, since nothing says what the other states and controls do.
 - **A spike may come first,** on a screen in Scratch, to find the direction. It's never put to the person as the design.
+- **A foundation found missing is gathered before it's designed.** When a design is already under way and nobody settled one, such as the states of a control, collect what the components do today onto one board, every cell an instance with the token it uses written under it. For states that's a row for each kind of control, a column for each state, and a dash where a kind never gets there. List where they differ. Then propose one set, never a list for the person to choose from: the board as it will be, and beside it `What changes`, before and after, with only the differences someone would notice. Check the other foundations for the same gap at the same time.
 - **Before proposing a new look, compare the file with what's built.** Foundations or components that have fallen behind the code are brought up first, or the proposal starts from something that isn't true.
 - A design is tweaked in place below the rule, usually through the person's comments.
 - A design the person wants plucked out and replaced goes back up through Scratch and Proposed.
@@ -178,6 +179,7 @@ Copy is written from the user's side, for someone seeing the product for the fir
 
 When the file is ready to build from, the code keeps to how it was made. Paper's own guide covers the export itself.
 
+- Nothing is built until Foundations is whole: every foundation the product needs is on its page, decided, with its values as tokens. A gap found while building stops there and goes back to Foundations, since code settles it for one screen and leaves the next to settle it again.
 - Only the canonical design is built: the boards below the rule. Scratch and Proposed aren't decided, and a proposal waiting to replace a board isn't the design until it's taken.
 - Foundations' tokens are the code's tokens, one for one, and Components' components are the code's components. A screen is built from them, never from fresh values or fresh markup.
 - What the file doesn't show, such as a narrower width, an empty or error state, a hover or a line of copy, is asked about or proposed as a card, never invented.
