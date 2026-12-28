@@ -28,6 +28,8 @@ npx agntc@latest add leeovery/agentic-skills/engineering
 
 ## Installation
 
+It comes with each of the plugins for code when agntc adds them. Add it yourself to a project that has none of them, or that had one before it brought this.
+
 Install it per project, beside the project's framework or language plugin, never globally: an install in the project is also how a shared repository carries the principles to whoever else works there. Where they disagree, the project's settled way wins, then a framework or language plugin's skill, then a principle, each the narrower decision than the next; where one says nothing, the next holds. Where two plugins' skills overlap, the narrower one wins: a skill for one framework's use of a library over the library's own skill.
 
 ### agntc (recommended)

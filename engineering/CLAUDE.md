@@ -14,4 +14,4 @@ The principles load in every project, whatever its language or framework. A prin
 - **Name the thing, never one stack's form of it.** Words carry a stack's assumptions. "ORM rows never reach the domain" reads against Laravel, where Eloquent models are the domain; the rule was about untyped data, so it says "untyped data". "Stops the program" reads wrong for a library, which returns its error, so it says "fails at the earliest point". Say "function" and "unit", not "method" and "class".
 - **No language or framework named in a rule, and no example that favours one.** Leave an example out rather than pick a language.
 - **A framework that departs from a principle on purpose says so in its own skill's reason.** The departure never goes in here as an exception.
-- **No link to a framework plugin.** Each plugin installs on its own, so a link out breaks wherever the other isn't installed.
+- **No link to a framework plugin.** This plugin installs without any of them, so a link out breaks wherever the other isn't installed.

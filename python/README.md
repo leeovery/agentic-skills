@@ -30,12 +30,17 @@ uv for everything, strict types as a gate, one owner for every rule,
 npx agntc@latest add leeovery/agentic-skills/python
 ```
 
-Remove it with `npx agntc@latest remove leeovery/agentic-skills/python`.
+This adds the [engineering](../engineering/) plugin too: the principles that apply whatever the code is written in. `--alone` leaves it out. An update never adds it, so a project that already has this plugin adds that one itself.
+
+Remove this plugin with `npx agntc@latest remove leeovery/agentic-skills/python`. The engineering plugin stays until you remove it.
 
 ### Vercel Skills CLI
 
+This CLI doesn't bring the engineering plugin, so add both:
+
 ```bash
 npx skills add leeovery/agentic-skills/python
+npx skills add leeovery/agentic-skills/engineering
 ```
 
 ## Skills
