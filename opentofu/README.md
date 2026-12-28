@@ -29,12 +29,17 @@ Modules as building blocks that Terragrunt units switch on by name,
 npx agntc@latest add leeovery/agentic-skills/opentofu
 ```
 
-Remove it with `npx agntc@latest remove leeovery/agentic-skills/opentofu`.
+This adds the [engineering](../engineering/) plugin too: the principles that apply whatever the code is written in. `--alone` leaves it out. An update never adds it, so a project that already has this plugin adds that one itself.
+
+Remove this plugin with `npx agntc@latest remove leeovery/agentic-skills/opentofu`. The engineering plugin stays until you remove it.
 
 ### Vercel Skills CLI
 
+This CLI doesn't bring the engineering plugin, so add both:
+
 ```bash
 npx skills add leeovery/agentic-skills/opentofu
+npx skills add leeovery/agentic-skills/engineering
 ```
 
 ## Skills

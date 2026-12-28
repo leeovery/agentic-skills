@@ -3,5 +3,8 @@
   "agents": [
     "claude",
     "codex"
+  ],
+  "with": [
+    "engineering"
   ]
 }

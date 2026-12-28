@@ -10,7 +10,7 @@ Agentic Skills — a collection of opinionated development skills for AI coding 
 
 ```
 laravel/                   # Laravel skills plugin
-  agntc.json              # Plugin config — declares supported agents
+  agntc.json              # Plugin config — declares supported agents, and in `with` the plugins that install with it
   README.md               # Plugin-specific documentation
   .mint.toml              # Makes the plugin a mint releasable, released on its own
   release                 # Shim that runs `mint release` for this plugin
@@ -63,7 +63,7 @@ design/                    # Design skills plugin, for any project with a UI
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
 
-This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin.
+This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin. Each plugin for code names `engineering` in its `with`, so agntc 0.8.0 and later installs that too; `design` doesn't, as it's used with no code.
 
 ## Commands
 
@@ -89,7 +89,7 @@ laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 - Version is tag-only (no version file) — mint reads each plugin's version from its own tags, such as `laravel/v0.2.8`
 - Each plugin has its own version. Up to v0.2.8 the four plugins shared one, under plain `v` tags. Those four plugins' own tags start at `<plugin>/v0.2.8`, on the v0.2.8 commit; a plugin added later starts at its first release
 - Commits are Conventional Commits scoped to the skill, e.g. `docs(laravel-dtos): ...`
-- A new plugin needs its own `agntc.json` and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. Versioned agntc installs reach it only after its first release
+- A new plugin needs its own `agntc.json` (with `"with": ["engineering"]` where it's for code) and README, a `.mint.toml` and `release` from `mint init` run in its folder, a row in the root README's plugin table, and an entry in the structure above. Versioned agntc installs reach it only after its first release, and read `with` from the release they install
 
 ## Skill Conventions
 
