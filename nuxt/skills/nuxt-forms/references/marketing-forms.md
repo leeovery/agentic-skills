@@ -127,32 +127,6 @@ Pick a field name bots find tempting (`website`, `url`, `email_alt`). Don't name
 
 ---
 
-## The `<UButton type="submit">` failure mode
-
-A `<UButton type="submit">` inside `<UForm>` can silently no-op — click registers, no event fires, no network. Workaround: call the form's exposed `submit()` via a template ref:
-
-```vue
-<script setup lang="ts">
-const formRef = useTemplateRef('formRef')
-
-async function onSubmitClick() {
-  if (loading.value) return
-  loading.value = true
-  try { await formRef.value?.submit() } finally { loading.value = false }
-}
-</script>
-
-<template>
-  <UForm ref="formRef" :schema="schema" :state="form" @submit="onSubmit">
-    <UButton :loading :disabled="loading" @click="onSubmitClick">Submit</UButton>
-  </UForm>
-</template>
-```
-
-`type="submit"` omitted from the button. `@submit` on `<UForm>` still fires. Caller owns `loading` — the button's `:disabled` blocks re-entry already.
-
----
-
 ## Single-/multi-select chip toggle
 
 A common public-form input that doesn't fit `<USelectMenu>` or `<UCheckbox>`. Wrap `<UButton>` so it inherits Nuxt UI focus/sizing:

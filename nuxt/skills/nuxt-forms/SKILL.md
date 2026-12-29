@@ -11,28 +11,24 @@ Form handling with XForm component and validation error display.
 
 **[forms.md](references/forms.md)** - XForm, useFormBuilder, validation patterns (admin / SaaS app)
 
-**[marketing-forms.md](references/marketing-forms.md)** - Public multi-step forms without XForm: Zod schemas shared between client + server (`shared/utils/`), Turnstile invisible-mode + token-await, honeypot + IP rate limiting, the UForm submit-button gotcha (template-ref trigger), chip-toggle component pattern
+**[marketing-forms.md](references/marketing-forms.md)** - Public multi-step forms without XForm: Zod schemas shared between client + server (`shared/utils/`), Turnstile invisible-mode + token-await, honeypot + IP rate limiting, chip-toggle component pattern
 
 ## XForm Component
 
 ```vue
 <XForm
-  ref="formRef"
-  url="/api/posts"
-  method="POST"
+  v-slot="{ loading }"
   :data="formData"
   :waiting="waitingFor.posts.creating"
   @submit="onSubmit"
   @success="onSuccess"
   @error="onError"
 >
-  <UFormField label="Title" name="title" :error="form?.errors.first('title')">
+  <UFormField label="Title" name="title">
     <UInput v-model="formData.title" />
   </UFormField>
 
-  <template #actions>
-    <UButton type="submit" label="Create" :loading="form?.processing" />
-  </template>
+  <UButton type="submit" label="Create" :loading="loading" />
 </XForm>
 ```
 
@@ -43,6 +39,7 @@ const formData = ref<CreatePostData>({
   title: '',
   content: '',
   authorId: '',
+  publishedAt: '',
   isDraft: true,
 })
 
@@ -57,13 +54,12 @@ const onSuccess = () => {
 
 ## Validation Errors
 
+`XForm` shows each error on the `UFormField` with the same `name`. Its slot also gives you `errors`:
+
 ```typescript
 // Access errors
-form.errors.has('title')       // boolean
-form.errors.first('title')     // string | undefined
-form.errors.get('title')       // string[] | undefined
-form.errors.any()              // boolean
-
-// Display in template
-<UFormField label="Title" name="title" :error="form?.errors.first('title')">
+errors.has('title')       // boolean
+errors.first('title')     // string, '' if none
+errors.get('title')       // string[], [] if none
+errors.has()              // boolean: any error at all
 ```
