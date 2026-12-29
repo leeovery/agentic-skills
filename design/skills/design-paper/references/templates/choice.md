@@ -11,7 +11,7 @@ Written once per file with `write_jsx_component`.
 export default function Choice({
   title = 'Where the picture goes',
   pickLead = 'Pick A or B.',
-  pickMeans = 'Your pick replaces 4.02; the other goes to Archive.',
+  pickMeans = 'Your pick replaces 4.2.1; the other goes to Archive.',
   notes,
   heads,
   style,
@@ -92,7 +92,7 @@ import Pick from 'paper:components/{{PICK_ID}}';
   </div>
   <div layer-name="Two options" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 16 }}>
     <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>Two options · notes, a head per option, the lean on A · Waiting</div>
-    <Choice title="Where the picture goes" pickLead="Pick A or B." pickMeans="Your pick replaces 4.02; the other goes to Archive." notes={[
+    <Choice title="Where the picture goes" pickLead="Pick A or B." pickMeans="Your pick replaces 4.2.1; the other goes to Archive." notes={[
       <div key="decided" layer-name="Decided" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 560, flexShrink: 0 }}>
         <div layer-name="Label" style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '14px', lineHeight: '20px', fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--color-paper-muted)' }}>Decided</div>
         <div layer-name="Line" style={{ fontFamily: 'var(--font-paper-sans)', fontSize: '18px', lineHeight: '28px', color: 'var(--color-paper-ink-soft)' }}>What's already decided that both options carry out.</div>

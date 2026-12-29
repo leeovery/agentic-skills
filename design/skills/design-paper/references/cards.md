@@ -105,7 +105,7 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 ## Moving a decision on
 
 1. Read the calls (SKILL.md). A card whose square is set is ready, along with any design comments on its boards. Archive is skipped: its cards keep their squares as drawn, as a record.
-2. **A yes:** its boards go below the Canonical design rule, take their numbers as the canonical rows say, and the card is deleted, its square with it.
+2. **A yes:** its boards go below the Canonical design rule, take their numbers (SKILL.md, Numbering), any board they replace goes to Archive with its version, `3.28.2 v1`, and the card is deleted, its square with it.
 3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's title retexted "· not chosen" with `update_props`.
 4. **A no:** the boards and the card go to Archive.
 5. **A send back:** Claude redraws the boards where they stand and resets the square to Waiting with `update_props`, `resetProps: ["call"]` or `["pick"]`.

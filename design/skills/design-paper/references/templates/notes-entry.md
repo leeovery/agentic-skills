@@ -11,7 +11,7 @@ Written once per file with `write_jsx_component`, before NotesBoard.
 export default function NotesEntry({
   quote = "“We don't need a little footer line like this.”",
   changed = 'In place. The footer line on the empty page is gone.',
-  lookAt = '9.01 · Empty list · first run',
+  lookAt = '9.1.1 · Empty list · first run',
   style,
 }: {
   /** The person's words in short, in curly quotes. */

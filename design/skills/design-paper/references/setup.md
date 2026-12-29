@@ -7,7 +7,7 @@ The exact steps from nothing to a file ready for its first design, and what that
 Which product pages a file has is a judgement, made from the project's spec, or the talk behind one:
 
 - **One page per main area a person goes to:** a place in the product with its own screens, such as sign-in, the main list, the editor, settings.
-- **In the order a person meets them** on first use, numbered from 1.
+- **In the order a person meets them** on first use, numbered from 1. A page added later goes where it belongs in the list and takes the next number, since a page keeps its own for good (SKILL.md, Numbering).
 - **Areas that share their screens share a page;** an area grows its own page only once it has screens of its own.
 - **What spans the whole product** (a command palette, toasts, shortcuts) gets one page, `Across the app`, after the areas; the product's edges (first run, not found, errors) get another, `Edges`, last.
 - **Names are what the person calls the area,** short: `1 · Sign-in and onboarding`, `2 · Templates`.
@@ -93,7 +93,7 @@ The MCP can't set a page's background (`known-issues.md`), so the pages keep Pap
 
 ## 8. The first proposal: the foundations
 
-A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, placed from `templates/proposal.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.01` to `F.08`. Where the product already has values named for its own things, a ninth board, `Product tokens`, follows the eight in the same card.
+A new file's first proposal is its foundations, in the Foundations page's Proposed band: one proposal card, placed from `templates/proposal.md`, over a board each for colour by role, type, spacing, radius, borders and lines, elevation, icons and motion, in one row 160px apart, a head per board (`1 of 8 · Colour`). One yes takes them all, and they go below the rule as `F.1.1` to `F.8.1`. Where the product already has values named for its own things, a ninth board, `Product tokens`, follows the eight in the same card.
 
 The proposal sets the product's tokens: it creates the tokens it proposes with `create_tokens`, so its boards are drawn on them, and a redraw changes them with `set_tokens`.
 

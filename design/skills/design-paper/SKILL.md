@@ -1,6 +1,6 @@
 ---
 name: design-paper
-description: A way of designing a product's UI in Paper through the Paper MCP; what the pages are for, how a file is set up, the code its furniture is written from, the scratch, proposed and canonical bands on each page, the Ideas page for features not yet agreed, numbering, keeping and archiving, how the person's calls are read and their comments answered, how design agents are briefed and checked, moving to code, and the Paper quirks it works around.
+description: A way of designing a product's UI in Paper through the Paper MCP; what the pages are for, how a file is set up, the code its furniture is written from, the scratch, proposed and canonical bands on each page, the Ideas page for features not yet agreed, numbering, keeping and archiving, how the person's calls are read and their comments answered, how design agents are briefed and checked, handing a finished design over to be built, and the Paper quirks it works around.
 ---
 
 # Designing in Paper
@@ -103,14 +103,16 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 
 ## Numbering
 
-- A board below the rule on a product page is `page.board · name`, as in `3.04 · Field card`. A state of the same screen takes a letter: `3.04b · Field card · pinned`.
-- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.02 · Type`, `C.03 · Alert`, `C.03b · Alert · in a panel`, `B.01 · Logo`. Components holds only the product's components, numbered from `C.01`.
-- Numbers follow reading order, left to right, top to bottom.
-- A board in Scratch or Proposed has no number: it takes the name it will keep, and an option's board leads with its letter, as in `A · Alone`. It gets its number when taken. Nor is a new board waiting at the top of the canonical band for an order. Ideas, Archive and Furniture aren't numbered.
-- Numbers are redone only when a round lands, never mid-round, and every cross-reference in board copy is updated with them.
-- A decided direction drops its letter once chosen ("A · Proof · Sign in" becomes "1.02 · Sign in"), because letters after a number mean states.
+- **A number is given once and never changes.** No other board is ever given it, and a board keeps it when it moves and when it's archived, so a decision, a list, a task or a picture can name a board and still be right a year later. A page's number is kept the same way.
+- **Page, subject, board,** as in `3.28.2 · Field card · pinned`: a dot means inside, so this is page 3, its 28th subject, that subject's second board. A subject is one screen, or one thing on it, with its states and steps. One with a single board still numbers it, `3.4.1`, so a second changes nothing. No leading zeros.
+- **A state of the same screen is a board of its own,** with the next number in its subject.
+- **What's new takes the next number never used,** the Archive counted, wherever it stands: a board in its subject, a subject on its page, a page in the file. A page is still laid out to be read left to right, top to bottom, and its numbers needn't run in that order.
+- **A version is a replacement.** The new board takes over the number, so `3.28.2` always finds the current one, and the one it replaced goes to Archive as `3.28.2 v1`, the next as `v2`. A tweak in place makes no version.
+- **A letter is another take on the same thing, never a state of it.** It leads the name of an option waiting for a pick, as in `A · Alone`, and goes once the option is picked and takes its number.
+- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.2.1 · Type`, `C.3.1 · Alert`, `C.3.2 · Alert · in a panel`, `B.1.1 · Logo`. Components holds only the product's components.
+- A board in Scratch or Proposed has no number: it takes the name it will keep, and gets its number when it's taken. Ideas, Archive and Furniture give none of their own.
 - Keep the descriptive part short: a name stays under 50 characters (`known-issues.md`).
-- A page that indexes boards by number, such as a flow map or a backend list, goes stale at each renumbering. Regenerate it as the round lands, or don't index by number.
+- **A file still numbered in reading order, with letters for states,** can be renumbered once, on the person's yes: all of it at one time, and before a list or pictures are made from it. A table of old numbers to new goes in the project's record, whose past entries go on using the old ones.
 
 ## Keeping things
 
@@ -179,11 +181,14 @@ Copy is written from the user's side, for someone seeing the product for the fir
 
 When the file is ready to build from, the code keeps to how it was made. Paper's own guide covers the export itself.
 
+- Before anything is built from a finished design, read [references/handover.md](references/handover.md): the design is checked whole, one list says what's built, and each board is a picture on disk.
 - Nothing is built until Foundations is whole: every foundation the product needs is on its page, decided, with its values as tokens. A gap found while building stops there and goes back to Foundations, since code settles it for one screen and leaves the next to settle it again.
 - Only the canonical design is built: the boards below the rule. Scratch and Proposed aren't decided, and a proposal waiting to replace a board isn't the design until it's taken.
 - Foundations' tokens are the code's tokens, one for one, and Components' components are the code's components. A screen is built from them, never from fresh values or fresh markup.
 - What the file doesn't show, such as a narrower width, an empty or error state, a hover or a line of copy, is asked about or proposed as a card, never invented.
-- What's agreed while building goes back onto its canonical board, as "Changing a decided design" says, so the file stays the truth.
+- **The built screen looks like its board:** the same layout, components, words and spacing. A difference someone would notice with the two side by side is a fault. A pixel or two, or how a browser draws a letter, isn't.
+- **A better idea met while building is welcome:** something that works better, a problem the drawing hid, or work that costs a lot and gives little. It goes up as a proposal, and is built once the person says yes, never before.
+- What's agreed while building goes back onto its canonical board, as "Changing a decided design" says, and into the board's picture and its line in the list, so the file stays the truth.
 
 ## Open
 
