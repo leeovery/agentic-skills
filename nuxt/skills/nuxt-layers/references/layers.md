@@ -93,7 +93,7 @@ import { formatDate, parseDate } from '#layers/base/app/utils/date'
 
 ### App Config Extensions
 
-Base layer expects these in your `app.config.ts`:
+Base layer expects these in your `app/app.config.ts`:
 
 ```typescript
 export default defineAppConfig({
@@ -151,7 +151,7 @@ NUXT_PUBLIC_API_URL=https://api.example.com
 
 ## Nuxt-UI Layer (`/nuxt-layers/nuxt-ui`)
 
-UI primitives built on Nuxt UI Pro.
+UI primitives built on Nuxt UI.
 
 ### Composables (9 total)
 
@@ -282,7 +282,7 @@ Extended UI components for applications.
 ```typescript
 // In your app's nuxt.config.ts
 export default defineNuxtConfig({
-  // Extend layers (order matters - later overrides earlier)
+  // Extend layers (order matters - the first wins when two define the same thing)
   extends: [
     '../../../nuxt-layers/base',
     '../../../nuxt-layers/nuxt-ui',
@@ -308,7 +308,7 @@ export default defineNuxtConfig({
 Each layer declares TypeScript module augmentations:
 
 ```typescript
-// In layer's app.config.ts
+// In layer's app/app.config.ts
 declare module 'nuxt/schema' {
   interface AppConfigInput {
     repositories?: Record<string, RepositoryClass>
@@ -329,9 +329,9 @@ my-layer/
 │   ├── composables/     # Auto-imported
 │   ├── components/      # Auto-imported
 │   ├── utils/           # Auto-imported
-│   └── types/
+│   ├── types/
+│   └── app.config.ts
 ├── nuxt.config.ts
-├── app.config.ts
 └── package.json
 ```
 
@@ -339,20 +339,25 @@ my-layer/
 
 ```typescript
 export default defineNuxtConfig({
+  // The name in `#layers/my-layer`
+  $meta: { name: 'my-layer' },
+
   // Can extend other layers
   extends: ['../base'],
 
-  // Auto-import directories
+  // Auto-import directories, relative to app/
   imports: {
-    dirs: ['app/composables', 'app/utils'],
+    dirs: ['composables', 'utils'],
   },
 
-  // Component configuration
+  // Component configuration, relative to app/
   components: [
-    { path: 'app/components', pathPrefix: false },
+    { path: 'components', pathPrefix: false },
   ],
 })
 ```
+
+Without `$meta.name`, a layer brought in by `extends` has no `#layers/` alias.
 
 ### Publishing Layers
 

@@ -23,7 +23,8 @@ export default defineNuxtConfig({
 - Local dev: `LAYER_NUXT_UI` is unset → falls back to the sibling path
   (`../../nuxt-layers/nuxt-ui`). Fast iteration, no auth needed.
 - CI / Cloudflare Builds: `LAYER_NUXT_UI` is set to a `github:` URL →
-  `giget` fetches the tarball at `nuxt prepare` time.
+  `giget` fetches the tarball at `nuxt prepare` time. Nuxt doesn't install
+  `giget`, so add it to the app's `devDependencies`.
 
 Use one env var per layer when you extend more than one. Don't try to
 encode multiple layers in a single var.
@@ -146,9 +147,10 @@ import Model from '#layers/base/app/models/Model'
 import type { Castable } from '#layers/base/app/types'
 ```
 
-The `<name>` is the layer directory name (or the package name's last
-segment for npm-published layers). Auto-imports (composables, utils,
-components) work without the alias.
+The `<name>` is the one the layer gives itself, with
+`$meta: { name: 'base' }` in its `nuxt.config.ts`. Without it, a layer in
+`extends` has no alias, whatever its directory is called. Auto-imports
+(composables, utils, components) work without the alias.
 
 ---
 
@@ -157,6 +159,7 @@ components) work without the alias.
 | Symptom | Cause |
 | --- | --- |
 | `Failed to download tarball: 404` | `GIGET_AUTH` missing or wrong scope |
+| `requires giget peer dependency to be installed` | `giget` missing from the app's `devDependencies` |
 | `Cannot find module '...'` in build | Forgot `{ install: true }` on remote extend |
 | Build green locally, fails in CI with mysterious resolution | `LAYER_NUXT_UI` not set in CI env |
 | Layer dep not found at runtime | Layer's dep is in `devDependencies` instead of `dependencies` |
