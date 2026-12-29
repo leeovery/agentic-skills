@@ -7,14 +7,14 @@ Contents: checking before writing · upgrading · `from __future__ import annota
 ## Checking before writing
 
 - **The version:** `requires-python` in `pyproject.toml` decides what the code may use, not the interpreter installed. `.python-version` picks the one `uv run` uses ([python-project](../../python-project/SKILL.md)). With no `target-version` set, ruff reads `requires-python`, so `UP` suggests only what the floor allows.
-- **Whether an API exists:** ask the floor's interpreter, not memory: `uv run --python 3.14 python -I -c "import copy; help(copy.replace)"`.
+- **Whether an API exists:** ask the floor's interpreter, not memory: `uv run --python 3.15 python -I -c "import copy; help(copy.replace)"`.
 - **Which release added it:** the API's page in the Python docs says "Added in version 3.x"; each version's What's New, linked below, lists the rest.
 
 ## Upgrading
 
 1. Raise `requires-python` and `.python-version`, then lock and sync ([python-project](../../python-project/SKILL.md)).
 2. `uv run ruff check --select UP --fix .` until it changes nothing. Then `uv run ruff check --fix .` clears the imports a rewrite left unused, and `uv run ruff format .` reformats.
-3. On a 3.14 floor, delete `from __future__ import annotations` by hand (below); `UP037` has already taken out the quotes it stood in for.
+3. On a floor of 3.14 or later, delete `from __future__ import annotations` by hand (below); `UP037` has already taken out the quotes it stood in for.
 4. Run the gates, and commit that alone: it changes how the code is written, not what it does.
 5. Make the changes that alter behaviour by hand, each in a change of its own with its tests: `asyncio.get_event_loop()` to `asyncio.run`, a `tarfile` filter made explicit, state passed to a process pool that relied on `fork`.
 
@@ -23,7 +23,7 @@ The rows below without a rule are by hand.
 ## `from __future__ import annotations`
 
 - **Status:** deprecated, and not removed until after 3.13's end of life in 2029 ([3.14](https://docs.python.org/3/whatsnew/3.14.html), [PEP 749](https://peps.python.org/pep-0749/)). From 3.14 annotations are evaluated lazily without it ([PEP 649](https://peps.python.org/pep-0649/)).
-- **On a 3.14 floor, delete it.** No rule does: `UP010` (default) removes other obsolete `__future__` imports, never this one. `UP037` removes the quotes.
+- **On a floor of 3.14 or later, delete it.** No rule does: `UP010` (default) removes other obsolete `__future__` imports, never this one. `UP037` removes the quotes.
 - **Code that supports 3.13 or older keeps it,** for unquoted forward references. Under it, annotations are strings at runtime, so whatever reads them (pydantic, typer, `typing.get_type_hints`) needs every annotated name imported for real, not under `if TYPE_CHECKING:`.
 - **Code that reads annotations** uses `annotationlib.get_annotations(obj, format=Format.FORWARDREF)`. `RUF063` (default) flags reading `__annotations__` from a class's `__dict__`.
 
@@ -68,15 +68,13 @@ The ruff column names the rule that flags the old form, where the drop-in runs o
 | 3.14 | `Path.copy()`, `copy_into()`, `move()`, `move_into()` | `shutil.copy2(str(p), …)` | — |
 | 3.14 | `map(f, a, b, strict=True)` | silent truncation | `B912` |
 | 3.14 | `from compression import zstd` | the third-party `zstandard` | — |
-| [3.15](https://docs.python.org/3/whatsnew/3.15.html) | `lazy import json`, at module scope | imports inside functions to cut start-up | `TID254`, `TID255`, once `require-lazy` or `ban-lazy` is set |
+| [3.15](https://docs.python.org/3/whatsnew/3.15.html) | `lazy import json`, at module scope | imports inside functions to cut start-up | `TID254`, once `require-lazy` or `ban-lazy` is set; `TID255` flags a lazy import used as the module loads |
 | 3.15 | `frozendict(x=1)` | `MappingProxyType`; tuples of pairs | — |
 | 3.15 | `MISSING = sentinel("MISSING")`, usable in `int \| MISSING` | `MISSING = object()` | — |
-| 3.15 | `[*xs for xs in groups]` | a nested comprehension; `itertools.chain` | — |
+| 3.15 | `[*xs for xs in groups]`, once on pyrefly 1.6: 1.5 reports it as a type error | a nested comprehension; `itertools.chain` | — |
 | 3.15 | `open()` reading UTF-8 by default | the locale's encoding; keep `encoding="utf-8"` while the floor is lower | — |
 | 3.15 | `class Movie(TypedDict, closed=True)` | an open `TypedDict` | — |
 | 3.15 | `python -m profiling.sampling` | `profile`, now deprecated | — |
-
-3.15 shipped on 2026-10-09; its rows are for a project whose floor has moved, once its dependencies have 3.15 wheels.
 
 ## Deprecated and removed
 

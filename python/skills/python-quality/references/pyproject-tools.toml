@@ -78,11 +78,11 @@ search-path = ["src", "."]
 enabled-ignores = ["pyrefly"]
 
 [tool.pyrefly.errors]
-# A call to an API the stubs mark deprecated fails: it is only a hidden warning by
-# default, and pytest sees a deprecation only when the code runs.
+# A call to an API the stubs mark deprecated fails: by default it is only a warning,
+# which passes the gate, and pytest sees a deprecation only when the code runs.
 deprecated = "error"
-# A match that leaves out one of an enum's members fails: it is only a hidden warning
-# by default, so a member added later falls through every match that forgot it.
+# A match that leaves out one of an enum's members fails: by default it is only a
+# warning, so a member added later falls through every match that forgot it.
 non-exhaustive-match = "error"
 
 [tool.pytest]
@@ -143,8 +143,8 @@ layers = [
     # The correlation id sits below everything, so any module may read it.
     "shop.money | shop.secret | shop.correlation",
 ]
-# An ignore_imports entry that matches no import fails, so it's deleted once fixed.
-unmatched_ignore_imports_alerting = "error"
+# An ignored_imports entry that matches no import fails, so it's deleted once fixed.
+unmatched_ignored_imports_alerting = "error"
 broken_contract_guidance = """
 Take the value as a parameter that main fills, or declare a Protocol beside the
 code that needs it and let main pass the implementation.
@@ -161,7 +161,7 @@ source_modules = [
     "shop.secret",
 ]
 forbidden_modules = ["pydantic", "pydantic_settings", "httpx2", "typer"]
-unmatched_ignore_imports_alerting = "error"
+unmatched_ignored_imports_alerting = "error"
 broken_contract_guidance = """
 Parse at the edge into the domain's own frozen dataclasses, and reach an outside
 service through a Protocol the domain declares and an adapter implements.
