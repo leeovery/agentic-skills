@@ -64,11 +64,6 @@ class Order extends Model
         return $this->hasMany(OrderLine::class);
     }
 
-    public function giftMessage(): Attribute
-    {
-        return new Attribute(get: fn (): ?string => $this->meta->giftMessage);
-    }
-
     public function isOverdue(): bool
     {
         return $this->due_at?->isPast() ?? false;
@@ -83,6 +78,11 @@ class Order extends Model
             'contact_email' => EmailAddress::class,
             'due_at' => 'datetime',
         ];
+    }
+
+    protected function giftMessage(): Attribute
+    {
+        return new Attribute(get: fn (): ?string => $this->meta->giftMessage);
     }
 }
 ```

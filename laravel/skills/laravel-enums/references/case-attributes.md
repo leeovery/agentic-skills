@@ -45,7 +45,7 @@ trait ReadsCaseAttributes
      */
     protected function caseAttribute(string $attribute): ?object
     {
-        $attributes = (new ReflectionEnumUnitCase($this, $this->name))->getAttributes($attribute);
+        $attributes = new ReflectionEnumUnitCase($this, $this->name)->getAttributes($attribute);
 
         return ($attributes[0] ?? null)?->newInstance();
     }
