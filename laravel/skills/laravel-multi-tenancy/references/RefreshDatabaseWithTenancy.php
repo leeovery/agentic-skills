@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Concerns;
 
 use App\Models\Tenant;
-use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-trait FastRefreshDatabaseWithTenancy
+trait RefreshDatabaseWithTenancy
 {
-    use FastRefreshDatabase {
-        FastRefreshDatabase::beginDatabaseTransaction as beginTransactionsOnConnections;
+    use RefreshDatabase {
+        RefreshDatabase::beginDatabaseTransaction as beginTransactionsOnConnections;
     }
 
     public function beginDatabaseTransaction(): void
@@ -35,20 +35,25 @@ trait FastRefreshDatabaseWithTenancy
     {
         $tenant = Tenant::query()->find('testing');
 
-        if ($tenant && $this->databaseExists($tenant)) {
+        if ($tenant) {
             return $tenant;
         }
 
-        // Its database is gone: drop the stale row quietly, since deleting it would try to drop the database too.
-        $tenant?->deleteQuietly();
+        $this->dropDatabaseLeftByLastRun();
 
         return $this->createTenant(['id' => 'testing']);
     }
 
-    private function databaseExists(Tenant $tenant): bool
+    // migrate:fresh drops the testing tenant's row, never its database.
+    private function dropDatabaseLeftByLastRun(): void
     {
-        $database = $tenant->database();
+        $this->suffixTenantDatabases();
 
-        return $database->manager()->databaseExists($database->getName());
+        $tenant = Tenant::factory()->make(['id' => 'testing']);
+        $manager = $tenant->database()->manager();
+
+        if ($manager->databaseExists($tenant->database()->getName())) {
+            $manager->deleteDatabase($tenant);
+        }
     }
 }
