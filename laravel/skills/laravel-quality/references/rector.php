@@ -11,6 +11,7 @@ use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
 use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
+use RectorLaravel\Rector\ClassMethod\MakeModelAttributesAndScopesProtectedRector;
 use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
@@ -35,6 +36,7 @@ return RectorConfig::configure()
     ->withSkip([
         AddOverrideAttributeToOverriddenPropertiesRector::class,
         ClosureToArrowFunctionRector::class,
+        MakeModelAttributesAndScopesProtectedRector::class,
         NullToStrictStringFuncCallArgRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
     ])
