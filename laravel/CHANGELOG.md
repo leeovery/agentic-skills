@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-29
+
+Test setups now reset the database with Laravel's own `RefreshDatabase`, so a changed seeder is no longer missed.
+
+🔧 Changed
+
+- `laravel-testing` now uses Laravel's `RefreshDatabase` instead of the `plannr/laravel-fast-refresh-database` package — the test database is rebuilt on every run, and `schema:dump` can shorten slow rebuilds.
+- `laravel-multi-tenancy`'s database-per-tenant test harness now builds on `RefreshDatabase` and recreates the testing tenant's database on every run — it picks up seeder changes and no longer needs `drop_tenant_databases_on_migrate_fresh`.
+
 ## [0.4.1] - 2026-12-28
 
 ✨ Added
