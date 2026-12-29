@@ -120,8 +120,6 @@ import AuthorRepository from '~/repositories/AuthorRepository'
 import CommentRepository from '~/repositories/CommentRepository'
 import appendSource from '~/interceptors/request/append-source'
 import errorHandler from '~/interceptors/response/error-handler'
-import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
-import { ValidationError } from '#layers/base/app/errors/validation-error'
 
 export default defineAppConfig({
   // Repository registration
@@ -147,24 +145,11 @@ export default defineAppConfig({
     response: [errorHandler],
   },
 
-  // Error handlers by status code
+  // Error handlers by status code, only where they differ from the layers'
   errorHandlers: {
-    401: async ({ response, flash }) => {
-      flash.error('Session expired. Please log in again.')
-      return navigateTo('/auth/login')
-    },
-    403: async ({ flash }) => {
-      flash.error('Access denied.')
-    },
     404: '/not-found',  // String = redirect path
-    422: async ({ response }) => {
-      return Promise.reject(new ValidationError(response))
-    },
-    429: async ({ response }) => {
-      return Promise.reject(new TooManyRequestsError(response, response.url, null))
-    },
-    500: async ({ flash }) => {
-      flash.error('Server error. Please try again later.')
+    503: async ({ flash }) => {
+      flash.info('Down for maintenance', 'Please try again in a few minutes.')
     },
   },
 
@@ -185,6 +170,8 @@ export default defineAppConfig({
   },
 })
 ```
+
+The layers already handle the usual error codes, and a function for one of those breaks it. Read [nuxt-errors](../../nuxt-errors/SKILL.md) before setting one.
 
 ---
 

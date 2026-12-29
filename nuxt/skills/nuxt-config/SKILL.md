@@ -57,11 +57,12 @@ export default defineAppConfig({
   },
 
   errorHandlers: {
-    401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => Promise.reject(new ValidationError(response)),
+    503: async ({ flash }) => flash.info('Down for maintenance'),
   },
 })
 ```
+
+The layers already handle the usual error codes. Read [nuxt-errors](../nuxt-errors/SKILL.md) before setting one.
 
 ## Environment Variables
 
