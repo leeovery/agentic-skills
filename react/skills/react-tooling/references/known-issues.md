@@ -30,12 +30,12 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** a walled folder with more than one message. Every refusal but the allowlist is a `regex`, and comes before it.
 - **Fixed when:** `{ group: ['../**'] }` beside `{ group: ['*', '!../**'] }` refuses `../x`.
 
-## A package with many entry points gives the browser tests a second React
+## A package a test newly imports gives the browser tests a second React
 
-- **Seen:** vite-plus 1.12.0, vitest 5.1.2, @ui-sdk/react 0.1.0-beta.26, cn 0.5.2, 2026-12-26
-- **What happens:** Vite bundles dependencies ahead, and again when a test first imports another entry point of one, such as a second UI SDK component. The page then holds two Reacts, and tests fail with "Invalid hook call" or an undefined store. The next run passes, so it looks like a flaky test.
-- **Affects:** `optimizeDeps.exclude` in `vite.config.ts` names `@ui-sdk/react`, `@ui-sdk/core` and `cn`. They're ES modules already, so they need no bundling ahead.
-- **Fixed when:** with the exclusion gone, the first run after a test imports a new entry point passes.
+- **Seen:** vite-plus 1.12.0, vitest 5.1.2, @ui-sdk/react 0.1.0-beta.26, cn 0.5.2, lucide-react 1.96.0, 2026-12-29
+- **What happens:** Vite bundles dependencies ahead, and again when a test first imports a new one, or another entry point of one, such as a second UI SDK component. The page then holds two Reacts, and tests fail with "Invalid hook call" or an undefined store. The next run passes, so it looks like a flaky test.
+- **Affects:** `optimizeDeps.exclude` in `vite.config.ts` names `@ui-sdk/react`, `@ui-sdk/core`, `cn` and `lucide-react`. They're ES modules already, so they need no bundling ahead.
+- **Fixed when:** with the exclusion gone, the first run after a test imports a new package or entry point passes.
 
 ## agntc installs the skills inside the project
 
