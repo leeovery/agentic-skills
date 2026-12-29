@@ -6,7 +6,7 @@ Create reusable column configurations:
 
 ```typescript
 // app/utils/createColumnBuilder.ts
-import type { TableColumn } from '@tanstack/vue-table'
+import type { TableColumn } from '@nuxt/ui'
 
 export interface ColumnBuilder<TModel> {
   all(): TableColumn<TModel>[]
@@ -20,11 +20,11 @@ export function createColumnBuilder<TModel>(
   return {
     all: () => Object.values(columns),
     build: (columnKeys: string[]) =>
-      columnKeys.map(key => columns[key]).filter(Boolean),
+      columnKeys.map(key => columns[key]).filter(column => !!column),
     except: (columnsToExclude: string[]) =>
-      Object.keys(columns)
-        .filter(key => !columnsToExclude.includes(key))
-        .map(key => columns[key]),
+      Object.entries(columns)
+        .filter(([key]) => !columnsToExclude.includes(key))
+        .map(([, column]) => column),
   }
 }
 ```
@@ -36,7 +36,8 @@ export function createColumnBuilder<TModel>(
 ```typescript
 // app/tables/posts.ts
 import { h } from 'vue'
-import type { TableColumn } from '@tanstack/vue-table'
+import type { TableColumn } from '@nuxt/ui'
+import { NuxtLink, UBadge } from '#components'
 import type Post from '~/models/Post'
 import Copyable from '~/components/Common/Copyable.vue'
 import { truncateMiddle } from '#layers/base/app/utils'
@@ -57,8 +58,8 @@ const statusColumn: TableColumn<Post> = {
   accessorKey: 'status',
   header: 'Status',
   cell: ({ row }) => h(UBadge, {
-    color: row.getValue('status').color(),
-  }, () => row.getValue('status').text),
+    color: row.original.status.color(),
+  }, () => row.original.status.text),
 }
 
 // Author column with link
@@ -183,9 +184,9 @@ const columns = postsColumnBuilder.except(['ulid', 'dates'])
 ## Row Actions
 
 ```typescript
-import type { Row } from '@tanstack/vue-table'
+import type { TableRow } from '@nuxt/ui'
 
-const rowActions = computed(() => (row: Row<Post>) => [
+const rowActions = computed(() => (row: TableRow<Post>) => [
   // Navigation action
   {
     label: 'View post',
@@ -212,7 +213,7 @@ const rowActions = computed(() => (row: Row<Post>) => [
 ### Conditional Actions
 
 ```typescript
-const rowActions = computed(() => (row: Row<Post>) => {
+const rowActions = computed(() => (row: TableRow<Post>) => {
   const actions = [
     { label: 'View', to: `/posts/${row.original.ulid}` },
   ]
@@ -245,7 +246,7 @@ const rowActions = computed(() => (row: Row<Post>) => {
 <!-- app/components/Tables/PostsTable.vue -->
 <script lang="ts" setup>
 import { postsColumnBuilder } from '~/tables/posts'
-import type { Row } from '@tanstack/vue-table'
+import type { TableRow } from '@nuxt/ui'
 
 const props = defineProps<{
   posts: Post[]
@@ -266,7 +267,7 @@ const columns = postsColumnBuilder.all()
 // const columns = postsColumnBuilder.build(['title', 'status', 'dates'])
 
 // Row actions
-const rowActions = computed(() => (row: Row<Post>) => [
+const rowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View post', to: `/posts/${row.original.ulid}` },
   { label: 'View author', to: `/users/${row.original.author.ulid}` },
   { label: 'Edit post', onSelect: () => emits('edit', row.original) },
@@ -274,7 +275,7 @@ const rowActions = computed(() => (row: Row<Post>) => [
 ])
 
 // Row click handler
-const handleRowClick = ({ row }: { row: Row<Post> }) => {
+const handleRowClick = ({ row }: { row: TableRow<Post> }) => {
   navigateTo(`/posts/${row.original.ulid}`)
 }
 </script>
@@ -300,6 +301,7 @@ const handleRowClick = ({ row }: { row: Row<Post> }) => {
 
 ```typescript
 import { h } from 'vue'
+import { UBadge } from '#components'
 
 const statusColumn: TableColumn<Post> = {
   id: 'status',
@@ -313,6 +315,8 @@ const statusColumn: TableColumn<Post> = {
 ### Complex Cell
 
 ```typescript
+import { UButton } from '#components'
+
 const actionsColumn: TableColumn<Post> = {
   id: 'actions',
   header: '',
