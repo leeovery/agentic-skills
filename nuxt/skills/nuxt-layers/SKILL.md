@@ -9,7 +9,7 @@ Shared foundation layers providing composables, models, repositories, and UI com
 
 ## Layer Stack
 
-**[layers.md](references/layers.md)** - Complete layer architecture, what each provides, how to extend
+**[layers.md](references/layers.md)** - Complete layer architecture, what each provides, the plugins a new app needs, how to extend
 
 **[private-layers-ci.md](references/private-layers-ci.md)** - Consuming a private GitHub layer at build time: `LAYER_*` env-driven path resolution, `GIGET_AUTH` scope + build-vs-runtime placement, `{ install: true }` for remote layers, failure modes (`404 tarball`)
 

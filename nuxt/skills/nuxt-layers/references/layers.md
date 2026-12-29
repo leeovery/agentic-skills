@@ -99,11 +99,9 @@ export default defineAppConfig({
     response: [errorHandlerInterceptor],
   },
 
-  // Error handlers by status code
+  // Error handlers, for codes the layers don't handle
   errorHandlers: {
-    401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => Promise.reject(new ValidationError(response)),
-    500: async ({ flash }) => flash.error('Server error'),
+    503: async ({ flash }) => flash.info('Down for maintenance'),
   },
 
   // Permission system config
@@ -118,6 +116,40 @@ export default defineAppConfig({
   },
 })
 ```
+
+The layers already handle the usual error codes. Read [nuxt-errors](../../nuxt-errors/SKILL.md) before setting one.
+
+### Start-up Plugins
+
+Base leaves the API client and the toasts for the app to register. Without the first, repositories send requests to the app's own address. Without the second, `useFlash()` shows nothing.
+
+```typescript
+// app/plugins/fetch.ts
+import { registerFetchProvider } from '#layers/base/app/runtime/fetch'
+
+export default defineNuxtPlugin(() => {
+  // Sanctum's client sends requests to `sanctum.baseUrl`
+  registerFetchProvider(10, () => useSanctumClient())
+})
+```
+
+```typescript
+// app/plugins/flash.ts
+export default defineNuxtPlugin(() => {
+  const toast = useToast()
+
+  useFlash().registerFlasher({
+    success: message => toast.add({ ...message, color: 'success' }),
+    error: message => toast.add({ ...message, color: 'error' }),
+    info: message => toast.add({ ...message, color: 'info' }),
+    warning: message => toast.add({ ...message, color: 'warning' }),
+    clear: id => toast.remove(id),
+    clearAll: () => toast.clear(),
+  })
+})
+```
+
+Toasts also need `<UApp>` in `app.vue`. Validation errors need a third plugin: see [nuxt-errors](../../nuxt-errors/SKILL.md).
 
 ### Runtime Config
 
