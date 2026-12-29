@@ -99,7 +99,6 @@ export default defineConfig({
     test: {
         projects: [
             {
-                extends: true,
                 test: {
                     name: 'node',
                     include: ['src/**/*.test.{ts,tsx}'],
@@ -107,7 +106,6 @@ export default defineConfig({
                 },
             },
             {
-                extends: true,
                 test: {
                     name: 'browser',
                     include: ['src/**/*.browser.test.{ts,tsx}'],
@@ -126,6 +124,6 @@ export default defineConfig({
 });
 ```
 
-The React Compiler's plugin needs `@rolldown/plugin-babel` and `babel-plugin-react-compiler`; [known-issues.md](known-issues.md) says when plugin-react's own `compiler` option replaces them.
+The React Compiler's plugin needs `@rolldown/plugin-babel`, `@babel/core` and `babel-plugin-react-compiler`; [known-issues.md](known-issues.md) says when plugin-react's own `compiler` option replaces them.
 
-The browser project needs `@vitest/browser-playwright` and `playwright`, and `vitest-browser-react` to mount a component. `extends: true` gives it the app's plugins, Tailwind among them. The stylesheet isn't loaded by itself, so a test that mounts the app's components imports `@/index.css`. A folder with no framework brings its own styles.
+The browser project needs `@vitest/browser-playwright` and `playwright`, and `vitest-browser-react` to mount a component. Each project takes the root config's plugins, Tailwind among them. The stylesheet isn't loaded by itself, so a test that mounts the app's components imports `@/index.css`. A folder with no framework brings its own styles.
