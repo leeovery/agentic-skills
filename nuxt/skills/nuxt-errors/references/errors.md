@@ -30,10 +30,15 @@ export class ValidationError<T = any> extends ErrorResponse<T> {
 It reads the errors out of the response with a transformer, and throws if there isn't one. Set it once, in a plugin:
 
 ```typescript
-ValidationError.setValidationErrorsTransformer(response => ({
-  message: response._data?.message ?? '',
-  errors: response._data?.errors ?? {},
-}))
+// app/plugins/errors.ts
+import { ValidationError } from '#layers/base/app/errors/validation-error'
+
+export default defineNuxtPlugin(() => {
+  ValidationError.setValidationErrorsTransformer(response => ({
+    message: response._data?.message ?? '',
+    errors: response._data?.errors ?? {},
+  }))
+})
 ```
 
 Usage:
@@ -72,44 +77,34 @@ export class TooManyRequestsError<T = any> extends ErrorResponse<T> {
 
 ## Error Handler Configuration
 
+The layers already handle these codes:
+
+| Code | What the layers do |
+|------|--------------------|
+| 401 | Say the session expired, in a toast. The auth module deals with the session |
+| 403, 404, 500 | Go to `/errors/403`, `/errors/404` or `/errors/500`, pages the layers have |
+| 409 | Throw `ConflictError` |
+| 422 | Throw `ValidationError`, which forms rely on to show each field's error |
+| 429 | Throw `TooManyRequestsError` |
+
+An app sets only what differs: a path for a code whose layer value is a path, or a function for a code no layer handles.
+
 ```typescript
 // app/app.config.ts
-import { ValidationError } from '#layers/base/app/errors/validation-error'
-import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
-
 export default defineAppConfig({
   errorHandlers: {
-    // 401: Session expired - redirect to login
-    401: async ({ response, flash }) => {
-      flash.error('Session expired. Please log in again.')
-      return navigateTo('/auth/login')
-    },
+    // 404: a path in place of the layer's path
+    404: '/not-found',
 
-    // 403: Access denied
-    403: async ({ flash }) => {
-      flash.error('Access denied.')
-    },
-
-    // 404: Not found - redirect to error page
-    404: '/not-found',  // String = redirect path
-
-    // 422: Validation error - throw typed error
-    422: async ({ response }) => {
-      return Promise.reject(new ValidationError(response))
-    },
-
-    // 429: Rate limited
-    429: async ({ response }) => {
-      return Promise.reject(new TooManyRequestsError(response, response.url, null))
-    },
-
-    // 500: Server error
-    500: async ({ flash }) => {
-      flash.error('Server error. Please try again later.')
+    // 503: a code no layer handles
+    503: async ({ flash }) => {
+      flash.info('Down for maintenance', 'Please try again in a few minutes.')
     },
   },
 })
 ```
+
+Never write a function for a code in the table. Nuxt calls a function in `app.config.ts` while merging, when a layer has already set its key, and keeps what it returns, so the handler is lost. An app that truly needs its own 401 or 422 needs the change made in the layer.
 
 ### Handler Signature
 
@@ -382,6 +377,20 @@ flash.error(error.message)
 
 // DO
 flash.error('Failed to create post.', error.message)
+```
+
+### 4. Leave the Layers' Codes to the Layers
+
+```typescript
+// DON'T: Nuxt calls this while merging, and forms lose their errors
+errorHandlers: {
+  422: async ({ response }) => Promise.reject(new ValidationError(response)),
+}
+
+// DO: a function only for a code no layer handles
+errorHandlers: {
+  503: async ({ flash }) => flash.info('Down for maintenance'),
+}
 ```
 
 ---
