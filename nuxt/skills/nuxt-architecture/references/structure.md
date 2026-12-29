@@ -94,11 +94,11 @@ project-root/
 │   │   └── createColumnBuilder.ts
 │   ├── values/                      # Value objects
 │   │   └── DateValue.ts
+│   ├── app.config.ts                # App configuration
 │   └── app.vue                      # Root component
 ├── public/                          # Static assets
 ├── .env                             # Environment variables
 ├── nuxt.config.ts                   # Nuxt configuration
-├── app.config.ts                    # App configuration
 ├── package.json
 └── tsconfig.json
 ```
@@ -177,7 +177,7 @@ export default defineNuxtConfig({
 })
 ```
 
-### `app.config.ts`
+### `app/app.config.ts`
 
 ```typescript
 export default defineAppConfig({
@@ -220,7 +220,7 @@ When adding a new domain feature:
 1. Create model in `models/`
 2. Create enum(s) in `enums/` if needed
 3. Create repository in `repositories/`
-4. Register repository in `app.config.ts`
+4. Register repository in `app/app.config.ts`
 5. Create feature module in `features/{domain}/`
    - `queries/get-{domain}s-query.ts`
    - `mutations/create-{domain}-mutation.ts`
