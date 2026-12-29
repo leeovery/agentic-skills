@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-29
+
+Board numbers in design-paper now stay put, and a finished design can be handed over to be built.
+
+✨ Added
+- A whole-design check before building — agents that didn't draw it open every board to find gaps, contradictions and undecided details.
+- One list of what will be built, kept in your project — each feature in plain words with its board numbers, for you to read and trim before planning.
+- Every agreed board saved as a picture in your project — building and reviewing a screen can check its look without Paper.
+
+🔧 Changed
+- Board numbers are now permanent and written as page.subject.board, such as `3.28.2`, with replaced versions archived and existing files renumbered only if you agree.
+- Built screens are held to their boards, and better ideas found while building are proposed to you before anything is built from them.
+
 ## [0.5.0] - 2026-12-29
 
 Looks are now settled from the foundations up, with one palette and one set of states, so screens stay consistent.
