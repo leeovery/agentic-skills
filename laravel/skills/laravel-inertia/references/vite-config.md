@@ -2,6 +2,8 @@
 
 The Laravel changes to react-tooling's `vite.config.ts`. Start from the starter kit's config, merge react-tooling's settings into it, then make these changes. Every setting not shown here is react-tooling's, or the kit's where react-tooling has none.
 
+The kit pins an older Vite+. Move `vite-plus`, `vite` and the `vite` override in its `package.json` to the current release first, all three together, or the browser tests' packages won't install.
+
 ```ts
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -42,3 +44,5 @@ export default defineConfig({
 ```
 
 The kit leaves `resources/js/components/ui/*` out of the lint and the format. In react-components the folder is the app's own code, linted under an override and formatted like the rest, so that one pattern goes from both of the kit's `ignorePatterns`. The `staged` block is [laravel-quality](../../laravel-quality/SKILL.md)'s.
+
+The kit's `app.tsx` reads `import.meta.env.VITE_APP_NAME`, an `any` the strict lint refuses. Declare it a `string` in an `ImportMetaEnv` interface in `resources/js/types/vite-env.d.ts`.
