@@ -22,7 +22,7 @@ State defined outside function persists across all callers:
 let user = ref<User>()  // Singleton - shared across app
 
 export default function useUser() {
-  const setUser = (data: BaseEntity) => {
+  const setUser = (data: unknown) => {
     user.value = User.hydrate(data)
   }
   const clearUser = () => { user.value = undefined }

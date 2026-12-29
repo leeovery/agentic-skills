@@ -28,7 +28,7 @@ let user = ref<User>()  // Outside function = singleton
 export default function useUser() {
   const getUser = () => user
 
-  const setUser = (data: BaseEntity) => {
+  const setUser = (data: unknown) => {
     user.value = User.hydrate(data)
   }
 
@@ -45,7 +45,7 @@ export default function useUser() {
 export default function useUser() {
   const user = useState<User | undefined>('user', () => undefined)
 
-  const setUser = (data: BaseEntity) => { user.value = User.hydrate(data) }
+  const setUser = (data: unknown) => { user.value = User.hydrate(data) }
   const clearUser = () => { user.value = undefined }
 
   return { user, setUser, clearUser }
@@ -193,7 +193,8 @@ Encapsulating WebSocket subscriptions:
 
 ```typescript
 // app/composables/useTaskNotifications.ts
-import { Tasks, TaskCreated, TaskCompleted } from '~/constants'
+import { Tasks } from '~/constants/channels'
+import { TaskCreated, TaskCompleted } from '~/constants/events'
 
 export default function useTaskNotifications() {
   const pendingCount = ref(0)
@@ -363,7 +364,7 @@ export default function useSearch() {
 ```typescript
 interface UseUserReturn {
   user: Ref<User | undefined>
-  setUser: (data: BaseEntity) => void
+  setUser: (data: unknown) => void
   clearUser: () => void
 }
 
