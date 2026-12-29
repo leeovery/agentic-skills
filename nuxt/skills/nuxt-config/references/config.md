@@ -76,10 +76,10 @@ export default defineNuxtConfig({
       // API URLs
       apiUrl: undefined,
 
-      // Repository-specific configurations
+      // Repositories with their own base URL: set each in .env, as an empty one replaces apiUrl
       repositories: {
-        leads: { fetchOptions: { baseURL: undefined } },
-        contacts: { fetchOptions: { baseURL: undefined } },
+        posts: { fetchOptions: { baseURL: undefined } },
+        authors: { fetchOptions: { baseURL: undefined } },
       },
 
       // External service URLs
@@ -115,20 +115,21 @@ Runtime application configuration:
 
 ```typescript
 // app/app.config.ts
-import LeadRepository from '~/repositories/LeadRepository'
-import ContactRepository from '~/repositories/ContactRepository'
-import SecureLinkRepository from '~/repositories/SecureLinkRepository'
+import PostRepository from '~/repositories/PostRepository'
+import AuthorRepository from '~/repositories/AuthorRepository'
+import CommentRepository from '~/repositories/CommentRepository'
 import appendSource from '~/interceptors/request/append-source'
 import errorHandler from '~/interceptors/response/error-handler'
+import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
 import { ValidationError } from '#layers/base/app/errors/validation-error'
 
 export default defineAppConfig({
   // Repository registration
   repositories: {
     // Simple format (uses global apiUrl)
-    leads: LeadRepository,
-    contacts: ContactRepository,
-    secureLinks: SecureLinkRepository,
+    posts: PostRepository,
+    authors: AuthorRepository,
+    comments: CommentRepository,
 
     // Extended format with custom fetch options
     externalService: {
@@ -160,7 +161,7 @@ export default defineAppConfig({
       return Promise.reject(new ValidationError(response))
     },
     429: async ({ response }) => {
-      return Promise.reject(new TooManyRequestsError(response))
+      return Promise.reject(new TooManyRequestsError(response, response.url, null))
     },
     500: async ({ flash }) => {
       flash.error('Server error. Please try again later.')
@@ -169,22 +170,18 @@ export default defineAppConfig({
 
   // Permission system
   permissions: {
-    before: (permission) => {
-      const { user } = useUser()
-      if (user.value?.isAdmin) return true
-      return null  // Check normally
-    },
+    globalMiddleware: true,  // Check the `permissions` meta of every page
   },
 
   // Shadow cache settings
   shadowCache: {
-    maxSize: 100,
-    defaultTtl: 5 * 60 * 1000,  // 5 minutes
+    sweepMaxEntries: 500,
+    sweepIdleExpire: 60 * 60 * 1000,  // 1 hour
   },
 
   // Query settings
   useQuery: {
-    staleTime: 30 * 1000,  // 30 seconds
+    defaultTtl: 5 * 60 * 1000,  // 5 minutes
   },
 })
 ```
@@ -214,8 +211,8 @@ NUXT_PUBLIC_ECHO_PORT=443
 
 ```bash
 # Override specific repository base URLs
-NUXT_PUBLIC_REPOSITORIES_LEADS_FETCH_OPTIONS_BASE_URL=https://leads-api.example.com
-NUXT_PUBLIC_REPOSITORIES_CONTACTS_FETCH_OPTIONS_BASE_URL=https://contacts-api.example.com
+NUXT_PUBLIC_REPOSITORIES_POSTS_FETCH_OPTIONS_BASE_URL=https://posts-api.example.com
+NUXT_PUBLIC_REPOSITORIES_AUTHORS_FETCH_OPTIONS_BASE_URL=https://authors-api.example.com
 ```
 
 ### Environment Files
@@ -238,7 +235,7 @@ const config = useRuntimeConfig()
 const apiUrl = config.public.apiUrl
 
 // Repository config
-const leadsBaseUrl = config.public.repositories.leads.fetchOptions.baseURL
+const postsBaseUrl = config.public.repositories.posts.fetchOptions.baseURL
 ```
 
 ---
@@ -336,7 +333,7 @@ declare module 'nuxt/schema' {
   interface AppConfigInput {
     repositories?: Record<string, RepositoryClass | RepositoryConfig>
     errorHandlers?: Record<number, ErrorHandler>
-    permissions?: { before?: (permission: string) => boolean | null }
+    permissions?: { globalMiddleware?: boolean }
   }
 }
 

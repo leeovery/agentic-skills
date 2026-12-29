@@ -47,8 +47,8 @@ export default defineNuxtConfig({
 ```typescript
 export default defineAppConfig({
   repositories: {
-    leads: LeadRepository,
-    contacts: ContactRepository,
+    posts: PostRepository,
+    authors: AuthorRepository,
   },
 
   interceptors: {
@@ -58,7 +58,7 @@ export default defineAppConfig({
 
   errorHandlers: {
     401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => new ValidationError(response),
+    422: async ({ response }) => Promise.reject(new ValidationError(response)),
   },
 })
 ```
@@ -67,5 +67,5 @@ export default defineAppConfig({
 
 ```bash
 NUXT_PUBLIC_API_URL=https://api.example.com
-NUXT_PUBLIC_REPOSITORIES_LEADS_FETCH_OPTIONS_BASE_URL=https://leads-api.example.com
+NUXT_PUBLIC_REPOSITORIES_POSTS_FETCH_OPTIONS_BASE_URL=https://posts-api.example.com
 ```
