@@ -51,7 +51,8 @@ const columns = postsColumnBuilder.except(['dates'])
   :fetching="isFetching"
   :row-actions="rowActions"
   row-id="ulid"
-  @row-click="handleRowClick"
+  clickable
+  @click="handleRowClick"
 />
 ```
 

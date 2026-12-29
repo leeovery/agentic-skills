@@ -37,10 +37,8 @@ export function createColumnBuilder<TModel>(
 // app/tables/posts.ts
 import { h } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
-import { NuxtLink, UBadge } from '#components'
+import { Copyable, NuxtLink, UBadge } from '#components'
 import type Post from '~/models/Post'
-import Copyable from '~/components/Common/Copyable.vue'
-import { truncateMiddle } from '#layers/base/app/utils'
 
 // ULID column with copy functionality
 const ulidColumn: TableColumn<Post> = {
@@ -69,7 +67,7 @@ const authorColumn: TableColumn<Post> = {
   header: 'Author',
   cell: ({ row }) => h(NuxtLink, {
     to: `/users/${row.original.author.ulid}`,
-    class: 'text-primary-500 hover:underline',
+    class: 'text-primary hover:underline',
   }, () => row.original.author.name),
 }
 
@@ -155,8 +153,10 @@ const columns = postsColumnBuilder.except(['ulid', 'dates'])
   :fetching="isFetching"
   :row-actions="rowActions"
   row-id="ulid"
-  @row-click="handleRowClick"
-  @row-select="handleRowSelect"
+  clickable
+  selectable
+  @click="handleRowClick"
+  @select="handleSelect"
 />
 ```
 
@@ -171,13 +171,14 @@ const columns = postsColumnBuilder.except(['ulid', 'dates'])
 | `rowActions` | `(row) => Action[]` | Row action menu items |
 | `rowId` | `string` | Unique identifier key |
 | `selectable` | `boolean` | Enable row selection |
+| `clickable` | `boolean` | Fire `@click` when a row is clicked |
 
 ### Events
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `@row-click` | `{ row, event }` | Row clicked |
-| `@row-select` | `{ selected: T[] }` | Selection changed |
+| `@click` | `row, event` | Row clicked, with `clickable` set |
+| `@select` | `T[]` | Selection changed |
 
 ---
 
@@ -200,7 +201,7 @@ const rowActions = computed(() => (row: TableRow<Post>) => [
   // Function action
   {
     label: 'Edit post',
-    onSelect: () => openUpdateSlideover({ post: row.original }),
+    onSelect: () => openUpdateSlideover(row.original),
   },
   // Destructive action
   {
@@ -213,8 +214,10 @@ const rowActions = computed(() => (row: TableRow<Post>) => [
 ### Conditional Actions
 
 ```typescript
+import type { DropdownMenuItem } from '@nuxt/ui'
+
 const rowActions = computed(() => (row: TableRow<Post>) => {
-  const actions = [
+  const actions: DropdownMenuItem[] = [
     { label: 'View', to: `/posts/${row.original.ulid}` },
   ]
 
@@ -275,7 +278,7 @@ const rowActions = computed(() => (row: TableRow<Post>) => [
 ])
 
 // Row click handler
-const handleRowClick = ({ row }: { row: TableRow<Post> }) => {
+const handleRowClick = (row: TableRow<Post>) => {
   navigateTo(`/posts/${row.original.ulid}`)
 }
 </script>
@@ -288,7 +291,8 @@ const handleRowClick = ({ row }: { row: TableRow<Post> }) => {
     :fetching="fetching"
     :row-actions="rowActions"
     row-id="ulid"
-    @row-click="handleRowClick"
+    clickable
+    @click="handleRowClick"
   />
 </template>
 ```
@@ -332,7 +336,7 @@ const actionsColumn: TableColumn<Post> = {
       variant: 'ghost',
       color: 'error',
       icon: 'i-heroicons-trash',
-      onClick: () => emits('delete', row.original),
+      onClick: () => emits('delete', [row.original]),
     }),
   ]),
 }
