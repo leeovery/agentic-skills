@@ -138,7 +138,7 @@ async def test_settle_gives_up_on_a_payment_at_its_deadline() -> None:
 - **Mark the tests that wait,** with `@pytest.mark.looptime`, rather than switching it on for the whole run with `--looptime`: a test without the mark that waits is a test to look at.
 - **Exact equality holds,** as nothing else moves the virtual clock: `== 30`, not `>= 30`.
 - **It moves only the loop's clock.** `time.monotonic()`, a thread's wait and real I/O take real time; give those code paths an injected `sleep` or a fake.
-- **It's a pytest plugin** in the test dependency group, working beside pytest-asyncio in the drop-in's auto mode. It's pre-1.0 (0.9 on 2026-10-14), and the lockfile pins it.
+- **It's a pytest plugin** in the test dependency group, working beside pytest-asyncio in the drop-in's auto mode. It's pre-1.0 (0.10 on 2026-12-29), and the lockfile pins it.
 - **An interval is tested the same way,** its runs read from `loop.time()`.
 
 ## time-machine, and what it can't move
@@ -146,7 +146,7 @@ async def test_settle_gives_up_on_a_payment_at_its_deadline() -> None:
 time-machine is for code you don't own that reads the clock itself, where no `now` can be passed in. `with time_machine.travel(datetime(2026, 3, 1, 9, tzinfo=UTC), tick=False):` around the call moves `datetime.now()`, `time.time()` and the functions built on them to that instant, and `tick=False` holds it there.
 
 - **Never for your own code.** Code you own takes `now`; travelling the whole process to test it hides the dependency the signature should show.
-- **It doesn't move `time.monotonic()`** (not since 3.0), so it can't speed up a timeout, a deadline or a wait.
+- **It doesn't move `time.monotonic()`,** so it can't speed up a timeout, a deadline or a wait.
 - **It doesn't reach a clock read outside Python.** pydantic's `FutureDate` and `PastDatetime` check against the system clock from Rust, and ignore a travel. Validate such a rule in your own code against `now`.
 - **It's CPython only,** and the drop-in's dependency group already holds it. Never freezegun alongside: time-machine refuses to run while freezegun is active.
 
