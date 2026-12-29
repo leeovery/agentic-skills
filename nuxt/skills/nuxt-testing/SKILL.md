@@ -44,7 +44,11 @@ Prefer API integration over UI E2E for server-side pipelines — faster, more de
 import { defineVitestConfig } from '@nuxt/test-utils/config'
 
 export default defineVitestConfig({
-  test: { environment: 'happy-dom' }
+  test: {
+    environment: 'happy-dom',      // *.nuxt.test.ts files run in the Nuxt environment
+    include: ['**/*.test.ts'],     // leaves *.spec.ts to Playwright
+    setupFiles: ['./vitest.setup.ts']   // imports '@testing-library/jest-dom/vitest'
+  }
 })
 ```
 

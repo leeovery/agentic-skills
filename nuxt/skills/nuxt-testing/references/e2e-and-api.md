@@ -28,8 +28,7 @@ export default defineConfig({
     env: {
       NUXT_EMAIL_DRIVER: 'memory',
       NUXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
-      NUXT_TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
-      NUXT_DEVTOOLS: 'false'
+      NUXT_TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA'
     }
   }
 })
@@ -250,7 +249,7 @@ test('home page has correct OG tags in prerendered HTML', async ({ request }) =>
   // Raw HTML, no JS evaluation — what crawlers see
   const html = await (await request.get('/')).text()
 
-  expect(html).toContain('<meta property="og:title" content="Example"')
+  expect(html).toMatch(/<meta property="og:title"[^>]* content="Example"/)
   expect(html).toContain('<meta property="og:description"')
   expect(html).toContain('<link rel="canonical" href="https://example.com/"')
 })

@@ -81,7 +81,7 @@ runtimeConfig: {
 export default defineEventHandler(async (event) => {
   const { emailDriver } = useRuntimeConfig()
   if (emailDriver !== 'memory') {
-    throw createError({ statusCode: 404 })
+    throw createError({ status: 404 })
   }
 
   const url = getRequestURL(event)
@@ -182,8 +182,8 @@ type Clearable = keyof typeof CLEARABLE
 
 export default defineEventHandler(async (event) => {
   const { dbTestMode } = useRuntimeConfig()
-  if (dbTestMode !== '1') {
-    throw createError({ statusCode: 404 })
+  if (String(dbTestMode) !== '1') {     // Nuxt turns a '1' from the environment into a number
+    throw createError({ status: 404 })
   }
 
   const url = getRequestURL(event)
@@ -191,7 +191,7 @@ export default defineEventHandler(async (event) => {
 
   if (clearParam) {
     if (!(clearParam in CLEARABLE)) {
-      throw createError({ statusCode: 400, statusMessage: `Table '${clearParam}' is not clearable` })
+      throw createError({ status: 400, statusText: `Table '${clearParam}' is not clearable` })
     }
     await db.delete(CLEARABLE[clearParam as Clearable])
     return { ok: true, cleared: clearParam }
@@ -221,7 +221,7 @@ test('POST /api/contact persists a row', async ({ request }) => {
 
 **Guard rules** (same as the email seam, with extras):
 
-- Returns `404` (not `403`) when `dbTestMode !== '1'`
+- Returns `404` (not `403`) when `dbTestMode` isn't `1`
 - Whitelist `CLEARABLE` — a typed record of `<name, drizzle table>` so the query param can never resolve to an arbitrary table name (SQL injection / wipe-the-whole-DB risk)
 - Use a dedicated env flag (`NUXT_DB_TEST_MODE`) — *not* `NODE_ENV` — so prod can never accidentally enable it via the Worker's default env
 - Test against the **local D1 dev binding**, never `--remote`
@@ -247,7 +247,7 @@ env: {
 
 ### Option B: transaction rollback (slower, more isolated)
 
-Wrap each test's handler invocation in a transaction that rolls back at the end. SQLite/D1 supports nested savepoints. Avoid unless table-clear isn't enough — transactions add complexity and the Worker request lifecycle doesn't play nicely with long-lived transactions.
+Wrap each test's handler invocation in a transaction that rolls back at the end. Not on D1: it refuses `BEGIN` and `SAVEPOINT`, so this needs another database. Avoid unless table-clear isn't enough — transactions add complexity and the Worker request lifecycle doesn't play nicely with long-lived transactions.
 
 ### Don't
 
