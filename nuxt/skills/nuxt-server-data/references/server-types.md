@@ -30,7 +30,7 @@ import { z } from 'zod'
 
 export const contactFormSchema = z.object({
   name:        z.string().trim().min(1).max(200),
-  email:       z.string().trim().toLowerCase().email(),
+  email:       z.string().trim().toLowerCase().pipe(z.email()),
   company:     z.string().trim().min(1).max(200),
   preferences: z.array(z.string().max(100)).min(1).max(10)
 })
