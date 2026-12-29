@@ -104,7 +104,7 @@ Side effects inside `submit()` (`navigateTo`, `reset()`, clearing a token) are f
 
 ## Rule 4: Capture `statusMessage` from `$fetch` errors
 
-When `$fetch` rejects on a non-2xx response, it throws a `FetchError` carrying the server's `statusMessage` on `err.data.statusMessage`. Surface it; don't fall back to the generic `err.message` ("Bad Request").
+When `$fetch` rejects on a non-2xx response, it throws a `FetchError` carrying the server's `statusText` on `err.data.statusMessage`. Surface it; don't fall back to the generic `err.message` ("Bad Request").
 
 ```typescript
 catch (err) {
@@ -113,7 +113,7 @@ catch (err) {
 }
 ```
 
-The server controls what the user sees by throwing `createError({ statusMessage: '...' })`.
+The server controls what the user sees by throwing `createError({ statusText: '...' })`.
 
 ---
 
