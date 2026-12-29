@@ -8,7 +8,7 @@ uv for everything, strict types as a gate, one owner for every rule,
 <br>and nothing that runs at import.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
-[![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB.svg)](https://www.python.org)
+[![Python 3.15](https://img.shields.io/badge/Python-3.15-3776AB.svg)](https://www.python.org)
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-D7FF64.svg)](https://docs.astral.sh/ruff/)
 [![Types: pyrefly strict](https://img.shields.io/badge/types-pyrefly%20strict-3776AB.svg)](https://pyrefly.org)
 

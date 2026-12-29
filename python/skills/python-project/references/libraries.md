@@ -33,7 +33,7 @@ done
 
 ## Its dependencies
 
-- **Lower bounds, never pins.** `uv add httpx2` writes `httpx2>=2.13.1`. A library pinned to `httpx2==2.13.1` can't be installed beside anything that needs 2.13.2, and its users can't take a security fix until you release.
+- **Lower bounds, never pins.** `uv add httpx2` writes `httpx2>=2.18.1`. A library pinned to `httpx2==2.18.1` can't be installed beside anything that needs 2.18.2, and its users can't take a security fix until you release.
 - **No upper bound** (`<3`) unless a release is known to break you; then the cap names it, with why, and goes when you've adapted. A cap "just in case" blocks releases that would have worked.
 - **Test the lower bounds,** or they're guesses. In CI:
 

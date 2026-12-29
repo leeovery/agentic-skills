@@ -7,20 +7,20 @@ Contents: starting a project · the Python version · dependencies and groups ·
 ## Starting a project
 
 ```sh
-uv init --package --python 3.14 shop
+uv init --package --python 3.15 shop
 ```
 
 - **What it writes:** `pyproject.toml`, `.python-version`, `README.md`, a `.gitignore`, and `src/shop/__init__.py` holding a `main` that prints a greeting, named in `[project.scripts]` as `shop = "shop:main"`. The tree it grows into is [python-architecture](../../python-architecture/SKILL.md)'s: `main` moves to `shop/cli.py` and the script follows it.
-- **`--package`** is the default since uv 0.12, and says so on any version. `--lib` starts a library ([libraries.md](libraries.md)).
-- **`--python 3.14`** sets both `requires-python = ">=3.14"` and `.python-version`. Left out, uv uses the first interpreter it finds, which may be older than the floor you meant.
-- **The build backend** is `uv_build`, bounded to the uv minor that ran `init`: `uv_build>=0.13.1,<0.14.0` from uv 0.13.1. Keep the bound, and raise both ends in a commit of its own when the project moves to a new uv minor.
+- **`--package`** is uv's default, written out. `--lib` starts a library ([libraries.md](libraries.md)).
+- **`--python 3.15`** sets both `requires-python = ">=3.15"` and `.python-version`. Left out, uv uses the first interpreter it finds, which may be older than the floor you meant.
+- **The build backend** is `uv_build`, bounded to the uv minor that ran `init`: `uv_build>=0.14.0,<0.15.0` from uv 0.14.0. Keep the bound, and raise both ends in a commit of its own when the project moves to a new uv minor.
 - **The version** lives in `[project] version` alone; `uv version --bump minor` raises it.
 - **Add `.env` to the `.gitignore`;** `uv init` doesn't ([python-architecture](../../python-architecture/SKILL.md) holds what a `.env` is for).
 
 ## The Python version
 
 - **`requires-python`** is the oldest Python the project supports. ruff reads it as its target, so `UP` suggests only what the floor allows.
-- **`.python-version`** is the interpreter `uv run` uses. Pin it to the floor (`uv python pin 3.14`); uv downloads it on first use if the machine lacks it.
+- **`.python-version`** is the interpreter `uv run` uses. Pin it to the floor (`uv python pin 3.15`); uv downloads it on first use if the machine lacks it.
 - **Both are committed, and raised together.** Then `uv lock`, the gates, and python-quality's `UP` pass, in a commit of their own ([python-quality](../../python-quality/SKILL.md)).
 
 ## Dependencies and groups
@@ -33,7 +33,7 @@ uv add --optional cli rich          # an optional runtime feature: [project.opti
 uv remove --group test hypothesis
 ```
 
-- **`uv add` writes a lower bound** (`httpx2>=2.13.1`), resolves, updates `uv.lock` and syncs. The lock holds the exact version.
+- **`uv add` writes a lower bound** (`httpx2>=2.18.1`), resolves, updates `uv.lock` and syncs. The lock holds the exact version.
 - **Tools live in named groups,** `lint` and `test` ([PEP 735](https://peps.python.org/pep-0735/) `[dependency-groups]`), never in `[project.dependencies]` or an extra: groups aren't published, so no user installs them.
 - **`dev` composes them:** `dev = [{ include-group = "lint" }, { include-group = "test" }]`. uv syncs `dev` by default, so `uv sync` and `uv run` have every tool. No `uv add` flag writes an `include-group` entry, so that line is written by hand, then `uv lock`. `uv add --dev x` would put `x` in `dev` beside them; add it to its group instead.
 - **An extra is for users,** a feature they choose to install (`shop[cli]`), never for tools.
@@ -66,7 +66,7 @@ uv remove --group test hypothesis
 
 1. `uv tree --outdated --depth 1` lists the direct dependencies with a newer release.
 2. `uv lock --upgrade-package httpx2` moves that one package, and what it needs, to the newest release the bounds and the cooldown allow.
-3. Run the gates, read the package's changelog for what the tests don't cover, and commit the lock alone: `chore(deps): upgrade httpx2 to 2.14.0`.
+3. Run the gates, read the package's changelog for what the tests don't cover, and commit the lock alone: `chore(deps): upgrade httpx2 to 2.19.0`.
 4. A tool (ruff, pyrefly, pytest, import-linter) goes the same way, one per commit, with the fixes its new findings need in that commit ([python-quality](../../python-quality/SKILL.md)).
 
 `uv lock --upgrade` moves everything at once. On a branch of its own, it's a sweep that a failing gate can't point into; inside a feature, it hides which upgrade broke what.
@@ -80,7 +80,7 @@ exclude-newer = "1 week"
 
 - **uv ignores every file uploaded less than a week ago** when it resolves, `uv add` included, so each bound it writes is the newest release a week old.
 - **A bound on a release inside the week,** written before the cooldown or by hand, fails `uv lock`, which says the package "was filtered by `exclude-newer`" and suggests `exclude-newer-package`.
-- **The syntax:** a friendly duration (`"24 hours"`, `"1 week"`, `"30 days"`), an ISO 8601 one (`"P7D"`), or a fixed timestamp. Months and years aren't allowed. The lock records the span (`exclude-newer-span = "P1W"`), not a date, so each upgrade counts the week back from the day it runs.
+- **The syntax:** a friendly duration (`"24 hours"`, `"1 week"`, `"30 days"`), an ISO 8601 one (`"P7D"`), or a fixed timestamp with its UTC offset (`"2026-12-01T00:00:00Z"`). Months and years aren't allowed. The lock records the span (`exclude-newer-span = "P1W"`), not a date, so each upgrade counts the week back from the day it runs.
 - **A release you need sooner,** a fix that can't wait, is exempted by name until the week passes, with why. `false` takes the package's newest release; a duration of its own, `{ urllib3 = "1 day" }`, a shorter wait:
 
   ```toml
@@ -102,7 +102,7 @@ uvx pip-audit@2.10.1 --disable-pip -r "$audit/requirements.txt"
 
 - **`--all-groups`** includes the tools: they run in CI with its credentials.
 - **A finding** is fixed by `uv lock --upgrade-package` to the fixed release, in a commit of its own; past the cooldown, with the exemption above.
-- **`uv audit`** does the same from the lock, and is still a preview in uv 0.13.1. Switch to it once it's stable.
+- **`uv audit`** does the same from the lock, and is still a preview in uv 0.14.0. Switch to it once it's stable.
 
 ## In CI
 
