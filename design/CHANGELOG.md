@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-29
+
+💥 Breaking
+
+- The `design-paper` skill now numbers boards as page, board and version, so in a file numbered the old way, `3.28.2` now reads as the second version of board 28 rather than the second board of subject 28.
+
+🔧 Changed
+
+- A board moved to another page now gets a new number instead of keeping its old one, which is noted in the project's record and never reused.
+- The list of what's built now names boards by page and board alone, such as `3.28`, so a redesign doesn't leave it out of date.
+
 ## [0.6.0] - 2026-12-29
 
 Board numbers in design-paper now stay put, and a finished design can be handed over to be built.
