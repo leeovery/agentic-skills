@@ -78,7 +78,9 @@ project-root/
 │   │       ├── index.vue
 │   │       └── [ulid].vue
 │   ├── plugins/                     # Nuxt plugins
+│   │   ├── errors.ts                # Read validation errors from responses
 │   │   ├── fetch.ts                 # Register fetch provider
+│   │   ├── flash.ts                 # Show flash messages as toasts
 │   │   ├── init.ts                  # Initialize user/app state
 │   │   └── session.ts               # Session expiry handling
 │   ├── repositories/                # Data access layer
@@ -192,11 +194,16 @@ export default defineAppConfig({
   },
 
   errorHandlers: {
-    401: async ({ flash }) => { /* ... */ },
-    422: async ({ response }) => Promise.reject(new ValidationError(response)),
+    503: async ({ flash }) => flash.info('Down for maintenance'),
   },
 })
 ```
+
+The layers already handle the usual error codes. Read [nuxt-errors](../../nuxt-errors/SKILL.md) before setting one.
+
+### `app/plugins/`
+
+A new app needs three plugins before its first request: `fetch.ts` and `flash.ts` from [nuxt-layers](../../nuxt-layers/SKILL.md), and `errors.ts` from [nuxt-errors](../../nuxt-errors/SKILL.md).
 
 ## Layer Imports
 
