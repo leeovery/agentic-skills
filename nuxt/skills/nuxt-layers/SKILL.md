@@ -43,10 +43,10 @@ export default defineNuxtConfig({
 import Model from '#layers/base/app/models/Model'
 import type { Castable, DataResponse } from '#layers/base/app/types'
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 
 // Composables auto-imported
-const leadApi = useRepository('leads')
+const postApi = useRepository('posts')
 const { start, stop } = useWait()
 const { can } = usePermissions()
 ```

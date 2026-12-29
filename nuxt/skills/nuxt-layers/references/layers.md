@@ -45,7 +45,7 @@ import Model from '#layers/base/app/models/Model'
 
 // Repository base class
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 ```
 
 ### Error Classes
@@ -66,30 +66,20 @@ import type {
   PaginatedResponse,
   GenericQueryParams,
   Filters,
-  FormError,
 } from '#layers/base/app/types'
 ```
 
 ### Utilities (49 functions)
 
-Organized by category:
+Auto-imported, one function to a file, in folders by category:
 
-```typescript
-// Array utilities
-import { wrap, unique, flatten } from '#layers/base/app/utils/array'
-
-// String utilities
-import { capitalize, truncate, formatBytes } from '#layers/base/app/utils/string'
-
-// Object utilities
-import { pick, combine, transformKeys, removeEmptyProperties } from '#layers/base/app/utils/object'
-
-// Async utilities
-import { sleep, retry } from '#layers/base/app/utils/async'
-
-// Date utilities
-import { formatDate, parseDate } from '#layers/base/app/utils/date'
-```
+| Category | Examples |
+|----------|----------|
+| Array | `wrap`, `uniqueOnly`, `groupBy` |
+| String | `capitalize`, `truncateMiddle`, `formatBytes` |
+| Object | `pick`, `combine`, `transformKeys`, `removeEmptyProperties` |
+| Async | `waitUntil` |
+| Date | `formatDate` |
 
 ### App Config Extensions
 
@@ -118,17 +108,13 @@ export default defineAppConfig({
 
   // Permission system config
   permissions: {
-    before: (permission) => {
-      // Admin bypass
-      if (user.isAdmin) return true
-      return null
-    },
+    globalMiddleware: true,
   },
 
   // Shadow cache settings
   shadowCache: {
-    maxSize: 100,
-    defaultTtl: 5 * 60 * 1000,
+    sweepMaxEntries: 500,
+    sweepIdleExpire: 60 * 60 * 1000,
   },
 })
 ```
@@ -161,8 +147,8 @@ UI primitives built on Nuxt UI.
 | `useSlideover()` | Drawer/panel management |
 | `useConfirmationToast()` | Toast with confirm/cancel |
 | `useOverlayManager()` | Stack management for overlays |
-| `useTabs(items)` | Tab state with badges |
-| `useDropdown(items)` | Dropdown with conditions |
+| `useTabs()` | Tab state with badges |
+| `useDropdown()` | Dropdown with conditions |
 | `useAppHeader()` | App header state |
 | `useBreadcrumbs()` | Breadcrumb navigation |
 | `useNavigation()` | Navigation utilities |
@@ -170,28 +156,27 @@ UI primitives built on Nuxt UI.
 ### Modal Usage
 
 ```typescript
-const { open, close } = useModal('my-modal')
+import { DeletePostModal } from '#components'
 
-// Open with props
-open({ title: 'Confirm Delete', item: post })
+const { openModal } = useModal()
 
-// In component
-const modal = useModal('my-modal')
-watch(modal.isOpen, (open) => {
-  if (open) console.log('Props:', modal.props)
-})
+// Open with props, and run a callback when it closes with a truthy value
+openModal(DeletePostModal, { post }, () => refresh())
 ```
 
 ### Slideover Usage
 
 ```typescript
-const { open: openCreate } = useSlideover('create-post')
-const { open: openEdit } = useSlideover('edit-post')
+import { CreatePostSlideover, UpdatePostSlideover } from '#components'
+
+const { openSlideover } = useSlideover()
 
 // Open slideover
-openCreate()
-openEdit({ post: selectedPost })
+openSlideover(CreatePostSlideover)
+openSlideover(UpdatePostSlideover, { post: selectedPost }, () => refresh())
 ```
+
+Nuxt UI renders what you open, so don't also put the modal or slideover in the page's template.
 
 ### Confirmation Toast
 
@@ -249,7 +234,8 @@ Extended UI components for applications.
   :fetching="isFetching"
   :row-actions="rowActions"
   row-id="ulid"
-  @row-click="handleRowClick"
+  clickable
+  @click="handleRowClick"
 />
 ```
 
@@ -257,9 +243,7 @@ Extended UI components for applications.
 
 ```vue
 <XForm
-  ref="formRef"
-  url="/api/posts"
-  method="POST"
+  v-slot="{ loading }"
   :data="formData"
   :waiting="waitingFor.posts.creating"
   @submit="onSubmit"
@@ -267,9 +251,7 @@ Extended UI components for applications.
   @error="onError"
 >
   <!-- Form fields -->
-  <template #actions>
-    <UButton type="submit" label="Create" />
-  </template>
+  <UButton type="submit" label="Create" :loading="loading" />
 </XForm>
 ```
 
