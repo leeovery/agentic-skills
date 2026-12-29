@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-29
+
+Looks are now settled from the foundations up, with one palette and one set of states, so screens stay consistent.
+
+🔧 Changed
+
+- Every foundation the product needs is now settled before components are drawn from it, and nothing is built until all of them are decided.
+- Changes to colour, states, corners, sizes or shadows now start at Foundations rather than on individual screens, though a rough trial screen may come first to find a direction.
+- Each kind of control gets one shared set of states, shown in Foundations, so hover, focus, selected and disabled behave consistently across the product.
+- The whole palette is settled by role before any screen uses it, with checks for readability in each theme and for colour-blind users.
+- A foundation found missing mid-design is gathered from what components already do and proposed to you as one consistent set, not a list of options.
+- Before a new look is proposed, a design file that has fallen behind the built product is brought up to date.
+- Screens are built from component instances rather than hand-drawn copies with their own values.
+- Paper design work now accounts for two more quirks, with scaled previews (including on iPad) and icons disappearing when a component is rewritten.
+
 ## [0.4.1] - 2026-12-26
 
 Takes out everything v0.4.0 added to the marketing and copywriting skills. All the design skills read as they did in v0.3.0.
