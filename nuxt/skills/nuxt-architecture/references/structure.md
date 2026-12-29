@@ -193,7 +193,7 @@ export default defineAppConfig({
 
   errorHandlers: {
     401: async ({ flash }) => { /* ... */ },
-    422: async ({ response }) => new ValidationError(response),
+    422: async ({ response }) => Promise.reject(new ValidationError(response)),
   },
 })
 ```
