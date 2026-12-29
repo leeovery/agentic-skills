@@ -95,7 +95,7 @@ ERROR Argument `Literal[Status.CANCELLED]` is not assignable to parameter `arg` 
 A string from outside becomes a member at the edge, through the edge's parser, and both list the valid values when it isn't one:
 
 - **A pydantic field typed `Status`:** `Input should be 'pending', 'paid', 'shipped', 'cancelling' or 'cancelled'`, with every other problem in the payload beside it ([boundaries.md](boundaries.md)).
-- **A typer option typed `Reason`:** `Invalid value for '--reason': 'bored' is not one of 'customer', 'out-of-stock', 'fraud'.`, exit 2, and `--help` lists them too ([python-actions](../../python-actions/SKILL.md)).
+- **A typer option typed `Reason`:** `Invalid value for '--reason': Value error, 'bored' is not one of 'customer', 'out-of-stock', 'fraud'.`, exit 2, and `--help` lists them too ([python-actions](../../python-actions/SKILL.md)).
 - **Never `Status(text)` on outside input.** Its error, `'lost' is not a valid Status`, names only the bad value, and it reports one problem where the model reports all.
 - **Reading back your own stored data** is where `Status(row_value)` belongs, as in the SQLite store: a value outside the set there is a damaged store, and the `ValueError` names it.
 

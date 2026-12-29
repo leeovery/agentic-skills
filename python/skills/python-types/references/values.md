@@ -133,7 +133,7 @@ class Basket:
 ```
 
 - **Collections inside a value are tuples and frozensets:** `lines: tuple[Line, ...]`. The value is then unchangeable all the way down, and hashable.
-- **A mapping inside a value** is a tuple of pairs on 3.14; `frozendict` arrives in 3.15 ([python-quality](../../python-quality/SKILL.md)).
+- **A mapping inside a value is a `frozendict`** ([3.15](https://docs.python.org/3/whatsnew/3.15.html)): `prices: frozendict[str, Money]`. It refuses assignment, and it's hashable when its values are.
 - **`slots=True`** gives the instance no `__dict__`, so `order.stauts = ...` fails as well (`missing-attribute` in pyrefly), not only the fields' names.
 - **`kw_only=True`** makes every construction name its fields: `Line(sku="mug", quantity=2, unit_price=price)`, where two positional ints could swap.
 
@@ -182,7 +182,7 @@ class Secret:
 - [ ] Every signature annotated; `Any` only where a value is anything.
 - [ ] Each id crossing a function is a `NewType`; money is `Money`; times are aware and in UTC; spans are `timedelta`.
 - [ ] A value is a frozen, slotted, keyword-only dataclass; its rules run in `__post_init__` or `parse`.
-- [ ] Collections inside values are tuples and frozensets; changes go through `copy.replace`.
+- [ ] Collections inside values are tuples, frozensets and `frozendict`s; changes go through `copy.replace`.
 - [ ] Two parameters of one type, or a `bool`, are keyword-only; three or more related values are a dataclass.
 - [ ] Parameters abstract, returns concrete.
 - [ ] A secret has a redacting type, and no structure holding it is dumped whole.
