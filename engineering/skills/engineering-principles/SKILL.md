@@ -15,6 +15,7 @@ Of the several ways a language allows, the house picks one and keeps to it, so c
 - **In an existing codebase, add no second way beside the settled one, even where the house decides otherwise,** such as a second helper or a second validation API, because two ways give every change two possible shapes. A gate the project already runs, such as a coverage threshold, is part of its way. The house's way holds in a new project and in whatever a project hasn't settled, and there, too, never add a second.
 - **Change a project's settled way only as a change of its own, proposed to the user, never in passing,** because a way shifted inside another task is a decision nobody made.
 - **Where none of the three settles it, follow the code around it or ask.** Never invent a convention, because one made up in passing becomes a way nobody chose.
+- **A plugin's skill is written for the latest versions.** In a project on older ones, propose the upgrade if nothing holds it back. Until it's made, keep to the skill's approach, and look up how the project's own versions do it in their documentation, never from memory, because the approach still holds where the API doesn't.
 
 ### Code
 

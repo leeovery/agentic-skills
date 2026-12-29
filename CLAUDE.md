@@ -97,6 +97,7 @@ laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 - Frontmatter holds `name` (matching the directory) and `description` (what the skill covers, then when to use it). It must parse as YAML: a plain-scalar description can't contain `: `, so reword it or quote it
 - `SKILL.md` stays short enough to read in full; long material goes into `references/`, and the skill says when to read each file
 - agntc installs a skill inside the project, references included, so a reference a project's own lint or type check would read as source (TypeScript, JavaScript, a tsconfig) ships as a code block in a `.md` file
+- Skills are written for the latest stable versions of what they cover, and carry nothing for older ones: `engineering-principles` says what an agent does in a project on older versions. Whenever a skill changes, check what it names against today's releases, and run any config or file people copy, never only read it
 - Examples use neutral names, never a real project's
 - Skills never name the repository's owner. They are public and installable by anyone, so they read the same for whoever uses them: "the person", "the user" or "the house", never a name. The preferences stay the owner's; the text doesn't say whose they are
 - The Laravel skills share one shape: a thesis paragraph, `## Rules` (each with its reason), `## Example`, `## Reach for these when the situation calls for it` (situational techniques, trigger first), `## Anti-patterns`, `## Related`. They link to another skill's `SKILL.md`, never into its `references/`

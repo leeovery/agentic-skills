@@ -88,6 +88,7 @@ parameters:
 | Pint `mb_str_functions`, `modernize_types_casting`, `array_push` | `mb_strlen()`, `(int) $value`, `$items[] = $item`. |
 | Pint `date_time_immutable` | `DateTimeImmutable`, never `DateTime`. |
 | Rector skips `AddOverrideAttributeToOverriddenPropertiesRector` | No `#[\Override]`, on a property or a method. |
+| Rector skips `MakeModelAttributesAndScopesProtectedRector` | Accessors stay `public` ([laravel-models](../laravel-models/SKILL.md)). |
 | Rector skips `ClosureToArrowFunctionRector` | An arrow function or a closure, whichever reads better; neither is forced. |
 
 ## Composer scripts

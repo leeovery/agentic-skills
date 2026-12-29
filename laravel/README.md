@@ -8,7 +8,7 @@ Architecture, data, the HTTP layer, sign-in, Inertia, jobs, testing and tenancy,
 <br>refined over 20 years in the industry and 10+ years with Laravel.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
-[![Laravel 12 | 13](https://img.shields.io/badge/Laravel-12%20%7C%2013-FF2D20.svg)](https://laravel.com)
+[![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20.svg)](https://laravel.com)
 [![Tests: Pest](https://img.shields.io/badge/tests-Pest-F472B6.svg)](https://pestphp.com)
 
 [Installation](#installation) · [Skills](#skills) · [All plugins](../README.md)

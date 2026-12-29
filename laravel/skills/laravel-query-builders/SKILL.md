@@ -95,8 +95,6 @@ class Order extends Model
 }
 ```
 
-Read [references/known-issues.md](references/known-issues.md) when the model ignores `#[UseEloquentBuilder]`.
-
 A caller reads as a sentence:
 
 ```php
