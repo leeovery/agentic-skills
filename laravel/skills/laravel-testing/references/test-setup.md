@@ -55,9 +55,9 @@ abstract class TestCase extends BaseTestCase
         $database = DB::connection()->getDatabaseName();
 
         throw_unless(
-            preg_match('/^shop_testing(_test_\d+)?$/', $database) === 1,
+            preg_match('/^shop_testing(_\w+)?$/', $database) === 1,
             RuntimeException::class,
-            "The tests refuse to run against [{$database}]: only the test database, or a parallel copy of it, may be rebuilt.",
+            "The tests refuse to run against [{$database}]: only a database named after the test one may be rebuilt.",
         );
 
         return $app;
@@ -65,7 +65,7 @@ abstract class TestCase extends BaseTestCase
 }
 ```
 
-`shop_testing` stands for the database `.env-testing` names; `_test_{token}` is the copy each parallel process makes. The guard sits in `createApplication()` so it throws before anything is written.
+`shop_testing` stands for the database `.env-testing` names. The guard also lets through names that begin with it: `_test_{token}`, the copy each parallel process makes, and one a second checkout names for itself, such as `shop_testing_refunds`. The guard sits in `createApplication()` so it throws before anything is written.
 
 `phpunit.xml` forces the environment and nothing else, so every test setting lives in one place. `force="true"` lets it win over an `APP_ENV` exported in the shell:
 

@@ -1,6 +1,6 @@
 ---
 name: laravel-testing
-description: Pest tests read one way, with test() and will/can names, container mocks, scoped fakes, factory states and endpoint feature tests on a real database. Use when writing or changing tests, model factories, fakes, mocks or the test setup.
+description: Pest tests read one way, with test() and will/can names, container mocks, scoped fakes, factory states and endpoint feature tests on a real database. Use when writing or changing tests, model factories, fakes, mocks or the test setup, or when the suite is slow.
 ---
 
 # Laravel Testing
@@ -130,12 +130,13 @@ Read [references/factories.md](references/factories.md) when writing or extendin
 
 - **A real database on the production engine**: a separate test database, configured in `.env-testing` ([laravel-providers](../laravel-providers/SKILL.md) owns the env templates). SQLite in memory hides the engine's differences in JSON, dates and constraints.
 - **`phpunit.xml` forces `APP_ENV=testing`, and sets nothing else.** Without `force="true"`, an `APP_ENV` exported in the shell wins, Laravel loads `.env`, and the suite runs against the dev database.
-- **The tests refuse any database but the test one.** `TestCase::createApplication()` checks the connection's database name against the test database and its parallel copies, and throws on anything else, before anything is written. A missing `.env.testing` would otherwise point `RefreshDatabase` at the dev database and wipe it.
+- **The tests refuse any database but the test one.** `TestCase::createApplication()` checks that the connection's database is the test one, or named after it, and throws on anything else, before anything is written. A missing `.env.testing` would otherwise point `RefreshDatabase` at the dev database and wipe it.
+- **Every run has a test database to itself.** A second run on the same one rebuilds it under the first, which then fails tests at random. A second checkout, such as an agent's worktree, names its own in its `.env.testing` (`DB_DATABASE=shop_testing_refunds`), and `php artisan migrate --env=testing --force` creates it.
 - **Reset with Laravel's `RefreshDatabase`**, applied in `tests/Pest.php`. It runs `migrate:fresh` once for each test process, then each test in a transaction. Where a long list of migrations makes the rebuild slow, `schema:dump` shortens it. A multi-tenant app uses one of [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md)'s harnesses.
 - **No real outbound requests.** `TestCase::setUp()` calls `Http::preventStrayRequests()`; once the app has a Saloon connector, `tests/Pest.php` calls `Saloon\Config::preventStrayRequests()` once, at the top, because the first doesn't catch Saloon's requests. A request with no fake then throws.
 - **Run the suite through the composer scripts**, `composer pest` or `composer pest-dirty` ([laravel-quality](../laravel-quality/SKILL.md) owns them, and the general architecture tests).
 
-Read [references/test-setup.md](references/test-setup.md) when the project has no `tests/Pest.php` or `TestCase` setup yet. Read [references/known-issues.md](references/known-issues.md) when Saloon's guard or the test database guard misbehaves.
+Read [references/test-setup.md](references/test-setup.md) when the project has no `tests/Pest.php` or `TestCase` setup yet. Read [references/known-issues.md](references/known-issues.md) when Saloon's guard or the test database guard misbehaves. Read [references/slow-suite.md](references/slow-suite.md) when the suite is slow, and before using Pest's `--tia`.
 
 ## Reach for these when the situation calls for it
 
