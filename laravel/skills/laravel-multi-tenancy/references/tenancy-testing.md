@@ -7,7 +7,7 @@ The harness gives every tenanted test an initialised tenant without the test men
 - **Extra tenants are cleaned up.** A tenant a test creates is deleted after it, dropping its database; its row would roll back anyway, but the database was created outside the transaction.
 - **Every run starts from nothing.** `migrate:fresh` drops the last run's tenant row and leaves its database, so the harness drops that before it provisions the tenant again. A change to a migration or a seeder is always picked up.
 - **A test never deletes the testing tenant.** The row's deletion would roll back, and the drop can't proceed while the test's own tenant connection holds that database open. A test about deleting a tenant creates one with `createTenant()` in a central test.
-- **Parallel-safe.** Tenant databases get a `_test` suffix, or `_test_{token}` per parallel process.
+- **Safe beside other runs.** A tenant database's name ends in `_test_` and a hash of the central test database's name. Each parallel process has a central database of its own, and so does a second checkout ([laravel-testing](../../laravel-testing/SKILL.md)), so none shares a tenant database, with nothing more to set. A checkout that has gone leaves its testing tenant's behind: drop any of them while no tests run, as the next run makes what it needs.
 
 ## Files
 
