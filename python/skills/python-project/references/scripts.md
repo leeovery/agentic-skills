@@ -24,13 +24,10 @@ uv tool install httpie               # a tool used every day, across projects, o
 
 ## A standalone script
 
-```sh
-uv init --script gateway_status.py --python 3.15
-uv add --script gateway_status.py httpx2
-chmod +x gateway_status.py
-```
-
-`uv init --script` writes the [PEP 723](https://peps.python.org/pep-0723/) block, and `uv add --script` keeps its `dependencies` the way `uv add` keeps a project's. Add the shebang, the first line, and the `[tool.uv]` lines by hand:
+1. `uv init --script gateway_status.py --python 3.15` writes the [PEP 723](https://peps.python.org/pep-0723/) block.
+2. By hand, add the shebang as the first line, and the `[tool.uv]` lines at the end of the block. The cooldown goes in before any dependency: a bound written without it can name a release inside the week, and `uv lock --script` then fails.
+3. `uv add --script gateway_status.py httpx2` keeps the block's `dependencies` the way `uv add` keeps a project's.
+4. `chmod +x gateway_status.py`, once the code is written.
 
 ```python
 #!/usr/bin/env -S uv run --script
