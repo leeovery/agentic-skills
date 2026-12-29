@@ -25,7 +25,7 @@ export class ValidationError<T = any> extends ErrorResponse<T> {
   // Map to form errors format
   mapToFormErrors(): FormError[] {
     return Object.entries(this.errors).flatMap(([field, messages]) =>
-      messages.map(message => ({ path: field, message }))
+      messages.map(message => ({ name: field, message }))
     )
   }
 }
@@ -42,7 +42,7 @@ if (error instanceof ValidationError) {
 
   // Map to form errors
   const formErrors = error.mapToFormErrors()
-  // [{ path: 'email', message: 'The email has already been taken.' }]
+  // [{ name: 'email', message: 'The email has already been taken.' }]
 }
 ```
 
@@ -65,7 +65,7 @@ export class TooManyRequestsError<T = any> extends ErrorResponse<T> {}
 ## Error Handler Configuration
 
 ```typescript
-// app.config.ts
+// app/app.config.ts
 import { ValidationError } from '#layers/base/app/errors/validation-error'
 import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
 
@@ -141,7 +141,7 @@ export default async function handleResponseErrors(
 ### Registration
 
 ```typescript
-// app.config.ts
+// app/app.config.ts
 import errorHandler from '~/interceptors/response/error-handler'
 
 export default defineAppConfig({
@@ -251,8 +251,10 @@ const onError = ({ error }: { error: unknown }) => {
 
 ```vue
 <!-- app/error.vue -->
-<script setup>
-const props = defineProps<{ error: any }>()
+<script setup lang="ts">
+import type { NuxtError } from '#app'
+
+const props = defineProps<{ error: NuxtError }>()
 
 const handleError = () => clearError({ redirect: '/' })
 </script>
@@ -260,7 +262,7 @@ const handleError = () => clearError({ redirect: '/' })
 <template>
   <div class="min-h-screen flex items-center justify-center">
     <div class="text-center">
-      <h1 class="text-4xl font-bold">{{ error.statusCode }}</h1>
+      <h1 class="text-4xl font-bold">{{ error.status }}</h1>
       <p class="mt-2">{{ error.message }}</p>
       <UButton @click="handleError" class="mt-4">
         Go Home
@@ -276,7 +278,7 @@ const handleError = () => clearError({ redirect: '/' })
 // In page component
 if (!data.value) {
   throw createError({
-    statusCode: 404,
+    status: 404,
     message: 'Post not found',
   })
 }

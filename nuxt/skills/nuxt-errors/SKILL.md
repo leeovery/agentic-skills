@@ -29,7 +29,7 @@ if (error instanceof ValidationError) {
 ## Error Handlers Configuration
 
 ```typescript
-// app.config.ts
+// app/app.config.ts
 export default defineAppConfig({
   errorHandlers: {
     401: async ({ flash }) => navigateTo('/auth/login'),
