@@ -147,28 +147,25 @@ it('clears state on unmount', () => {
 
 ### 3. Inject-dependent composable — `useInjectedSetup`
 
-If the composable calls `inject(Key)`, wire a provider parent.
+If the composable calls `inject(Key)`, provide the value from the app. A component can't inject what it provides itself.
 
 ```ts
-import { defineComponent, h, provide } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
+import { FormContextKey, useFormContext } from '~/composables/useFormContext'
 
-function useInjectedSetup<T>(provides: Record<symbol | string, unknown>, fn: () => T) {
+function useInjectedSetup<T>(provides: Record<symbol, unknown>, fn: () => T): T {
   let result!: T
   mount(defineComponent({
-    setup() {
-      for (const [key, value] of Object.entries(provides)) provide(key as string, value)
-      result = fn()
-      return () => h('div')
-    }
-  }))
+    setup() { result = fn(); return () => h('div') }
+  }), { global: { provide: provides } })
   return result
 }
 
-it('reads injected slideover context', () => {
-  const slideover = { isOpen: ref(true) }
-  const ctx = useInjectedSetup({ [SlideoverKey as unknown as string]: slideover }, () => useSlideover())
-  expect(ctx.isOpen.value).toBe(true)
+it('reads the injected form context', () => {
+  const form = { errors: ref({ title: ['Required.'] }) }
+  const context = useInjectedSetup({ [FormContextKey as symbol]: form }, () => useFormContext())
+  expect(context.errors.value.title).toEqual(['Required.'])
 })
 ```
 

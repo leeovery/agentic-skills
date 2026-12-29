@@ -200,7 +200,8 @@ Use provider test keys, not mocks:
 |------------|---------------------------------------|--------------------------------------------------|
 | Turnstile  | `1x00000000000000000000AA` (pass)     | `1x0000000000000000000000000000000AA` (pass)     |
 |            | `2x00000000000000000000AB` (fail)     | `2x0000000000000000000000000000000AA` (fail)     |
-| reCAPTCHA v3 | `6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI` | `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe` |
+| reCAPTCHA v2 | `6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI` | `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe` |
+| reCAPTCHA v3 | None: create a key of its own for testing | |
 
 This hits the real verification code path; mocking the verifier hides bugs.
 
