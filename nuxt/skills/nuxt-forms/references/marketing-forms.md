@@ -20,7 +20,7 @@ import { z } from 'zod'
 
 export const contactFormSchema = z.object({
   name:  z.string().trim().min(1).max(200),
-  email: z.string().trim().toLowerCase().email().max(200)
+  email: z.string().trim().toLowerCase().pipe(z.email().max(200))
 })
 
 // The server accepts the form schema + server-required fields
@@ -62,7 +62,7 @@ function coerceUrl(v: unknown): unknown {
 }
 
 const optionalUrl = z
-  .preprocess(coerceUrl, z.string().url('Enter a valid URL').or(z.literal('')))
+  .preprocess(coerceUrl, z.url('Enter a valid URL').or(z.literal('')))
   .optional()
   .default('')
 ```
@@ -133,8 +133,7 @@ A `<UButton type="submit">` inside `<UForm>` can silently no-op — click regist
 
 ```vue
 <script setup lang="ts">
-import type { Form } from '@nuxt/ui'
-const formRef = useTemplateRef<InstanceType<typeof Form>>('form')
+const formRef = useTemplateRef('formRef')
 
 async function onSubmitClick() {
   if (loading.value) return
@@ -144,7 +143,7 @@ async function onSubmitClick() {
 </script>
 
 <template>
-  <UForm ref="form" :schema="schema" :state="form" @submit="onSubmit">
+  <UForm ref="formRef" :schema="schema" :state="form" @submit="onSubmit">
     <UButton :loading :disabled="loading" @click="onSubmitClick">Submit</UButton>
   </UForm>
 </template>
@@ -211,14 +210,14 @@ export default defineEventHandler(async (event) => {
   // 2. Schema validation
   const parsed = contactPayloadSchema.safeParse(raw)
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message ?? 'Invalid' })
+    throw createError({ status: 400, statusText: parsed.error.issues[0]?.message ?? 'Invalid' })
   }
   const data = parsed.data
 
   // 3. CAPTCHA (network call)
   const result = await verifyTurnstileToken(data.turnstileToken, event)
   if (!result.success) {
-    throw createError({ statusCode: 400, statusMessage: 'Human verification failed.' })
+    throw createError({ status: 400, statusText: 'Human verification failed.' })
   }
 
   // 4. Rate limit (DB read)
@@ -245,7 +244,7 @@ Two rules in that order:
 
 ## Surface server errors via `statusMessage`
 
-`$fetch` rejects with a `FetchError` carrying the server's `statusMessage` on `err.data.statusMessage`. Surface it:
+`$fetch` rejects with a `FetchError` carrying the server's `statusText` on `err.data.statusMessage`. Surface it:
 
 ```typescript
 try {
@@ -256,7 +255,7 @@ try {
 }
 ```
 
-The server controls the message (`createError({ statusMessage: 'Too many submissions.' })`), the client just displays it.
+The server controls the message (`createError({ statusText: 'Too many submissions.' })`), the client just displays it.
 
 ---
 

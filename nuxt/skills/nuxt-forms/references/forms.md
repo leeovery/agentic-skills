@@ -117,59 +117,61 @@ const onError = ({ error }: { error: unknown }) => {
 
 <template>
   <USlideover title="Create Post">
-    <XForm
-      ref="formRef"
-      url="/api/posts"
-      method="POST"
-      :data="formData"
-      :waiting="waitingFor.posts.creating"
-      @submit="onSubmit"
-      @success="onSuccess"
-      @error="onError"
-    >
-      <div class="space-y-4">
-        <!-- Author lookup -->
-        <AuthorEmailInput
-          v-model:email="formData.email"
-          v-model:author="existingAuthor"
-        />
+    <template #body>
+      <XForm
+        ref="formRef"
+        url="/api/posts"
+        method="POST"
+        :data="formData"
+        :waiting="waitingFor.posts.creating"
+        @submit="onSubmit"
+        @success="onSuccess"
+        @error="onError"
+      >
+        <div class="space-y-4">
+          <!-- Author lookup -->
+          <AuthorEmailInput
+            v-model:email="formData.email"
+            v-model:author="existingAuthor"
+          />
 
-        <!-- Name -->
-        <UFormField label="Name" name="name">
-          <UInput v-model="formData.name" />
-        </UFormField>
+          <!-- Name -->
+          <UFormField label="Name" name="name">
+            <UInput v-model="formData.name" />
+          </UFormField>
 
-        <!-- Content -->
-        <UFormField label="Content" name="content">
-          <UTextarea v-model="formData.content" rows="3" />
-        </UFormField>
+          <!-- Content -->
+          <UFormField label="Content" name="content">
+            <UTextarea v-model="formData.content" :rows="3" />
+          </UFormField>
 
-        <!-- Publish date -->
-        <UFormField label="Publish At" name="publishAt">
-          <UInput v-model="formData.publishAt" type="datetime-local" />
-        </UFormField>
+          <!-- Publish date -->
+          <UFormField label="Publish At" name="publishAt">
+            <UInput v-model="formData.publishAt" type="datetime-local" />
+          </UFormField>
 
-        <!-- Options -->
-        <div class="space-y-2">
-          <UCheckbox v-model="formData.isDraft" label="Save as draft" />
-          <UCheckbox v-model="formData.notifySubscribers" label="Notify subscribers" />
+          <!-- Options -->
+          <div class="space-y-2">
+            <UCheckbox v-model="formData.isDraft" label="Save as draft" />
+            <UCheckbox v-model="formData.notifySubscribers" label="Notify subscribers" />
+          </div>
         </div>
-      </div>
 
-      <template #actions>
-        <UButton
-          variant="ghost"
-          @click="emits('close', false)"
-        >
-          Cancel
-        </UButton>
-        <UButton
-          type="submit"
-          label="Create Post"
-          :loading="is(waitingFor.posts.creating)"
-        />
-      </template>
-    </XForm>
+        <template #actions>
+          <UButton
+            variant="ghost"
+            @click="emits('close', false)"
+          >
+            Cancel
+          </UButton>
+          <UButton
+            type="submit"
+            label="Create Post"
+            :loading="is(waitingFor.posts.creating)"
+          />
+        </template>
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```
@@ -277,7 +279,7 @@ form.data           // reactive data
 
 ```vue
 <UFormField label="Description" name="description">
-  <UTextarea v-model="formData.description" rows="4" />
+  <UTextarea v-model="formData.description" :rows="4" />
 </UFormField>
 ```
 
@@ -287,8 +289,8 @@ form.data           // reactive data
 <UFormField label="Status" name="status">
   <USelect
     v-model="formData.status"
-    :options="PostStatus.values()"
-    option-attribute="text"
+    :items="PostStatus.values()"
+    label-key="text"
   />
 </UFormField>
 ```
@@ -397,15 +399,17 @@ const onSubmit = async (data: UpdatePostData) => {
 
 <template>
   <USlideover title="Edit Post">
-    <XForm
-      :url="`/api/posts/${post.ulid}`"
-      method="PUT"
-      :data="formData"
-      @submit="onSubmit"
-      @success="emits('close', true)"
-    >
-      <!-- Form fields -->
-    </XForm>
+    <template #body>
+      <XForm
+        :url="`/api/posts/${post.ulid}`"
+        method="PUT"
+        :data="formData"
+        @submit="onSubmit"
+        @success="emits('close', true)"
+      >
+        <!-- Form fields -->
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```
