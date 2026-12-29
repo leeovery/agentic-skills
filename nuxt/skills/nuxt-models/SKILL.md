@@ -42,7 +42,7 @@ export default class Post extends Model {
     }
   }
 
-  public override relations(): Record<string, typeof Model> {
+  public override relations(): Record<string, any> {
     return {
       author: Author,
     }
