@@ -21,6 +21,7 @@ Jobs, events and listeners move work off the request; none of them does the work
 - **Listeners are queued and call one action.** `implements ShouldQueue`, the action constructor-injected, `handle()` passes it the event's model. A slow or failing listener then can't fail the request that fired the event. The one exception is a listener that writes the current request's session, such as [laravel-auth](../laravel-auth/SKILL.md)'s session-version listener: it runs synchronously and makes that write itself, because a queued listener has no request.
 - **Listeners are named for what they do.** After the action they call, without the suffix: `SendOrderReceipt` calls `SendOrderReceiptAction`. Never `SendOrderReceiptListener`.
 - **Listeners are discovered, never registered.** Laravel maps each listener in `app/Listeners` to the event its `handle()` type-hints.
+- **Listeners of one event run in no set order.** Discovery takes the files in whatever order the disk gives, which can differ between a Mac and Linux, and the queue promises none either. Work that has an order is one listener, calling one action that does the steps in turn.
 - **Not `final`.** Jobs, events and listeners are plain classes.
 
 ## Example
