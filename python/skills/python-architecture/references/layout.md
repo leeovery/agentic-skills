@@ -6,11 +6,11 @@ Contents: from `uv init` to the tree · main, `__main__.py` and their test · na
 
 ## From `uv init` to the tree
 
-`uv init --package --python 3.14 shop` gives the src layout, a `uv_build` backend and one script ([python-project](../../python-project/SKILL.md)):
+`uv init --package --python 3.15 shop` gives the src layout, a `uv_build` backend and one script ([python-project](../../python-project/SKILL.md)):
 
 ```
 shop/
-├── .python-version     3.14
+├── .python-version     3.15
 ├── pyproject.toml      [project.scripts] shop = "shop:main"
 ├── README.md
 └── src/
@@ -158,7 +158,7 @@ Python reports a cycle late, as `ImportError: cannot import name ... from partia
 
 No `if TYPE_CHECKING:` imports in an application.
 
-- **On 3.14 an annotation is evaluated only when something reads it** ([PEP 649](https://peps.python.org/pep-0649/)), so a forward reference needs neither quotes nor a guarded import.
+- **An annotation is evaluated only when something reads it** ([PEP 649](https://peps.python.org/pep-0649/)), so a forward reference needs neither quotes nor a guarded import.
 - **A guarded import hides a cycle instead of fixing it.** import-linter still counts it, as it reads `TYPE_CHECKING` blocks unless told not to.
 - **pydantic models and typer commands read their annotations at runtime.** A name imported only for the checker passes pyrefly, then fails: a `BaseSettings` raises `PydanticUserError` when it's first constructed, and a typer command raises `NameError` when it runs. Under the drop-in, ruff's `TC004` catches the first; nothing static catches the second, so a test that runs each command is what does. `TC001` to `TC003`, which would move imports under `TYPE_CHECKING`, are off.
 
