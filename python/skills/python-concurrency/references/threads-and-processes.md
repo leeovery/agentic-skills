@@ -107,11 +107,11 @@ A worker process starts from a fresh interpreter, so it has none of the parent's
 
 | Platform | Default start method |
 |---|---|
-| Linux and other Unix | `forkserver`, since [3.14](https://docs.python.org/3/whatsnew/3.14.html); it was `fork` |
+| Linux and other Unix | `forkserver`; `spawn` where [no temporary directory is writable](https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods) |
 | macOS | `spawn` |
 | Windows | `spawn` |
 
-- **Code that leaned on `fork`** to copy a global into the workers breaks on 3.14's Linux default. Pass the value in.
+- **Code that leaned on `fork`** to copy a global into the workers breaks on every platform's default. Pass the value in.
 - **Both methods import the main module in each worker,** so a module that starts a pool at import starts one per worker. Pools start from functions that `main` calls, never at import ([python-architecture](../../python-architecture/SKILL.md)).
 - **Don't ask for `fork`.** It copies a process that has threads (a pool's, a client's) with their locks as they were at that instant, and a lock held then is held for good in the child. POSIX doesn't support it, and since [3.12](https://docs.python.org/3/whatsnew/3.12.html) Python raises a `DeprecationWarning` when it can see the threads.
 
@@ -154,4 +154,4 @@ class Tally:
 
 ## Free-threaded builds
 
-[3.14](https://docs.python.org/3/whatsnew/3.14.html) supports a build without the GIL (`python3.14t`, [PEP 779](https://peps.python.org/pep-0779/)), but it's optional, a C extension must declare that it supports it, and single-threaded code runs a little slower on it. Code here assumes the default build: parallel computation goes to processes. Nor does it lean on the GIL for correctness, so the locks above are right on either build.
+Python supports a build without the GIL (`python3.15t`, [PEP 779](https://peps.python.org/pep-0779/)), but it's optional, a C extension must declare that it supports it, and single-threaded code runs a little slower on it. Code here assumes the default build: parallel computation goes to processes. Nor does it lean on the GIL for correctness, so the locks above are right on either build.
