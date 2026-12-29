@@ -42,7 +42,7 @@ export default defineNuxtConfig({
 })
 ```
 
-## app.config.ts
+## app/app.config.ts
 
 ```typescript
 export default defineAppConfig({

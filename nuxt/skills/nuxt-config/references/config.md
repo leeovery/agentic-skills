@@ -6,8 +6,6 @@ Build-time configuration for Nuxt:
 
 ```typescript
 // nuxt.config.ts
-import tailwindcss from '@tailwindcss/vite'
-
 export default defineNuxtConfig({
   // SPA mode - SSR disabled
   ssr: false,
@@ -19,17 +17,18 @@ export default defineNuxtConfig({
     '../../../nuxt-layers/x-ui',
   ],
 
-  // Compatibility
-  compatibilityDate: '2025-07-15',
+  // Compatibility - the day the project starts
+  compatibilityDate: '2026-12-29',
 
   // Modules
   modules: [
     'nuxt-auth-sanctum',
     'reka-ui/nuxt',
+    '@nuxt/eslint',
     '@nuxt/ui',
   ],
 
-  // Dev tools
+  // Dev tools - install @nuxt/devtools as a dev dependency
   devtools: { enabled: true },
 
   // Component auto-import without path prefix
@@ -96,10 +95,14 @@ export default defineNuxtConfig({
     },
   },
 
-  // Tailwind CSS
+  // Tailwind CSS - @nuxt/ui registers the Vite plugin
   css: ['~/assets/css/main.css'],
-  vite: {
-    plugins: [tailwindcss()],
+
+  // TypeScript - shared by every generated tsconfig
+  typescript: {
+    tsConfig: {
+      compilerOptions: { strictPropertyInitialization: false },
+    },
   },
 })
 ```
@@ -111,7 +114,7 @@ export default defineNuxtConfig({
 Runtime application configuration:
 
 ```typescript
-// app.config.ts
+// app/app.config.ts
 import LeadRepository from '~/repositories/LeadRepository'
 import ContactRepository from '~/repositories/ContactRepository'
 import SecureLinkRepository from '~/repositories/SecureLinkRepository'
@@ -259,12 +262,19 @@ const handlers = appConfig.errorHandlers
 
 ```json
 {
-  "extends": "./.nuxt/tsconfig.json",
-  "compilerOptions": {
-    "strictPropertyInitialization": false
-  }
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
 }
 ```
+
+Leave this file as it is, and set compiler options in `nuxt.config.ts` under `typescript.tsConfig`, as above.
+
+`nuxt typecheck` runs `vue-tsc`, which doesn't work with TypeScript 7 yet. Install `typescript@6`.
 
 ---
 
@@ -290,17 +300,15 @@ export default withNuxt({
 ```css
 /* app/assets/css/main.css */
 @import "tailwindcss";
+@import "@nuxt/ui";
 
-@theme {
-  /* Custom colors */
-  --color-primary-50: oklch(0.97 0.02 250);
-  --color-primary-500: oklch(0.55 0.2 250);
-  --color-primary-900: oklch(0.25 0.1 250);
-
+@theme static {
   /* Custom fonts */
   --font-sans: 'Inter', sans-serif;
 }
 ```
+
+Set the primary and neutral colours in `app/app.config.ts` under `ui.colors`. See [nuxt-design-tokens](../../nuxt-design-tokens/SKILL.md).
 
 ---
 
@@ -309,7 +317,7 @@ export default withNuxt({
 ```
 nuxt.config.ts       → Build-time, modules, layers
     ↓
-app.config.ts        → Runtime, repositories, handlers
+app/app.config.ts    → Runtime, repositories, handlers
     ↓
 .env                 → Environment-specific values
     ↓
@@ -323,7 +331,7 @@ runtimeConfig        → Merged and available at runtime
 Extend TypeScript types for config:
 
 ```typescript
-// In app.config.ts
+// In app/app.config.ts
 declare module 'nuxt/schema' {
   interface AppConfigInput {
     repositories?: Record<string, RepositoryClass | RepositoryConfig>
