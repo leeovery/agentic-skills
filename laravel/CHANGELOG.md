@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-29
+
+The Laravel quality skill's Rector config now works with Rector 2.9.
+
+🔧 Changed
+
+- Model examples now declare attribute accessors as `protected`, placed after the model's other methods.
+- Enum and money examples now call methods directly on `new` objects, without wrapping parentheses.
+
+🐛 Fixed
+
+- The `laravel-quality` Rector config now runs on Rector 2.9 and picks up your PHP and Laravel versions from the project, so upgrades no longer mean editing it.
+
 ## [0.5.0] - 2026-12-29
 
 Test setups now reset the database with Laravel's own `RefreshDatabase`, so a changed seeder is no longer missed.
