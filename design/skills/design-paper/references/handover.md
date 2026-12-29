@@ -22,7 +22,7 @@ Read this when a design is finished, or looks it, and something will be built fr
 
 ## One list says what's built
 
-- **A line for each feature,** in plain words, grouped as its user would think of them: its name, what someone can do, and its board numbers. A line with no board yet, or still to talk through, says so.
+- **A line for each feature,** in plain words, grouped as its user would think of them: its name, what someone can do, and its boards, by page and board alone (`3.28`), so a redesign leaves the line right. A line with no board yet, or still to talk through, says so.
 - **The list is what's built, the boards are how it looks, and the project's record is why.** A drawing isn't a promise of a feature: what isn't on the list isn't built.
 - **It lives in the project,** beside the spec, and stays true: a feature added, dropped or drawn elsewhere changes its line at once.
 - **The person reads it** before the build is planned, and takes off what they don't want.
@@ -31,9 +31,9 @@ Read this when a design is finished, or looks it, and something will be built fr
 
 Whoever builds or reviews a screen then looks at a file, with no need of Paper.
 
-- **Every canonical board** is exported with `export`, as WebP at 2x, and saved by its number alone: `3.28.2.webp`. Where `export` answers with a link, download it then, as the link lasts a day.
+- **Every canonical board** is exported with `export`, as WebP at 2x, and saved by its whole number: `3.28.2.webp`. Where `export` answers with a link, download it then, as the link lasts a day.
 - **One folder in the project, ignored by git,** since Paper makes it again at any time. An index beside the pictures gives Paper's id for the file, then for each board its number, name, Paper's id and when it was exported.
-- **When a board changes, its picture is made again in the same round.** A stale picture is worse than none.
+- **When a board changes, its picture is made again in the same round,** and a new version's picture takes the old one's place. A stale picture is worse than none.
 - **A picture shows the look, never the exact values.** Sizes, words, components and tokens come from the board's code, through `export_jsx`. Whoever builds a screen needs both.
 
 ## Then

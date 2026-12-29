@@ -103,14 +103,16 @@ A feature idea is a feature not yet agreed, which the person and Claude talk thr
 
 ## Numbering
 
-- **A number is given once and never changes.** No other board is ever given it, and a board keeps it when it moves and when it's archived, so a decision, a list, a task or a picture can name a board and still be right a year later. A page's number is kept the same way.
-- **Page, subject, board,** as in `3.28.2 · Field card · pinned`: a dot means inside, so this is page 3, its 28th subject, that subject's second board. A subject is one screen, or one thing on it, with its states and steps. One with a single board still numbers it, `3.4.1`, so a second changes nothing. No leading zeros.
-- **A state of the same screen is a board of its own,** with the next number in its subject.
-- **What's new takes the next number never used,** the Archive counted, wherever it stands: a board in its subject, a subject on its page, a page in the file. A page is still laid out to be read left to right, top to bottom, and its numbers needn't run in that order.
-- **A version is a replacement.** The new board takes over the number, so `3.28.2` always finds the current one, and the one it replaced goes to Archive as `3.28.2 v1`, the next as `v2`. A tweak in place makes no version.
-- **A letter is another take on the same thing, never a state of it.** It leads the name of an option waiting for a pick, as in `A · Alone`, and goes once the option is picked and takes its number.
-- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.2.1 · Type`, `C.3.1 · Alert`, `C.3.2 · Alert · in a panel`, `B.1.1 · Logo`. Components holds only the product's components.
-- A board in Scratch or Proposed has no number: it takes the name it will keep, and gets its number when it's taken. Ideas, Archive and Furniture give none of their own.
+A number is a board's address. It says which board, and nothing about its order or its place on the page.
+
+- **Page, board, version,** as in `3.28.2 · Field card`: page 3, board 28, its second version. No leading zeros. `3.28` on its own means that board at its current version.
+- **A board is numbered when its design is taken,** all three parts at once: the next board number its page has never used, counting the boards in Archive, at version 1. In Scratch or Proposed it has only the name it will keep. The A, B or C on an option is there to pick by, and is no part of any number.
+- **Every number in a file is unique, and none is used twice,** archived boards included. A board moves freely about its page, and a page about the page list, and their numbers stay as they are. So numbers needn't run in order, though a page is still laid out to be read left to right, top to bottom. A page added later takes the next page number never used.
+- **A redesign the person takes is the next version:** `3.28.2` takes the place of `3.28.1`, which goes to Archive under its own number. An edit in place changes no number.
+- **Each state of a screen is a board of its own,** with its own board number. Its name says what it's a state of: `3.29.1 · Field card · pinned`.
+- **A board moved to another page is numbered again,** as a new board there, since its address has changed. The list, the pictures and the tasks that named it get the new number. The old one is noted beside it in the project's record, and never used again. Going to Archive isn't such a move: a board keeps its number there.
+- On a system page a letter stands where a product page has its number: F for Foundations, C for Components, B for Brand, as in `F.2.1 · Type`, `C.3.1 · Alert`, `C.4.1 · Alert · in a panel`, `B.1.1 · Logo`. Components holds only the product's components.
+- Ideas, Archive and Furniture give no numbers of their own.
 - Keep the descriptive part short: a name stays under 50 characters (`known-issues.md`).
 - **A file still numbered in reading order, with letters for states,** can be renumbered once, on the person's yes: all of it at one time, and before a list or pictures are made from it. A table of old numbers to new goes in the project's record, whose past entries go on using the old ones.
 
