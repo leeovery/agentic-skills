@@ -30,6 +30,8 @@ if (error instanceof ValidationError) {
 
 ```typescript
 // app/app.config.ts
+import { ValidationError } from '#layers/base/app/errors/validation-error'
+
 export default defineAppConfig({
   errorHandlers: {
     401: async ({ flash }) => navigateTo('/auth/login'),
