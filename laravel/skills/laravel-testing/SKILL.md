@@ -130,8 +130,8 @@ Read [references/factories.md](references/factories.md) when writing or extendin
 
 - **A real database on the production engine**: a separate test database, configured in `.env-testing` ([laravel-providers](../laravel-providers/SKILL.md) owns the env templates). SQLite in memory hides the engine's differences in JSON, dates and constraints.
 - **`phpunit.xml` forces `APP_ENV=testing`, and sets nothing else.** Without `force="true"`, an `APP_ENV` exported in the shell wins, Laravel loads `.env`, and the suite runs against the dev database.
-- **The tests refuse any database but the test one.** `TestCase::createApplication()` checks the connection's database name against the test database and its parallel copies, and throws on anything else, before anything is written. A missing `.env.testing` would otherwise point `FastRefreshDatabase` at the dev database and wipe it.
-- **Reset with `FastRefreshDatabase`** (plannr/laravel-fast-refresh-database), applied in `tests/Pest.php`. A multi-tenant app on one database under row-level security resets with `RefreshDatabase` instead and keeps tenanted tests apart by tenant ([laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md)).
+- **The tests refuse any database but the test one.** `TestCase::createApplication()` checks the connection's database name against the test database and its parallel copies, and throws on anything else, before anything is written. A missing `.env.testing` would otherwise point `RefreshDatabase` at the dev database and wipe it.
+- **Reset with Laravel's `RefreshDatabase`**, applied in `tests/Pest.php`. It runs `migrate:fresh` once for each test process, then each test in a transaction. A trait that skips the rebuild while no migration has changed, such as `FastRefreshDatabase`, saves about a second a run and keeps old data it shouldn't: after a change to a seeder or anything else that isn't a migration, and after a test whose writes were committed. Where a long list of migrations makes the rebuild slow, `schema:dump` shortens it. A multi-tenant app uses one of [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md)'s harnesses.
 - **No real outbound requests.** `TestCase::setUp()` calls `Http::preventStrayRequests()`; once the app has a Saloon connector, `tests/Pest.php` calls `Saloon\Config::preventStrayRequests()` once, at the top, because the first doesn't catch Saloon's requests. A request with no fake then throws.
 - **Run the suite through the composer scripts**, `composer pest` or `composer pest-dirty` ([laravel-quality](../laravel-quality/SKILL.md) owns them, and the general architecture tests).
 
@@ -188,7 +188,7 @@ A role that may create asserts `assertUnprocessable()` on the same empty `POST`:
 - [laravel-models](../laravel-models/SKILL.md) — `#[UseFactory]` and model helpers
 - [laravel-query-builders](../laravel-query-builders/SKILL.md) — the builder methods under test
 - [laravel-quality](../laravel-quality/SKILL.md) — the architecture test, composer scripts and strict types
-- [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md) — the harnesses a multi-tenant app uses in place of plain `FastRefreshDatabase`: one for a database per tenant, one for a single database under row-level security
+- [laravel-multi-tenancy](../laravel-multi-tenancy/SKILL.md) — the harnesses a multi-tenant app uses in place of plain `RefreshDatabase`: one for a database per tenant, one for a single database under row-level security
 - [laravel-providers](../laravel-providers/SKILL.md) — `.env-testing` and the other env templates
 - [laravel-database](../laravel-database/SKILL.md) — seeders, and the `testing` branch `$seed = true` runs
 - [laravel-auth](../laravel-auth/SKILL.md) — signing in under the session version, takeover and enumeration tests

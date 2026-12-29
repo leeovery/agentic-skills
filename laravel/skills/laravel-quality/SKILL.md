@@ -1,6 +1,6 @@
 ---
 name: laravel-quality
-description: Pint, Rector, Larastan at level 8, Pest type coverage and architecture tests guard quality, and Vite+ formats each commit; strict types and return types everywhere but controllers. Use when setting up or running these tools, typing code, configuring Larastan or the commit hook, adding architecture tests, or when Pest, PHPStan, Larastan or FastRefreshDatabase misbehaves.
+description: Pint, Rector, Larastan at level 8, Pest type coverage and architecture tests guard quality, and Vite+ formats each commit; strict types and return types everywhere but controllers. Use when setting up or running these tools, typing code, configuring Larastan or the commit hook, adding architecture tests, or when Pest, PHPStan or Larastan misbehaves.
 ---
 
 # Laravel Quality
@@ -23,7 +23,7 @@ Five tools keep a codebase consistent: Pint formats it, Rector refactors and upg
 - **Framework glue is excluded from coverage.** Service providers and console commands carry a class-level `@codeCoverageIgnore` docblock, so coverage measures the code that holds logic.
 - **No coverage or type-coverage minimum.** Both are reports to read, not gates: no `--min`.
 
-Read [references/known-issues.md](references/known-issues.md) when a Pest arch expectation, `->throws()`, PHPStan, Larastan or `FastRefreshDatabase` misbehaves.
+Read [references/known-issues.md](references/known-issues.md) when a Pest arch expectation, `->throws()`, PHPStan or Larastan misbehaves.
 
 ## Example
 

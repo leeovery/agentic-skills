@@ -1,6 +1,6 @@
 # Testing a multi-tenant app
 
-The harness gives every tenanted test an initialised tenant without the test mentioning one, and provisions a tenant database only when the migrations change. It keeps [laravel-testing](../../laravel-testing/SKILL.md)'s setup, one `TestCase` and `FastRefreshDatabase`, with one substitution.
+The harness gives every tenanted test an initialised tenant without the test mentioning one, and provisions a tenant database only when the migrations change. It keeps [laravel-testing](../../laravel-testing/SKILL.md)'s setup, with one substitution: a wrapper of `FastRefreshDatabase` (plannr/laravel-fast-refresh-database) in place of `RefreshDatabase`, so the testing tenant's database outlives a run.
 
 - **One testing tenant, kept between tests and runs.** The first tenanted test creates it, with the key `testing`, through the real `TenantCreated` pipeline, so its database is created, migrated and seeded exactly as in production. It's created before the test's transactions open, so its row commits and every later tenanted test reuses it.
 - **Two transactions per tenanted test.** Tenancy is initialised first, then one transaction opens on the central connection and one on the tenant connection, under one transactions manager, so after-commit callbacks behave as in any other test. Both roll back after the test.
@@ -22,7 +22,7 @@ The harness gives every tenanted test an initialised tenant without the test men
 
 ## Where it departs from laravel-testing, and why
 
-`Pest.php` applies `FastRefreshDatabaseWithTenancy` where laravel-testing applies `FastRefreshDatabase`, and adds one line giving the `Tenanted/` folders the `RunsInTenant` marker:
+`Pest.php` applies `FastRefreshDatabaseWithTenancy` where laravel-testing applies `RefreshDatabase`, and adds one line giving the `Tenanted/` folders the `RunsInTenant` marker:
 
 ```php
 uses(TestCase::class, FastRefreshDatabaseWithTenancy::class)->in('Feature', 'Unit', 'Architecture');
@@ -30,7 +30,7 @@ uses(RunsInTenant::class)->in('Feature/Tenanted', 'Unit/Tenanted');
 ```
 
 - **The testing tenant must exist before the central transaction opens**, or its row rolls back after every test while its database stays. `FastRefreshDatabaseWithTenancy` creates it in its override of `FastRefreshDatabase`'s `beginDatabaseTransaction()`.
-- **Never apply `FastRefreshDatabase` beside it, and never move the wrapper onto a parent test case.** The plain trait on the test class would override the parent's `beginDatabaseTransaction()`, and tenanted tests would write to the central database.
+- **Never apply `RefreshDatabase` beside it, and never move the wrapper onto a parent test case.** The plain trait on the test class would override the parent's `beginDatabaseTransaction()`, and tenanted tests would write to the central database.
 - **The marker is a trait, not a second test case.** `RunsInTenant` overrides `runsInTenant()`, which `ManagesTenants` defines as `false` on `TestCase`.
 
 Read [known-issues.md](known-issues.md) when the harness misbehaves after upgrading Pest or `FastRefreshDatabase`.
