@@ -9,18 +9,18 @@ What a project needs before its first test. A project that already has `tests/Pe
 
 declare(strict_types=1);
 
-use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Saloon\Config as SaloonConfig;
 use Tests\TestCase;
 
 SaloonConfig::preventStrayRequests();
 
-uses(TestCase::class, FastRefreshDatabase::class)->in('Feature', 'Unit', 'Architecture');
+uses(TestCase::class, RefreshDatabase::class)->in('Feature', 'Unit', 'Architecture');
 ```
 
 Saloon's guard runs once here, never per test. Leave it out until the app has a Saloon connector.
 
-In a multi-tenant app, `Pest.php` applies [laravel-multi-tenancy](../../laravel-multi-tenancy/SKILL.md)'s `FastRefreshDatabaseWithTenancy` in place of `FastRefreshDatabase`, never beside it.
+In a multi-tenant app, `Pest.php` applies the trait of [laravel-multi-tenancy](../../laravel-multi-tenancy/SKILL.md)'s harness in place of `RefreshDatabase`, never beside it.
 
 Below the `uses()` call go the project's own test helpers, as plain functions: one per way a test signs in, when the app has more than one kind of user or guard, and any custom expectation added with `expect()->extend()`. Every test file then shares them, and the next agent finds them in one place.
 

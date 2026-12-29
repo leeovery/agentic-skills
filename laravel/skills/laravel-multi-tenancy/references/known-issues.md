@@ -58,11 +58,18 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** the database-per-tenant test harness, which creates the testing tenant in that override.
 - **Fixed when:** never a fix, but a breakage: if a release renames the method or calls it elsewhere, tenanted tests write to the central database or lose the testing tenant's row. Check the harness after upgrading the package.
 
+## `FastRefreshDatabase` misses a changed seeder
+
+- **Seen:** plannr/laravel-fast-refresh-database, version not recorded, 2026-10-13
+- **What happens:** it checksums migration files only, so a changed seeder doesn't rebuild the test database, and the tests keep the data the old seeder wrote. Delete `storage/app/migration-checksum_*.txt` to force the rebuild.
+- **Affects:** the database-per-tenant test harness, the only one still on it: reference data seeded with `$seed = true`, and the testing tenant's own seeders.
+- **Fixed when:** changing a seeder alone rebuilds the test database on the next run.
+
 ## Pest's `uses()->in()` and nested folders
 
 - **Seen:** pestphp/pest, version not recorded, 2026-10-13
 - **What happens:** Pest throws when a directory and a directory inside it are given different test case classes, while traits given to a nested directory merge. A trait it applies lands on the generated test class, so it overrides a method a parent test case defines.
-- **Affects:** the test harnesses: the `Tenanted/` marker is a trait, never a second test case, and the tenancy wrapper is applied through `uses()`, never on a parent test case, where the plain `FastRefreshDatabase` on the test class would override its `beginDatabaseTransaction()`.
+- **Affects:** the test harnesses: the `Tenanted/` marker is a trait, never a second test case, and the tenancy wrapper is applied through `uses()`, never on a parent test case, where a plain `RefreshDatabase` on the test class would override its `beginDatabaseTransaction()`.
 - **Fixed when:** Pest allows nested test case classes; the trait override is PHP's rule and won't change.
 
 ## Tests fire console events only with `WithConsoleEvents`

@@ -53,13 +53,6 @@ These are the test tools' quirks for every Laravel skill: the skills that pin a 
 - **Affects:** laravel-database's `DatabaseSeeder` shape, whose environment `match` has no `default`.
 - **Fixed when:** `DatabaseSeeder::run()` passes level 8 without the `@throws`.
 
-## `FastRefreshDatabase` misses a changed seeder
-
-- **Seen:** plannr/laravel-fast-refresh-database, version not recorded, 2026-10-13
-- **What happens:** it checksums migration files only, so a changed seeder doesn't rebuild the test database, and the tests keep the data the old seeder wrote. Delete `storage/app/migration-checksum_*.txt` to force the rebuild.
-- **Affects:** laravel-testing's reference data seeded with `$seed = true`, and laravel-database's seeders.
-- **Fixed when:** changing a seeder alone rebuilds the test database on the next run.
-
 ## `not->toUse('App')` passes when nothing in `App\` autoloads
 
 - **Seen:** pestphp/pest, version not recorded, 2026-10-13
