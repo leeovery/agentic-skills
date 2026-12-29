@@ -55,16 +55,16 @@ if (isAuthenticated.value) { /* ... */ }
 const { can, cannot } = usePermissions()
 
 // Single permission
-if (can('leads.create')) { /* ... */ }
+if (can('posts.create')) { /* ... */ }
 
 // In templates
-<UButton v-if="can('leads.create')" @click="createLead">Create</UButton>
+<UButton v-if="can('posts.create')" @click="createPost">Create</UButton>
 ```
 
 ## Page Protection
 
 ```typescript
 definePageMeta({
-  permissions: 'leads.list',
+  permissions: 'posts.list',
 })
 ```
