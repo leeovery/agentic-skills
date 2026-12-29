@@ -588,12 +588,12 @@ def test_the_domain_name_guard_finds_a_manager_and_a_repeat(tmp_path: Path) -> N
     write(
         tmp_path,
         "src/shop/order/manage.py",
-        '''
+        """
         class OrderManager:
             def cancel_order(self) -> None: ...
 
             def reorder(self) -> None: ...
-        ''',
+        """,
     )
     write(tmp_path, "src/shop/money.py", "def parse_money() -> None: ...")
     write(tmp_path, "src/shop/logs/json.py", "class JsonHandler: ...")

@@ -73,8 +73,7 @@ class FakeRefunder:
     refunded: list[Refund] = field(default_factory=list)
     error: Exception | None = None
 
-    def refund(self, refund: Refund) -> None:
-        ...
+    def refund(self, refund: Refund) -> None: ...
 ```
 
 No class names `Refunder`. A `refund` that drifts from it fails `pyrefly check` at the line that passes the `Gateway`, naming the parameter that no longer fits. `Refund`, the value it takes, is in [services.md](references/services.md#the-protocol), and the fake whole in [python-testing](../python-testing/SKILL.md).

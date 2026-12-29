@@ -90,9 +90,7 @@ When the work arrives as a stream, or there's too much to hold a task for each, 
 
 ```python
 # src/shop/settlement/settle.py, on Settler
-async def settle_stream(
-    self, payment_ids: AsyncIterable[PaymentId]
-) -> list[PaymentId]:
+async def settle_stream(self, payment_ids: AsyncIterable[PaymentId]) -> list[PaymentId]:
     """Settle payments as they arrive, and return those that failed."""
     queue: asyncio.Queue[PaymentId] = asyncio.Queue(maxsize=self.limit)
     unsettled: list[PaymentId] = []
@@ -103,6 +101,7 @@ async def settle_stream(
             await queue.put(payment_id)
         queue.shutdown()
     return unsettled
+
 
 async def _work(
     self,
