@@ -45,7 +45,7 @@ channel.on('PostUpdated', (event) => {
 })
 
 // Multiple events
-channel.on(['PostCreated', 'PostUpdated', 'PostDeleted'], refresh)
+channel.on(['PostCreated', 'PostUpdated', 'PostDeleted'], () => refresh())
 
 // Cleanup
 onUnmounted(() => {
