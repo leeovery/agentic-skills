@@ -16,7 +16,7 @@ Class-based enums with behavior methods and model casting integration.
 ```typescript
 // app/enums/PostStatus.ts
 import type { BadgeProps } from '@nuxt/ui'
-import Enum from '#layers/base/app/enums/Enum'
+import Enum from '#layers/base/app/enums/enum'
 import type { Castable } from '#layers/base/app/types'
 
 export default class PostStatus extends Enum implements Castable {
@@ -41,10 +41,6 @@ export default class PostStatus extends Enum implements Castable {
       default: return 'neutral'
     }
   }
-
-  get text(): string {
-    return this.value
-  }
 }
 ```
 
@@ -57,8 +53,11 @@ status: PostStatus
 // Comparisons
 post.status.is(PostStatus.Published)
 
-// Get all values
-PostStatus.values()
+// Get all values, as { value, key, text } for a select
+PostStatus.getConstants()
+
+// Display text, from the constant's name: 'Pending review'
+PostStatus.PendingReview.text
 
 // In templates
 <UBadge :color="post.status.color()">{{ post.status.text }}</UBadge>
