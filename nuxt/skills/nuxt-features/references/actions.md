@@ -28,8 +28,8 @@ export default function {verb}{Entity}ActionFactory() {
 ---
 
 > **Note:** `useHandleActionError` is an **app-level** composable, not part of the
-> shared layer. Create it in your app's `app/composables/` (teri-for-ops has a
-> reference implementation) — it centralises mapping API errors to flash messages.
+> shared layer. Create it in your app's `app/composables/`, as below. It
+> centralises mapping API errors to flash messages.
 
 ## Complete Action Examples
 
@@ -134,6 +134,8 @@ Standardized error handling with user-friendly messages:
 
 ```typescript
 // app/composables/useHandleActionError.ts
+import { ValidationError } from '#layers/base/app/errors/validation-error'
+
 export function useHandleActionError() {
   const flash = useFlash()
 

@@ -64,6 +64,7 @@ import type Post from '~/models/Post'
 export type UpdatePostData = Partial<{
   title: string
   content: string
+  status: string
   publishedAt: string
   isDraft: boolean
 }>
@@ -107,19 +108,28 @@ export default function deletePostMutationFactory() {
 
 ## useWait Pattern
 
-Global loading state management:
+Global loading state management. The keys are the app's own, from `app/app.config.ts`:
 
 ```typescript
-const { start, stop, is, waitingFor } = useWait()
+waiting: {
+  // Global operations (no ID)
+  posts: {
+    creating: 'posts.creating',
+    saving: 'posts.saving',
+  },
+  // Per-item operations (with ID)
+  post: {
+    updating: (ulid: string) => `post.${ulid}.updating`,
+    deleting: (ulid: string) => `post.${ulid}.deleting`,
+  },
+},
+```
 
-// Global operations (no ID)
-waitingFor.posts.creating       // Boolean ref: creating any post
-waitingFor.posts.listing        // Boolean ref: listing posts
+```typescript
+const { start, stop, waitIs, waitingFor } = useWait()
 
-// Per-item operations (with ID)
-waitingFor.post.loading(ulid)   // Boolean ref: loading specific post
-waitingFor.post.updating(ulid)  // Boolean ref: updating specific post
-waitingFor.post.deleting(ulid)  // Boolean ref: deleting specific post
+waitingFor.posts.creating       // Key: creating any post
+waitingFor.post.updating(ulid)  // Key: updating a specific post
 ```
 
 ### Starting/Stopping
@@ -144,27 +154,27 @@ try {
 
 `start` / `stop` set and clear a key — right when a single operation waits on it.
 When several operations can wait on the **same** key at once and it must stay
-"waiting" until the last one finishes, use the counted API: `increment` /
-`decrement` (equivalently `start(key, true)` / `stop(key, true)`). The key reads
+"waiting" until the last one finishes, use the counted API: `waitIncrement` /
+`waitDecrement` (equivalently `start(key, true)` / `stop(key, true)`). The key reads
 as waiting while its count is greater than 0.
 
 ```typescript
-const { increment, decrement } = useWait()
+const { waitIncrement, waitDecrement } = useWait()
 
-increment(waitingFor.posts.saving)   // count → 1 (waiting)
-increment(waitingFor.posts.saving)   // count → 2
-decrement(waitingFor.posts.saving)   // count → 1 (still waiting)
-decrement(waitingFor.posts.saving)   // count → 0 (done)
+waitIncrement(waitingFor.posts.saving)   // count → 1 (waiting)
+waitIncrement(waitingFor.posts.saving)   // count → 2
+waitDecrement(waitingFor.posts.saving)   // count → 1 (still waiting)
+waitDecrement(waitingFor.posts.saving)   // count → 0 (done)
 ```
 
 ### Checking State
 
 ```typescript
 // Check if operation in progress
-const isCreating = is(waitingFor.posts.creating)
+const isCreating = computed(() => waitIs(waitingFor.posts.creating))
 
 // Use in templates
-<UButton :loading="is(waitingFor.posts.creating)" />
+<UButton :loading="waitIs(waitingFor.posts.creating)" />
 ```
 
 ---
