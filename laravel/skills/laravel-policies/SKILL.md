@@ -20,8 +20,6 @@ A policy answers one question: may this user do this to this kind of record? It 
 - **Wire the policy with `#[UsePolicy]` on the model** ([laravel-models](../laravel-models/SKILL.md) owns the attribute).
 - **Routes call policies** through `->can()`, as [laravel-routing](../laravel-routing/SKILL.md) says; nothing calls `authorize()`.
 
-Read [references/known-issues.md](references/known-issues.md) when `#[UsePolicy]` or a policy's stub misbehaves.
-
 ## Example
 
 ```php

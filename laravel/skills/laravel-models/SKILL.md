@@ -18,8 +18,6 @@ A model describes a table: its relationships, how each column casts, values deri
 - **Accessors are public, get-only `Attribute` methods.** `new Attribute(get: fn (): string => ...)`, typically projecting a field of a cast DTO or combining columns. A derived value has nothing to write back; writes go through actions.
 - **A model in a polymorphic relation joins the enforced morph map**, which [laravel-providers](../laravel-providers/SKILL.md) owns.
 
-Read [references/known-issues.md](references/known-issues.md) when a model attribute is ignored or doesn't exist.
-
 ## Example
 
 ```php
