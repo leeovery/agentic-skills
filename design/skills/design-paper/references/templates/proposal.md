@@ -12,7 +12,7 @@ export default function Proposal({
   kicker = 'Proposal',
   title = 'Pictures in the list',
   yesLead = 'A yes',
-  yesMeans = 'puts a picture in each row of the list: this replaces 2.01.',
+  yesMeans = 'puts a picture in each row of the list: this replaces 2.1.1.',
   notes,
   heads,
   style,

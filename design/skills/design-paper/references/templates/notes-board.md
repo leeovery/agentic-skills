@@ -77,7 +77,7 @@ import NotesEntry from 'paper:components/{{NOTES_ENTRY_ID}}';
     <div layer-name="Board" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 32, borderRadius: 12, backgroundColor: 'var(--color-paper-page)' }}>
       <div style={{ fontFamily: 'var(--font-paper-mono)', fontSize: '12px', lineHeight: '16px', color: 'var(--color-paper-muted)' }}>NotesBoard · two entries, on the canvas</div>
       <NotesBoard kicker="3 · Editor · 17 Dec">
-        <NotesEntry key="in-place" layer-name="Entry · in place" quote="“We don't need a little footer line like this.”" changed="In place. The footer line on the empty page is gone." lookAt="9.01 · Empty list · first run" />
+        <NotesEntry key="in-place" layer-name="Entry · in place" quote="“We don't need a little footer line like this.”" changed="In place. The footer line on the empty page is gone." lookAt="9.1.1 · Empty list · first run" />
         <NotesEntry key="proposed" layer-name="Entry · proposed" quote="“The person's words, in short.”" changed="Proposed. What changed, and where it waits for the person's call." lookAt="Proposal · its card's name" />
       </NotesBoard>
     </div>
