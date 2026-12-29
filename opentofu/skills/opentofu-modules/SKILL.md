@@ -69,7 +69,7 @@ output "flow_log_id" {
 A unit that builds in another account: the module is unchanged, and the unit's provider says where.
 
 ```hcl
-# Replaces the generated provider for this unit only.
+# In place of the shared provider: a file of its own, which every other unit includes and this one doesn't.
 generate "provider" {
   path      = "provider.tf"
   if_exists = "overwrite_terragrunt"
