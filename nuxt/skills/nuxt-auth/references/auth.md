@@ -38,7 +38,7 @@ export default defineNuxtConfig({
 ```typescript
 // app/plugins/init.ts
 export default defineNuxtPlugin(async (nuxtApp) => {
-  const { init: fetchUser, user: sanctumUser, isAuthenticated } = useSanctumAuth()
+  const { init: fetchUser, user: sanctumUser, isAuthenticated } = useSanctumAuth<{ data: BaseEntity }>()
   const { setUser, clearUser } = useUser()
   const { startSessionWatcher, stopSessionWatcher } = useSessionWatcher()
 
@@ -78,7 +78,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 <script lang="ts" setup>
 definePageMeta({
   layout: 'auth',
-  middleware: 'guest',
+  middleware: 'sanctum:guest',
 })
 
 const { login } = useSanctumAuth()
@@ -179,7 +179,7 @@ if (can(['posts.create', 'posts.update'])) {
 ### Admin Bypass
 
 ```typescript
-// In app.config.ts
+// In app/app.config.ts
 export default defineAppConfig({
   permissions: {
     before: (permission) => {
@@ -216,7 +216,7 @@ definePageMeta({
 
 ```typescript
 definePageMeta({
-  middleware: ['auth', 'verified'],
+  middleware: ['sanctum:auth', 'verified'],
   permissions: 'posts.list',
 })
 ```
@@ -330,7 +330,7 @@ if (can(CreatePost)) { /* ... */ }
 export default defineNuxtPlugin((nuxtApp) => {
   const { trigger } = useConfirmationToast()
   const flash = useFlash()
-  const { logout, refreshSession } = useSanctumAuth()
+  const { logout, refreshIdentity } = useSanctumAuth()
 
   // Pre-expiry warning
   nuxtApp.hook('session-watcher:pre-expire', async () => {
@@ -339,7 +339,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       description: 'Your session will expire soon. Stay logged in?',
       confirmLabel: 'Stay Logged In',
       cancelLabel: 'Logout',
-      onConfirm: () => refreshSession(),
+      onConfirm: () => refreshIdentity(),
       onCancel: () => logout(),
     })
   })
