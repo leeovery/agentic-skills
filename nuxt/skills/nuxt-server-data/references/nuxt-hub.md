@@ -9,6 +9,9 @@ NuxtHub (`@nuxthub/core`) wires D1 + Drizzle into the Nuxt build, exposes `db` a
 export default defineNuxtConfig({
   modules: ['@nuxthub/core'],
 
+  // the migration commands look for the generated schema here
+  buildDir: '.nuxt',
+
   hub: {
     db: {
       dialect: 'sqlite',
@@ -21,6 +24,8 @@ export default defineNuxtConfig({
 ```
 
 The `databaseId` is the UUID Cloudflare assigns to your D1 database. Find it via `wrangler d1 list` or the Cloudflare dashboard.
+
+Set `buildDir` even though `.nuxt` is the name Nuxt uses anyway. Outside `nuxt dev`, Nuxt builds in `node_modules/.cache/nuxt/.nuxt` unless the config names a directory. `nuxt db generate` then looks there for a schema that `nuxt prepare` wrote to `.nuxt`, and stops with `Cannot resolve entry module`.
 
 ## Auto-imports
 
@@ -57,7 +62,7 @@ Both work; named imports are tighter.
 NuxtHub wraps `drizzle-kit generate` to emit migrations based on the diff between your schema and the existing migrations:
 
 ```bash
-npx nuxt-hub db generate
+npx nuxt db generate
 ```
 
 Output:
@@ -88,10 +93,10 @@ This is the part everyone gets wrong. **There is no auto-apply.**
 
 | Path | Applies migrations? |
 | --- | --- |
-| `nuxt build` | No |
+| `nuxt build` | Never to D1. A build for Node applies them to the **local** `.data/db/sqlite.db` |
 | `wrangler deploy` | No |
 | Cloudflare Workers Builds | No |
-| `npx nuxt-hub db migrate` | Only against the **local** `.data/db/sqlite.db` |
+| `npx nuxt db migrate` | Only against the **local** `.data/db/sqlite.db` |
 | `npm run db:migrate:remote` (custom) | Yes, against remote D1 |
 
 ### Local
@@ -103,7 +108,7 @@ rm .data/db/sqlite.db   # nuke local DB
 npm run dev             # next dev start replays all migrations
 ```
 
-`npx nuxt-hub db migrate` is also available but in practice `nuxt dev` does the job.
+`npx nuxt db migrate` is also available but in practice `nuxt dev` does the job.
 
 ### Remote (production D1)
 
@@ -154,9 +159,8 @@ Don't manually `INSERT`/`UPDATE` via wrangler unless debugging. Drizzle's schema
 
 ## NuxtHub features that matter
 
-- **`hubDatabase()`** — lower-level handle if you want raw D1 access without Drizzle. Don't bother unless you have a specific reason; `db` is better.
-- **`hubKV()` / `hubBlob()`** — KV and R2 bindings, configured under `hub: { kv: true, blob: true }`. Same auto-import pattern.
-- **NuxtHub Admin** — `nuxt-hub admin` opens a dashboard for browsing D1 / KV / blobs locally. Useful for debugging.
+- **`kv` / `blob`** — KV and R2 storage, configured under `hub: { kv: true, blob: true }`. Same auto-import pattern as `db`.
+- **Nuxt DevTools** — with `@nuxt/devtools` installed, its NuxtHub tabs browse the local database, KV and blobs. Useful for debugging.
 
 ## Anti-patterns
 

@@ -58,7 +58,7 @@ preferences: text('preferences', { mode: 'json' }).$type<string[]>()
 
 Use for: small structured data (≤10 KB), denormalised arrays/maps, anything you'd otherwise model as a join table for the sake of "purity" but never actually query into.
 
-**Don't** use JSON columns for: data you need to filter or sort by (use a normal column), data > 1 MB (D1 has row size limits).
+**Don't** use JSON columns for: data you need to filter or sort by (use a normal column), data near 2 MB (D1's limit for a row).
 
 ### Defaults
 
@@ -181,7 +181,7 @@ export async function sendNotification(sub: Submission): Promise<void> {
 ## D1-specific concerns
 
 - **No transactions across requests.** D1 supports transactions within a single query batch (`db.batch([...])`); don't try to span multiple HTTP requests.
-- **Row size**: ~1 MB. Don't store images or large JSON blobs.
+- **Row size**: 2 MB at most. Don't store images or large JSON blobs.
 - **No `FOR UPDATE` / row locking.** D1 is eventual-consistency under the hood; use IDs and last-write-wins for concurrent updates.
 - **No stored procedures.** Logic stays in TypeScript.
 - **`now()` doesn't exist in SQLite** — use `datetime('now')` (UTC) or `strftime('%s', 'now')` for unix timestamps.
