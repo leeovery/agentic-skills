@@ -84,7 +84,7 @@ This is how the layout reads shared state without prop-drilling — same composa
 
 ## `<NuxtPage>` persistence
 
-`<NuxtPage>` mounts/unmounts on every route change (including query-param changes by default). Keep state that should survive route changes in the **layout**, not the page:
+`<NuxtPage>` mounts the page again whenever the path changes, params included. A change to the query alone keeps the same page mounted. Keep state that should survive route changes in the **layout**, not the page:
 
 ```vue
 <!-- app/layouts/app.vue -->
@@ -125,7 +125,7 @@ Clunky. Prefer separate layouts when pages need different chrome.
 ## Anti-patterns
 
 - ❌ `WithHeader.vue` and `WithoutHeader.vue` differing only by header — use a prop or a conditional header component
-- ❌ Multiple `<slot />` in one layout — Vue uses the last one, others ignored silently
+- ❌ Multiple `<slot />` in one layout — Vue renders the page in each, so it mounts twice
 - ❌ `<UApp>` inside a layout — goes in `app.vue` once; layout switches will tear down toasts/modals otherwise
 - ❌ Importing `NuxtPage` into a layout — `<slot />` is the integration point
 - ❌ Filename mismatch — kebab-case the filename to match the `layout:` value

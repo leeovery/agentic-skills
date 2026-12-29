@@ -174,7 +174,7 @@ That's the LCP win. Measure with Lighthouse before and after; should drop 1–3 
 - ❌ `preload` on every image — preloads compete for bandwidth, LCP gets worse
 - ❌ Skipping `sizes` — phones fetch the same large file as desktops
 - ❌ Tiny `quality: 30` to "save bandwidth" — image looks terrible, savings are marginal vs format negotiation
-- ❌ Animated GIFs — convert to MP4/WebM via `<NuxtVideo>` (separate module) or convert manually
+- ❌ Animated GIFs — convert to MP4/WebM, and play it with `<video autoplay loop muted playsinline>`
 
 ## Related
 

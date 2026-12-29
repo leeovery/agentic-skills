@@ -13,7 +13,7 @@ File-based routing with common page patterns and navigation.
 
 **[rendering-strategies.md](references/rendering-strategies.md)** - Per-route rendering via `routeRules`: prerender for marketing, `ssr: false` for SPA flows, redirects, layout switching, multi-step page flows that survive refresh + back/forward nav
 
-**[layouts.md](references/layouts.md)** - Flat layouts in `app/layouts/`, per-page switching via `definePageMeta`, slot-based composition, layouts using composables (e.g. apply-flow progress)
+**[layouts.md](references/layouts.md)** - Flat layouts in `app/layouts/`, per-page switching via `definePageMeta`, slot-based composition, layouts using composables
 
 **[seo.md](references/seo.md)** - `useSeoMeta`, `@nuxtjs/seo` module suite, sitemap config, OG images via `nuxt-og-image`, structured data via `nuxt-schema-org`, robots.txt, prerender + SEO interactions
 
@@ -60,8 +60,8 @@ const { data: posts, isLoading, pagination } = getPostsQuery(filters)
 <template>
   <div>
     <UInput v-model="filters.search" placeholder="Search..." />
-    <PostsTable :posts="posts?.data || []" :loading="isLoading" />
-    <XPagination v-if="pagination" v-model:page="filters.page" :pagination="pagination" />
+    <PostsTable :posts="posts ?? []" :loading="isLoading" />
+    <XPagination :filters="filters" :loading="isLoading" :pagination="pagination" />
   </div>
 </template>
 ```
@@ -83,7 +83,7 @@ const { data: post, isLoading } = getPostQuery(ulid)
 
 <template>
   <UTabs v-if="!isLoading && post" :items="tabs">
-    <template #details><PostDetail :post="post.data" /></template>
+    <template #details><PostDetail :post="post" /></template>
   </UTabs>
 </template>
 ```

@@ -24,6 +24,8 @@ export default defineNuxtConfig({
 
 `site.url` is the canonical origin. Every absolute URL in OG tags, sitemap entries, and canonical links is derived from it. Set it explicitly per environment (`NUXT_SITE_URL` for staging vs prod) — without it, you get `localhost:3000` in production canonical tags.
 
+The module also turns on `/llms.txt` (`nuxt-ai-ready`) and skew protection (`nuxt-skew-protection`). Switch either off with `aiReady: false` or `skewProtection: false`.
+
 ## Page-level meta with `useSeoMeta`
 
 ```vue
@@ -233,7 +235,7 @@ See [nuxt-testing/e2e-and-api.md](../../nuxt-testing/references/e2e-and-api.md#t
 - ❌ Setting meta from runtime data (`useFetch` results) on prerendered pages — the meta is computed at build, runtime data doesn't yet exist
 - ❌ Calling `useSeoMeta` inside a `watch` or `onMounted` — late updates don't make it into the prerendered HTML
 - ❌ Setting `ogImage` to a relative URL — must be absolute for Slack/Twitter/Facebook to fetch it; `@nuxtjs/seo` does this conversion if `site.url` is set
-- ❌ Indexing the application flow — set `sitemap.exclude` and `robots.disallow` both
+- ❌ Indexing a private flow — set `sitemap.exclude` and `robots.disallow` both
 - ❌ Skipping `site.url` config — every absolute URL produced by the SEO modules depends on it
 - ❌ Putting SEO content behind `<ClientOnly>` — crawlers see the fallback, not the content
 
