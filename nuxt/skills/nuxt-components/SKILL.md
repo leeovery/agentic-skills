@@ -51,7 +51,7 @@ const formRef = useTemplateRef('formRef')
 const isOpen = ref(false)
 
 // 7. Reactive props
-const formData = ref<CreatePostData>({ title: '', content: '' })
+const formData = ref<CreatePostData>({ title: '', content: '', authorId: '', publishedAt: '', isDraft: true })
 
 // 8. Computed
 const canSubmit = computed(() => formData.value.title && formData.value.content)
@@ -66,10 +66,10 @@ const createPostAction = createPostActionFactory()
 watch(selectedAuthor, (a) => { formData.value.authorId = a?.ulid || '' })
 
 // 12. Methods
-const onSubmit = async (data) => { await createPostAction(data) }
+const onSubmit = async (data: CreatePostData) => { await createPostAction(data) }
 
 // 13. Real-time listeners
-privateChannel(Posts).on(PostCreated, refresh)
+privateChannel(Posts).on(PostCreated, () => refresh())
 
 // 14. Provides
 provide(SlideoverKey, { isOpen })
