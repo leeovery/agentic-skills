@@ -12,32 +12,29 @@ Contents: a script or a command · one-off tools · a standalone script · its l
 ## One-off tools
 
 ```sh
-uvx ruff@0.17.0 check .              # a tool at an exact version, in a throwaway environment
+uvx ruff@0.17.8 check .              # a tool at an exact version, in a throwaway environment
 uvx --from httpie http --version     # a package whose command has another name
 uv run --with ipython ipython        # a tool beside the project's own packages, for one command
 uv tool install httpie               # a tool used every day, across projects, on PATH
 ```
 
 - **`uvx` is `uv tool run`:** it installs into a cached environment and runs, leaving no trace in any project.
-- **Pin the version where the result matters** (`ruff@0.17.0`); a bare `uvx ruff` runs the newest.
+- **Pin the version where the result matters** (`ruff@0.17.8`); a bare `uvx ruff` runs the newest.
 - **Never for a project's own gates.** Inside a project, ruff, pyrefly and pytest come from the lock through `uv run`, so the version that ran locally is the one CI runs.
 
 ## A standalone script
 
-```sh
-uv init --script gateway_status.py --python 3.14
-uv add --script gateway_status.py httpx2
-chmod +x gateway_status.py
-```
-
-`uv init --script` writes the [PEP 723](https://peps.python.org/pep-0723/) block, and `uv add --script` keeps its `dependencies` the way `uv add` keeps a project's. Add the shebang, the first line, and the `[tool.uv]` lines by hand:
+1. `uv init --script gateway_status.py --python 3.15` writes the [PEP 723](https://peps.python.org/pep-0723/) block.
+2. By hand, add the shebang as the first line, and the `[tool.uv]` lines at the end of the block. The cooldown goes in before any dependency: a bound written without it can name a release inside the week, and `uv lock --script` then fails.
+3. `uv add --script gateway_status.py httpx2` keeps the block's `dependencies` the way `uv add` keeps a project's.
+4. `chmod +x gateway_status.py`, once the code is written.
 
 ```python
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.14"
+# requires-python = ">=3.15"
 # dependencies = [
-#     "httpx2>=2.13.1",
+#     "httpx2>=2.18.1",
 # ]
 #
 # [tool.uv]

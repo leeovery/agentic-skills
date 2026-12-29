@@ -45,7 +45,7 @@ PAID_IN_FULL = Refund(
             [PAID_IN_FULL],
             id="refunds a paid order in full",
         ),
-        ...
+        ...,
     ],
 )
 def test_cancel_refunds_only_a_paid_order(order: Order, refunded: list[Refund]) -> None:

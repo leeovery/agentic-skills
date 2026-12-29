@@ -18,10 +18,10 @@ Each runs through `uv run`, so it uses the version pinned in `uv.lock` ([python-
 
 | Gate | Catches | Watch for |
 |---|---|---|
-| `ruff format --check .` | anything not in the one format | it reports and changes nothing; `uv run ruff format .` rewrites. Since ruff 0.16 it formats the Python blocks in Markdown files too |
+| `ruff format --check .` | anything not in the one format | it reports and changes nothing; `uv run ruff format .` rewrites. It formats the Python blocks in Markdown files too |
 | `ruff check .` | the rules in `[tool.ruff.lint]`: the default set and the named families | `--fix` applies only safe fixes; read an `--unsafe-fixes` diff before keeping it |
 | `pyrefly check` | type errors, strict: implicit `Any`, a missing `@override`, an ignore that no longer matches; and, raised to errors by the drop-in, a deprecated call and a `match` missing an enum's member | `pyrefly dump-config` shows where it resolves imports from |
-| `lint-imports` | the contracts in `[tool.importlinter]`: imports pointing outward, frameworks in the domain | an `ignore_imports` entry that matches nothing fails with `No matches for ignored import` |
+| `lint-imports` | the contracts in `[tool.importlinter]`: imports pointing outward, frameworks in the domain | an `ignored_imports` entry that matches nothing fails with `No matches for ignored import` |
 | `pytest` | broken behaviour, any warning, any network call | `strict = true` fails an unregistered marker and an xfail that passes; `--cov` measures coverage, never a gate |
 
 ## The loop
@@ -60,7 +60,7 @@ uv run pytest
 - [ ] All five passed in one run, and the report says so.
 - [ ] A gate failing on code you didn't touch is reported, not skipped or silenced.
 - [ ] No `# noqa` or `# pyrefly: ignore` without its code and its reason.
-- [ ] No per-file ignore, allowance entry, baseline entry, warning filter or `ignore_imports` line added to get green.
+- [ ] No per-file ignore, allowance entry, baseline entry, warning filter or `ignored_imports` line added to get green.
 - [ ] Each comment added says why, not what the code does or what changed.
 
 ## After upgrading a tool

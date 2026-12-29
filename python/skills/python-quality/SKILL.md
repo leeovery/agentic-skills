@@ -14,11 +14,11 @@ Work is done when every gate passes clean, and a rule that must always hold is a
 3. **A suppression names its rule and says why:** `# noqa: S608  # the table name is a constant`, `# pyrefly: ignore[bad-return]  # the stub is wrong`. The drop-in has pyrefly read only its own, so a `# type: ignore` silences nothing. *A bare one silences every rule on the line, for a reason nobody can check, and outlives the finding it was for.* Held by ruff's `PGH004` and `RUF100`, and pyrefly's `unused-ignore`.
 4. **A rule that must always hold is a gate, not a sentence.** ruff's `banned-api` for an import or a call, with `per-file-ignores` naming the one file allowed; an import-linter contract for structure; otherwise a source-guard test that parses with `ast`, keeps an allowance that only shrinks, and has been seen to fail. *A comment or an instruction is read once; a gate fails the day the rule breaks, and says where and what the fix is.*
 5. **pyrefly runs with `preset = "strict"`.** Code that can't pass yet comes in through a baseline that only shrinks: `pyrefly check --baseline=pyrefly-baseline.json --error-stale-baseline`. *Strict reports each implicit `Any`, a value the checker can't see into, and each override missing `@override`; a baseline that can grow is a second config nobody reviews.*
-6. **After raising `requires-python`, run `uv run ruff check --select UP --fix .` until it changes nothing, and commit that alone.** On a 3.14 floor, delete `from __future__ import annotations` by hand: no rule removes it. *A commit that only modernises reviews at a glance; inside a feature it hides the feature.*
+6. **After raising `requires-python`, run `uv run ruff check --select UP --fix .` until it changes nothing, and commit that alone.** On a floor of 3.14 or later, delete `from __future__ import annotations` by hand: no rule removes it. *A commit that only modernises reviews at a glance; inside a feature it hides the feature.*
 7. **New code uses the idioms `requires-python` allows, even beside older code.** Old code is modernised in a change of its own. *Matching the file's older style spreads it.* [modern-python.md](references/modern-python.md) lists what each version allows; ruff's `UP` rules catch the ones with a fix.
 8. **Comments say why:** a constraint, or something that looks wrong and was proven right. They never narrate the code, carry the agent's context ("as requested") or record the change; the commit holds that. Every module opens with a docstring that states its job, and a function's docstring says what its signature can't. *A comment that restates the code goes stale, and one about the change is wrong by the next commit.* Held by ruff's `D100`, `D104` and `ERA001`.
 9. **A commit never mixes a structural change with a behaviour change.** Rename and move with the language server's rename, not by hand or `sed`. *A pure move reviews at a glance, and a rename by reference changes each use by what it is, not by how it's spelled.*
-10. **Never loosen a gate to get green:** no new `per-file-ignores`, allowance or baseline entry, `filterwarnings` ignore or `ignore_imports` line. Fix the code. A gate that's wrong changes in its own commit, with its reason. *A loosened gate stops checking for everyone, and the commit that loosened it reads as a fix.*
+10. **Never loosen a gate to get green:** no new `per-file-ignores`, allowance or baseline entry, `filterwarnings` ignore or `ignored_imports` line. Fix the code. A gate that's wrong changes in its own commit, with its reason. *A loosened gate stops checking for everyone, and the commit that loosened it reads as a fix.*
 
 ## Pattern
 
@@ -104,7 +104,7 @@ A failing guard prints one line per breach, `src/shop/order/helpers.py:1: module
 - ❌ A guard never seen to fail → a second test that writes a breaking module to `tmp_path` and checks the guard reports exactly it.
 - ❌ Loosening a gate to get green: a per-file ignore, an allowance or baseline entry, an `ignore:` warning filter → fix the code.
 - ❌ `[tool.pytest.ini_options]` → `[tool.pytest]`, pytest 9's native TOML; both at once is an error.
-- ❌ `from __future__ import annotations` and quoted names on a 3.14 floor → delete the import, then `ruff check --select UP --fix .` drops the quotes.
+- ❌ `from __future__ import annotations` and quoted names on a floor of 3.14 or later → delete the import, then `ruff check --select UP --fix .` drops the quotes.
 - ❌ `# changed to use the new store`, `# as requested` → nothing in the code; the commit message says it.
 
 ## References

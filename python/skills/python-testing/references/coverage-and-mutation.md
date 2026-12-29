@@ -73,8 +73,9 @@ uv run --group mutation mutmut show "shop.settlement.settle.xǁSettlerǁ_settled
 uv run --group mutation mutmut browse                   # step through them, and retest after a fix
 ```
 
-- **It's an audit, not a gate.** It reruns tests for every mutant, so it runs now and then: on a package after a change to it, or when someone asks whether the tests are strong enough. mutmut 3.8 is Beta, and installed in a `mutation` dependency group of its own ([python-project](../../python-project/SKILL.md)).
-- **POSIX only.** It forks a process per mutant; on Windows it runs inside WSL.
+- **It's an audit, not a gate.** It reruns tests for every mutant, so it runs now and then: on a package after a change to it, or when someone asks whether the tests are strong enough. mutmut 3.10 is still marked Beta, and installed in a `mutation` dependency group of its own ([python-project](../../python-project/SKILL.md)).
+- **A process per mutant.** It forks one on Linux and macOS; Windows has no fork, so there it starts a fresh Python for each, which is slower.
+- **A test that starts a process pool** can stop the run on 3.15 before any mutant is tried: Python warns about forking a process that has threads, and the drop-in fails a test that warns. `process_isolation = "forkserver"` in `[tool.mutmut]` avoids it.
 - **The source guards sit it out.** mutmut copies the project into `mutants/` with each function rewritten, which the guards would fail. Keep `mutants/` out of version control.
 - **It mutates code inside functions,** and only the functions some test calls. Module-level constants and code no test reaches are coverage's to find first.
 - **Read each survivor and decide.** `🙁` survived: either an assert is missing, so write the test that kills it, or the change can't matter, such as a log call's message changed to `"XXpayment %s not settledXX"`. Where a project agrees for every log call, `do_not_mutate_patterns` in `[tool.mutmut]` skips them.

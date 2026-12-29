@@ -170,10 +170,10 @@ def retry_after(response: httpx2.Response) -> float | None:
 
 ## A loop, not a library
 
-The retry is twenty lines in the adapter, not a dependency. Weighed on 2026-10-14:
+The retry is twenty lines in the adapter, not a dependency. Weighed on 2026-12-29:
 
 - **tenacity** (9.2.1): `@retry` fixes the policy, and the real `time.sleep`, at import. Its `Retrying` can be built in the wiring with `sleep=`, but the allow-list and `Retry-After` still need code written here, so it adds nothing the loop lacks.
-- **stamina** (26.1.0, built on tenacity): it sleeps on its own. Tests turn waiting off with `stamina.set_testing(True)`, a module-level switch that also sets the attempt count, so no test can check the waits the policy chose.
+- **stamina** (26.2.0, built on tenacity): it sleeps on its own. Tests turn waiting off with `stamina.set_testing(True)`, a module-level switch that also sets the attempt count, so no test can check the waits the policy chose.
 - **The loop** is a value built in `main`, its every wait visible to a test, and one fewer dependency to review and upgrade ([python-project](../../python-project/SKILL.md)).
 
 ## Translating failures

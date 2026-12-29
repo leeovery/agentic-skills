@@ -45,7 +45,7 @@ async def _settle(
 
 - **Nothing below it calls `asyncio.run`.** Inside a running loop it raises `RuntimeError: asyncio.run() cannot be called from a running event loop`, so a library function that calls it can never be called from async code.
 - **Async clients open inside the coroutine it runs,** with `async with`. `AsyncClient.aclose()` is a coroutine, so sync wiring can't close one; it passes a factory, `partial(httpx2.AsyncClient, ...)`, and `_settle` calls it.
-- **`asyncio.get_running_loop()`** inside a coroutine, when an API wants the loop: `loop.time()` for the loop's clock. Never `get_event_loop()`, which raises on 3.14 when no loop is running, and which the drop-in bans.
+- **`asyncio.get_running_loop()`** inside a coroutine, when an API wants the loop: `loop.time()` for the loop's clock. Never `get_event_loop()`, which raises when no loop is running, and which the drop-in bans.
 - **Ctrl-C cancels the main task.** `asyncio.run` turns the first SIGINT into a cancellation, lets the tasks unwind through their `finally` blocks, then raises `KeyboardInterrupt`, which typer turns into exit code 130 ([python-actions](../../python-actions/SKILL.md)). A task that swallows the cancellation keeps the program running after the first.
 
 ## Tasks and their owner
@@ -90,9 +90,7 @@ When the work arrives as a stream, or there's too much to hold a task for each, 
 
 ```python
 # src/shop/settlement/settle.py, on Settler
-async def settle_stream(
-    self, payment_ids: AsyncIterable[PaymentId]
-) -> list[PaymentId]:
+async def settle_stream(self, payment_ids: AsyncIterable[PaymentId]) -> list[PaymentId]:
     """Settle payments as they arrive, and return those that failed."""
     queue: asyncio.Queue[PaymentId] = asyncio.Queue(maxsize=self.limit)
     unsettled: list[PaymentId] = []
@@ -103,6 +101,7 @@ async def settle_stream(
             await queue.put(payment_id)
         queue.shutdown()
     return unsettled
+
 
 async def _work(
     self,
@@ -215,12 +214,12 @@ The drop-in selects ruff's `ASYNC` family. Inside `async def`, it reports:
 
 ## A hung program
 
-[3.14](https://docs.python.org/3/whatsnew/3.14.html) can list the tasks of a running program from outside it:
+Python can list the tasks of a running program from outside it ([3.14](https://docs.python.org/3/whatsnew/3.14.html)):
 
 ```sh
 python -m asyncio ps 4242      # every task, its name, and what it awaits
 python -m asyncio pstree 4242  # the same, as a tree of who awaits whom
 ```
 
-- It attaches to the process, so it needs the permissions the [remote debugging HOWTO](https://docs.python.org/3.14/howto/remote_debugging.html#permission-requirements) lists. On macOS it refuses with a permissions error unless run with `sudo`.
+- It attaches to the process, so it needs the permissions the [remote debugging HOWTO](https://docs.python.org/3/howto/remote_debugging.html#permission-requirements) lists. On macOS it refuses with a permissions error unless run with `sudo`.
 - Name the tasks you create (`tg.create_task(coro, name=f"settle {payment_id}")`): the listing shows the names, and a stuck one says where to look.

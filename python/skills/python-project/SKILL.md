@@ -14,8 +14,8 @@ uv runs everything, dependencies change only through uv, and the lockfile is the
 3. **A new runtime dependency comes with its reason, the standard library first.** Tools go in `[dependency-groups]` (`lint` and `test`, composed into `dev`), never in `[project.dependencies]`; an extra is only for an optional runtime feature users choose. *Each package is code nobody here reviewed, and one more thing to audit and upgrade; a tool in the runtime list installs on every user's machine.*
 4. **`uv.lock` is committed, and CI installs with `uv sync --locked`,** which fails when the lock no longer matches `pyproject.toml`; `--frozen` installs a stale lock and leaves out whatever it lacks. An upgrade is targeted, `uv lock --upgrade-package httpx2`, and committed alone. *The lock is what CI tested and what production runs; a sweep of upgrades inside a feature hides which one broke what.* Held by `uv sync --locked`, CI's first step.
 5. **Supply chain: a week's cooldown and an audit.** `[tool.uv] exclude-newer = "1 week"` keeps anything uploaded in the last seven days out of the lock and the bounds `uv add` writes, so it goes in before the first `uv add`; `exclude-newer-package` exempts a fix that can't wait. `pip-audit`, fed from `uv export`, runs in CI. `uv audit` takes over once it leaves preview. *A malicious release is usually found and pulled within days, so a week's wait keeps it out; the audit finds what's already in.* Held by the resolver and by pip-audit in CI.
-6. **`requires-python` is the floor, and `.python-version` pins the floor's interpreter:** `>=3.14` and `3.14` for an application, `>=3.11` and `3.11` for a library. Both are committed and raised together. *Without the pin, uv runs the first Python it finds or downloads the newest (3.15, from uv 0.13), so each machine runs a different one; on the floor, code that needs a newer Python fails on your machine before it fails on a user's.*
-7. **A project starts from `uv init --package --python 3.14`:** the src layout, `uv_build` with the upper bound uv writes, and the version in `pyproject.toml` alone. Code that needs the version calls `importlib.metadata.version("shop")` inside a function. *uv's minor releases may break, so the backend stays on the one you tested; a `__version__` literal is a second copy that drifts at the first release.*
+6. **`requires-python` is the floor, and `.python-version` pins the floor's interpreter:** `>=3.15` and `3.15` for an application, `>=3.11` and `3.11` for a library. Both are committed and raised together. *Without the pin, uv runs the first Python it finds or downloads the newest, so each machine runs a different one; on the floor, code that needs a newer Python fails on your machine before it fails on a user's.*
+7. **A project starts from `uv init --package --python 3.15`:** the src layout, `uv_build` with the upper bound uv writes, and the version in `pyproject.toml` alone. Code that needs the version calls `importlib.metadata.version("shop")` inside a function. *uv's minor releases may break, so the backend stays on the one you tested; a `__version__` literal is a second copy that drifts at the first release.*
 8. **One-off tools run through `uvx`, and a standalone script carries [PEP 723](https://peps.python.org/pep-0723/) metadata** and a `#!/usr/bin/env -S uv run --script` shebang. A project's own tools run through `uv run`, never `uvx`. *`uvx ruff` runs the newest ruff, not the locked one, so its findings differ from CI's; a script's inline block is its whole project, installed when it runs.*
 9. **ruff, pyrefly, pytest and import-linter are pinned in the lock and upgraded on purpose, one at a time:** `uv lock --upgrade-package ruff`, the gates run, the new findings fixed, in a commit of its own. *Their minor releases change results: ruff 0.16 grew its default rule set from 59 rules to 413.* Held by the lock.
 
@@ -27,19 +27,19 @@ name = "shop"
 version = "0.1.0"
 description = "A shop's orders: the example domain the Python skills share."
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
-    "httpx2>=2.13.1",
-    "pydantic>=2.13.5",
-    "pydantic-settings>=2.15.0",
-    "typer>=0.27.3",
+    "httpx2>=2.18.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "typer>=0.29.5",
 ]
 
 [project.scripts]
 shop = "shop.cli:main"
 
 [build-system]
-requires = ["uv_build>=0.13.1,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv]
@@ -47,25 +47,25 @@ exclude-newer = "1 week"
 
 [dependency-groups]
 lint = [
-    "import-linter>=2.15",
-    "pyrefly>=1.3.2",
-    "ruff>=0.16.10",
+    "import-linter>=2.18",
+    "pyrefly>=1.5.3",
+    "ruff>=0.17.8",
 ]
 # An audit run now and then, not a gate: `uv run --group mutation mutmut run`.
 mutation = [
-    "mutmut>=3.8.0",
+    "mutmut>=3.10.0",
 ]
 test = [
-    "coverage>=7.16.2",
-    "hypothesis>=6.168.5",
-    "looptime>=0.7",
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
-    "pytest-benchmark>=5.3.0",
+    "coverage>=7.18.0",
+    "hypothesis>=6.177.3",
+    "looptime>=0.10",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-benchmark>=5.3.1",
     "pytest-cov>=7.1.0",
     "pytest-socket>=0.8.1",
-    "syrupy>=6.1.1",
-    "time-machine>=3.5.1",
+    "syrupy>=7.0.4",
+    "time-machine>=3.6.0",
 ]
 # uv syncs dev by default, so `uv sync` installs every tool the gates run.
 dev = [
@@ -88,7 +88,7 @@ dev = [
 | `pip install -U httpx2` | `uv lock --upgrade-package httpx2`, then `uv sync` |
 | `pip list --outdated` | `uv tree --outdated --depth 1` |
 | `pip freeze > requirements.txt` | `uv export -o requirements.txt`, for a tool that needs one |
-| `pyenv install 3.14`, `pyenv local` | `uv python pin 3.14`; uv installs it on first use |
+| `pyenv install 3.15`, `pyenv local` | `uv python pin 3.15`; uv installs it on first use |
 | `pipx run cowsay` | `uvx cowsay` |
 | `python -m build`, `twine upload` | `uv build`, `uv publish` |
 
@@ -101,7 +101,7 @@ dev = [
 - ❌ `ruff` in `[project.dependencies]`, or in an extra called `dev` → `uv add --group lint ruff`.
 - ❌ `__version__ = "0.1.0"` in `__init__.py` → `importlib.metadata.version("shop")` where the version is needed.
 - ❌ `uvx ruff check .` inside a project → `uv run ruff check .`, the locked ruff.
-- ❌ `httpx2==2.13.1` in a library → `httpx2>=2.13.1`; the lock holds the exact version.
+- ❌ `httpx2==2.18.1` in a library → `httpx2>=2.18.1`; the lock holds the exact version.
 - ❌ `uv.lock` in a library's `.gitignore` → committed: it's what the library's own CI ran, and users' installs ignore it.
 - ❌ A one-off script added to the project's dependencies → PEP 723 metadata in the script, `uv add --script`.
 

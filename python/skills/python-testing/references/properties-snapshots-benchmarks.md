@@ -72,7 +72,7 @@ Not a property: a check the strategy already guarantees. `assert len(order.lines
 
 ## Snapshots with syrupy
 
-Output too long to write as a literal in the test (a stored file, a report, a rendered page) is compared with a snapshot: syrupy writes it to a file beside the test on the first run, and every later run compares against that file.
+Output too long to write as a literal in the test (a stored file, a report, a rendered page) is compared with a snapshot, which syrupy keeps in a file beside the test. With no snapshot yet, the test fails and nothing is written: `uv run pytest --snapshot-update` writes it, and every later run compares against that file.
 
 ```python
 # tests/storage/test_stored_form.py

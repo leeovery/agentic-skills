@@ -4,7 +4,7 @@
 
 Contents: the app · a command · output · exit codes · main · tracebacks and secrets · testing a command · start-up time · edge cases.
 
-typer is the one library here. Version 0.27 bundles its own copy of click and no longer depends on click, so `click.ClickException` and `click.UsageError` never match its errors: catch `typer.TyperException`, `typer.Exit` and `typer.Abort`.
+typer is the one library here. It bundles its own copy of click, so `click.ClickException` and `click.UsageError` never match its errors: catch `typer.TyperException`, `typer.Exit` and `typer.Abort`.
 
 ## The app
 
@@ -187,7 +187,7 @@ Every command pays for every module `shop.cli` imports, `--help` included. Measu
 uv run python -X importtime -c "import shop.cli" 2>&1 | sort -t'|' -k2 -n | tail
 ```
 
-Where it matters (a command run many times a minute, or by shell completion), move the heavy imports into the function that uses them, `from_environment` here, and say why in a comment. Where it doesn't, leave them at the top, where a reader finds every dependency. On a 3.15 floor, `lazy import` does the same at the top of the module ([python-quality](../../python-quality/SKILL.md)).
+Where it matters (a command run many times a minute, or by shell completion), write the heavy imports as `lazy import` ([python-quality](../../python-quality/SKILL.md)), and say why in a comment: they stay at the top of the module, where a reader finds every dependency, and each loads at its first use, in `from_environment` here. Where it doesn't, leave them as they are: a module that can't load then fails at start, not at its first use.
 
 ## Edge cases
 

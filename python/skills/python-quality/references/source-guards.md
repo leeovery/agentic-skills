@@ -151,7 +151,7 @@ A module body declares: imports, constants, functions, classes and its logger. A
 
 - **Decorators and default values run with the `def`; the body doesn't.** A class body runs. A `__main__.py` is run, never imported, so it's skipped.
 - **`DECLARATIONS` build a type, a logger or a constant, and touch nothing outside the process.** A name matches as it's written, `re.compile` not `compile`, and a call among an allowed call's arguments is still checked, so `frozenset(open(path))` fails. A project adds its own on that test, such as `timedelta`, `ContextVar`, which the [contextvars docs](https://docs.python.org/3/library/contextvars.html) ask for at module level, and pydantic's `ConfigDict`, `Field` and validators; never `TypeVar`, which a type parameter replaces from 3.12.
-- **Annotations are skipped,** as from 3.14 they're evaluated lazily ([PEP 649](https://peps.python.org/pep-0649/)). Below 3.14 they run where they're written, so a project on an older floor reads them too.
+- **Annotations are skipped,** as from 3.14 they're evaluated lazily ([PEP 649](https://peps.python.org/pep-0649/)). Below 3.14 they run where they're written, so a library that supports an older Python reads them too.
 
 ```python
 # tests/guards/test_import_time.py
@@ -160,7 +160,16 @@ A module body declares: imports, constants, functions, classes and its logger. A
 ...
 
 DECLARATIONS = frozenset(
-    {"NewType", "dataclass", "field", "logging.getLogger", "frozenset", "re.compile"}
+    {
+        "NewType",
+        "dataclass",
+        "field",
+        "frozendict",
+        "frozenset",
+        "logging.getLogger",
+        "re.compile",
+        "sentinel",
+    }
 )
 FIX = "call it from main, or from the function that needs it"
 
@@ -241,7 +250,7 @@ def test_the_import_guard_finds_a_call_at_import(tmp_path: Path) -> None:
 
 ## Guard 3: values worded by display
 
-How a value reads to people is `shop.display`'s to say. Everywhere else, a format spec, `format()` or `strftime()` is a copy of that rule that will drift ([python-architecture](../../python-architecture/SKILL.md)). ruff's `UP031` and `UP032`, in the default set, flag `%` formatting and a literal's `str.format`, so specs end up in f-strings, where this guard reads them. A `.format()` on a template held in a name, which ruff leaves alone, and `strftime` imported from `time`, it reports by the name called. A t-string's interpolations hold format specs too: a project that writes them reads `ast.Interpolation` as well, behind a check for 3.14.
+How a value reads to people is `shop.display`'s to say. Everywhere else, a format spec, `format()` or `strftime()` is a copy of that rule that will drift ([python-architecture](../../python-architecture/SKILL.md)). ruff's `UP031` and `UP032`, in the default set, flag `%` formatting and a literal's `str.format`, so specs end up in f-strings, where this guard reads them. A `.format()` on a template held in a name, which ruff leaves alone, and `strftime` imported from `time`, it reports by the name called. A t-string's interpolations hold format specs too: a project that writes them reads `ast.Interpolation` as well.
 
 ```python
 # tests/guards/test_wording.py
@@ -579,12 +588,12 @@ def test_the_domain_name_guard_finds_a_manager_and_a_repeat(tmp_path: Path) -> N
     write(
         tmp_path,
         "src/shop/order/manage.py",
-        '''
+        """
         class OrderManager:
             def cancel_order(self) -> None: ...
 
             def reorder(self) -> None: ...
-        ''',
+        """,
     )
     write(tmp_path, "src/shop/money.py", "def parse_money() -> None: ...")
     write(tmp_path, "src/shop/logs/json.py", "class JsonHandler: ...")
