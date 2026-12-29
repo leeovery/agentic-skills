@@ -276,7 +276,7 @@ const { data: posts, refresh, isLoading, isFetching, pagination } = getPostsQuer
     <LoadingLine v-if="isFetching" />
 
     <!-- Filters -->
-    <USelect v-model="filters.status" :options="statusOptions" />
+    <USelect v-model="filters.status" :items="statusOptions" />
 
     <!-- Data -->
     <PostsTable :posts="posts?.data || []" :loading="isLoading" />
