@@ -51,19 +51,12 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** a central test of the fan-out asserts how many jobs were pushed, not which tenant each belongs to.
 - **Fixed when:** a faked push carries the tenant key.
 
-## `FastRefreshDatabase`'s transaction hook
+## `RefreshDatabase`'s transaction hook
 
-- **Seen:** plannr/laravel-fast-refresh-database, version not recorded, 2026-10-13
-- **What happens:** `FastRefreshDatabase` calls `beginDatabaseTransaction()` once its migrations are in place, the only moment the testing tenant can be created before the central transaction opens. `FastRefreshDatabaseWithTenancy` overrides that method, an internal the package doesn't document.
+- **Seen:** laravel/framework v13.49.0, 2026-12-29
+- **What happens:** `RefreshDatabase` calls `beginDatabaseTransaction()` once its migrations are in place, the only moment the testing tenant can be created before the central transaction opens. `RefreshDatabaseWithTenancy` overrides that method, which Laravel doesn't document.
 - **Affects:** the database-per-tenant test harness, which creates the testing tenant in that override.
-- **Fixed when:** never a fix, but a breakage: if a release renames the method or calls it elsewhere, tenanted tests write to the central database or lose the testing tenant's row. Check the harness after upgrading the package.
-
-## `FastRefreshDatabase` misses a changed seeder
-
-- **Seen:** plannr/laravel-fast-refresh-database, version not recorded, 2026-10-13
-- **What happens:** it checksums migration files only, so a changed seeder doesn't rebuild the test database, and the tests keep the data the old seeder wrote. Delete `storage/app/migration-checksum_*.txt` to force the rebuild.
-- **Affects:** the database-per-tenant test harness, the only one still on it: reference data seeded with `$seed = true`, and the testing tenant's own seeders.
-- **Fixed when:** changing a seeder alone rebuilds the test database on the next run.
+- **Fixed when:** never a fix, but a breakage: if a release renames the method or calls it elsewhere, tenanted tests write to the central database or lose the testing tenant's row. Check the harness after a framework upgrade.
 
 ## Pest's `uses()->in()` and nested folders
 

@@ -14,11 +14,16 @@ trait ManagesTenants
 
     public function createTenant(array $attributes = []): Tenant
     {
+        $this->suffixTenantDatabases();
+
+        return Tenant::factory()->create($attributes);
+    }
+
+    protected function suffixTenantDatabases(): void
+    {
         $token = ParallelTesting::token();
 
         config(['tenancy.database.suffix' => $token ? "_test_{$token}" : '_test']);
-
-        return Tenant::factory()->create($attributes);
     }
 
     protected function runsInTenant(): bool
