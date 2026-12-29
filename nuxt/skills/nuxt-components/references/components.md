@@ -29,7 +29,7 @@ import createPostActionFactory from '~/features/posts/actions/create-post-action
 import type { CreatePostData } from '~/features/posts/mutations/create-post-mutation'
 
 // 2. Props & Emits
-const props = defineProps<{ author?: Author }>()
+const props = defineProps<{ author?: Author; post?: Post }>()
 const emits = defineEmits<{
   close: [success: boolean]
   update: [post: Post]
@@ -37,7 +37,7 @@ const emits = defineEmits<{
 
 // 3. Composables and definitions
 const flash = useFlash()
-const { filters } = useReactiveFilters()
+const { filters } = useReactiveFilters<GetPostsFilters>({ page: 1, size: 25 })
 const { start, stop, waitingFor } = useWait()
 
 // 4. Injections
@@ -51,10 +51,14 @@ const isOpen = ref(false)
 const showAdvanced = ref(false)
 
 // 7. Reactive props (complex state)
-const formData = ref<CreatePostData>({
+const emptyForm = (): CreatePostData => ({
   title: '',
   content: '',
+  authorId: '',
+  publishedAt: '',
+  isDraft: true,
 })
+const formData = ref(emptyForm())
 const selectedAuthor = ref<Author>()
 
 // 8. Computed props
@@ -73,7 +77,7 @@ const deletePostAction = deletePostActionFactory()
 
 // 11. Watchers
 watch(selectedAuthor, (author) => {
-  formData.value.authorId = author?.ulid
+  formData.value.authorId = author?.ulid || ''
 })
 
 watch(() => props.post, (post) => {
@@ -87,13 +91,12 @@ const onSubmit = async (data: CreatePostData) => {
 }
 
 const resetForm = () => {
-  formData.value = { title: '', content: '' }
+  Object.assign(formData.value, emptyForm())
 }
 
 // 13. Real-time listeners
 const { privateChannel } = useRealtime()
-privateChannel(Posts).on(PostCreated, refresh)
-privateChannel(Posts).on(PostUpdated, refresh)
+privateChannel(Posts).on([PostCreated, PostUpdated], () => refresh())
 
 // 14. Provides
 provide(SlideoverKey, { isOpen })
@@ -162,7 +165,6 @@ const props = defineProps<{ author?: Author }>()
 const emits = defineEmits<{ close: [success: boolean] }>()
 
 // Refs
-const formRef = useTemplateRef('formRef')
 const selectedAuthor = ref<Author>()
 
 // Form data
@@ -188,32 +190,29 @@ const onSuccess = () => emits('close', true)
 
 <template>
   <USlideover title="Create Post">
-    <XForm
-      ref="formRef"
-      url="/api/posts"
-      method="POST"
-      :data="formData"
-      @submit="onSubmit"
-      @success="onSuccess"
-    >
-      <div class="space-y-4">
-        <AuthorSelect v-model="selectedAuthor" />
+    <template #body>
+      <XForm
+        :data="formData"
+        @submit="onSubmit"
+        @success="onSuccess"
+      >
+        <div class="space-y-4">
+          <AuthorSelect v-model="selectedAuthor" />
 
-        <UFormField label="Title" name="title">
-          <UInput v-model="formData.title" />
-        </UFormField>
+          <UFormField label="Title" name="title">
+            <UInput v-model="formData.title" />
+          </UFormField>
 
-        <UFormField label="Content" name="content">
-          <UTextarea v-model="formData.content" />
-        </UFormField>
+          <UFormField label="Content" name="content">
+            <UTextarea v-model="formData.content" />
+          </UFormField>
 
-        <UCheckbox v-model="formData.isDraft" label="Save as draft" />
-      </div>
+          <UCheckbox v-model="formData.isDraft" label="Save as draft" />
 
-      <template #actions>
-        <UButton type="submit" label="Create Post" />
-      </template>
-    </XForm>
+          <UButton type="submit" label="Create Post" />
+        </div>
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```
@@ -224,7 +223,7 @@ const onSuccess = () => emits('close', true)
 <!-- app/components/Tables/PostsTable.vue -->
 <script lang="ts" setup>
 import { postsColumnBuilder } from '~/tables/posts'
-import type { Row } from '@tanstack/vue-table'
+import type { TableRow } from '@nuxt/ui'
 
 const props = defineProps<{
   posts: Post[]
@@ -241,7 +240,7 @@ const emits = defineEmits<{
 const columns = postsColumnBuilder.all()
 
 // Row actions
-const rowActions = computed(() => (row: Row<Post>) => [
+const rowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View', to: `/posts/${row.original.ulid}` },
   { label: 'Edit', onSelect: () => emits('edit', row.original) },
   { label: 'Delete', onSelect: () => emits('delete', [row.original]) },
@@ -285,15 +284,15 @@ const emits = defineEmits<{
 
       <dl class="grid grid-cols-2 gap-4">
         <div>
-          <dt class="text-sm text-gray-500">Author</dt>
+          <dt class="text-sm text-muted">Author</dt>
           <dd>{{ post.author.name }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">Content</dt>
+          <dt class="text-sm text-muted">Content</dt>
           <dd>{{ post.content }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">Created</dt>
+          <dt class="text-sm text-muted">Created</dt>
           <dd>{{ post.createdAt.format() }}</dd>
         </div>
       </dl>
@@ -318,7 +317,7 @@ const props = defineProps<{ post: Post }>()
 const emits = defineEmits<{ close: [deleted: boolean] }>()
 
 const deletePostAction = deletePostActionFactory()
-const { is, waitingFor } = useWait()
+const { waitIs, waitingFor } = useWait()
 
 const onConfirm = async () => {
   await deletePostAction(props.post)
@@ -328,8 +327,10 @@ const onConfirm = async () => {
 
 <template>
   <UModal title="Delete Post">
-    <p>Are you sure you want to delete this post?</p>
-    <p class="text-sm text-gray-500">{{ post.title }}</p>
+    <template #body>
+      <p>Are you sure you want to delete this post?</p>
+      <p class="text-sm text-muted">{{ post.title }}</p>
+    </template>
 
     <template #footer>
       <UButton variant="ghost" @click="emits('close', false)">
@@ -337,7 +338,7 @@ const onConfirm = async () => {
       </UButton>
       <UButton
         color="error"
-        :loading="is(waitingFor.post.deleting(post.ulid))"
+        :loading="waitIs(waitingFor.post.deleting(post.ulid))"
         @click="onConfirm"
       >
         Delete
@@ -390,7 +391,6 @@ emits('update', updatedPost)
 
 ```vue
 <script lang="ts" setup>
-// Modern way (Nuxt 3.13+)
 const formRef = useTemplateRef('formRef')
 
 // Access
@@ -434,13 +434,13 @@ formRef.value?.submit()
 ```vue
 <template>
   <!-- Global loading -->
-  <LoadingLine v-if="isFetching" />
+  <LoadingLine :fetching="isFetching" />
 
   <!-- Skeleton -->
   <USkeleton v-if="isLoading" class="h-64" />
 
   <!-- Content -->
-  <PostsTable v-else :posts="posts" />
+  <PostsTable v-else :posts="posts ?? []" />
 </template>
 ```
 

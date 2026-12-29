@@ -45,7 +45,7 @@ import Model from '#layers/base/app/models/Model'
 
 // Repository base class
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 ```
 
 ### Error Classes
@@ -66,34 +66,24 @@ import type {
   PaginatedResponse,
   GenericQueryParams,
   Filters,
-  FormError,
 } from '#layers/base/app/types'
 ```
 
 ### Utilities (49 functions)
 
-Organized by category:
+Auto-imported, one function to a file, in folders by category:
 
-```typescript
-// Array utilities
-import { wrap, unique, flatten } from '#layers/base/app/utils/array'
-
-// String utilities
-import { capitalize, truncate, formatBytes } from '#layers/base/app/utils/string'
-
-// Object utilities
-import { pick, combine, transformKeys, removeEmptyProperties } from '#layers/base/app/utils/object'
-
-// Async utilities
-import { sleep, retry } from '#layers/base/app/utils/async'
-
-// Date utilities
-import { formatDate, parseDate } from '#layers/base/app/utils/date'
-```
+| Category | Examples |
+|----------|----------|
+| Array | `wrap`, `uniqueOnly`, `groupBy` |
+| String | `capitalize`, `truncateMiddle`, `formatBytes` |
+| Object | `pick`, `combine`, `transformKeys`, `removeEmptyProperties` |
+| Async | `waitUntil` |
+| Date | `formatDate` |
 
 ### App Config Extensions
 
-Base layer expects these in your `app.config.ts`:
+Base layer expects these in your `app/app.config.ts`:
 
 ```typescript
 export default defineAppConfig({
@@ -109,29 +99,57 @@ export default defineAppConfig({
     response: [errorHandlerInterceptor],
   },
 
-  // Error handlers by status code
+  // Error handlers, for codes the layers don't handle
   errorHandlers: {
-    401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => Promise.reject(new ValidationError(response)),
-    500: async ({ flash }) => flash.error('Server error'),
+    503: async ({ flash }) => flash.info('Down for maintenance'),
   },
 
   // Permission system config
   permissions: {
-    before: (permission) => {
-      // Admin bypass
-      if (user.isAdmin) return true
-      return null
-    },
+    globalMiddleware: true,
   },
 
   // Shadow cache settings
   shadowCache: {
-    maxSize: 100,
-    defaultTtl: 5 * 60 * 1000,
+    sweepMaxEntries: 500,
+    sweepIdleExpire: 60 * 60 * 1000,
   },
 })
 ```
+
+The layers already handle the usual error codes. Read [nuxt-errors](../../nuxt-errors/SKILL.md) before setting one.
+
+### Start-up Plugins
+
+Base leaves the API client and the toasts for the app to register. Without the first, repositories send requests to the app's own address. Without the second, `useFlash()` shows nothing.
+
+```typescript
+// app/plugins/fetch.ts
+import { registerFetchProvider } from '#layers/base/app/runtime/fetch'
+
+export default defineNuxtPlugin(() => {
+  // Sanctum's client sends requests to `sanctum.baseUrl`
+  registerFetchProvider(10, () => useSanctumClient())
+})
+```
+
+```typescript
+// app/plugins/flash.ts
+export default defineNuxtPlugin(() => {
+  const toast = useToast()
+
+  useFlash().registerFlasher({
+    success: message => toast.add({ ...message, color: 'success' }),
+    error: message => toast.add({ ...message, color: 'error' }),
+    info: message => toast.add({ ...message, color: 'info' }),
+    warning: message => toast.add({ ...message, color: 'warning' }),
+    clear: id => toast.remove(id),
+    clearAll: () => toast.clear(),
+  })
+})
+```
+
+Toasts also need `<UApp>` in `app.vue`. Validation errors need a third plugin: see [nuxt-errors](../../nuxt-errors/SKILL.md).
 
 ### Runtime Config
 
@@ -151,7 +169,7 @@ NUXT_PUBLIC_API_URL=https://api.example.com
 
 ## Nuxt-UI Layer (`/nuxt-layers/nuxt-ui`)
 
-UI primitives built on Nuxt UI Pro.
+UI primitives built on Nuxt UI.
 
 ### Composables (9 total)
 
@@ -161,8 +179,8 @@ UI primitives built on Nuxt UI Pro.
 | `useSlideover()` | Drawer/panel management |
 | `useConfirmationToast()` | Toast with confirm/cancel |
 | `useOverlayManager()` | Stack management for overlays |
-| `useTabs(items)` | Tab state with badges |
-| `useDropdown(items)` | Dropdown with conditions |
+| `useTabs()` | Tab state with badges |
+| `useDropdown()` | Dropdown with conditions |
 | `useAppHeader()` | App header state |
 | `useBreadcrumbs()` | Breadcrumb navigation |
 | `useNavigation()` | Navigation utilities |
@@ -170,28 +188,27 @@ UI primitives built on Nuxt UI Pro.
 ### Modal Usage
 
 ```typescript
-const { open, close } = useModal('my-modal')
+import { DeletePostModal } from '#components'
 
-// Open with props
-open({ title: 'Confirm Delete', item: post })
+const { openModal } = useModal()
 
-// In component
-const modal = useModal('my-modal')
-watch(modal.isOpen, (open) => {
-  if (open) console.log('Props:', modal.props)
-})
+// Open with props, and run a callback when it closes with a truthy value
+openModal(DeletePostModal, { post }, () => refresh())
 ```
 
 ### Slideover Usage
 
 ```typescript
-const { open: openCreate } = useSlideover('create-post')
-const { open: openEdit } = useSlideover('edit-post')
+import { CreatePostSlideover, UpdatePostSlideover } from '#components'
+
+const { openSlideover } = useSlideover()
 
 // Open slideover
-openCreate()
-openEdit({ post: selectedPost })
+openSlideover(CreatePostSlideover)
+openSlideover(UpdatePostSlideover, { post: selectedPost }, () => refresh())
 ```
+
+Nuxt UI renders what you open, so don't also put the modal or slideover in the page's template.
 
 ### Confirmation Toast
 
@@ -249,7 +266,8 @@ Extended UI components for applications.
   :fetching="isFetching"
   :row-actions="rowActions"
   row-id="ulid"
-  @row-click="handleRowClick"
+  clickable
+  @click="handleRowClick"
 />
 ```
 
@@ -257,9 +275,7 @@ Extended UI components for applications.
 
 ```vue
 <XForm
-  ref="formRef"
-  url="/api/posts"
-  method="POST"
+  v-slot="{ loading }"
   :data="formData"
   :waiting="waitingFor.posts.creating"
   @submit="onSubmit"
@@ -267,9 +283,7 @@ Extended UI components for applications.
   @error="onError"
 >
   <!-- Form fields -->
-  <template #actions>
-    <UButton type="submit" label="Create" />
-  </template>
+  <UButton type="submit" label="Create" :loading="loading" />
 </XForm>
 ```
 
@@ -282,7 +296,7 @@ Extended UI components for applications.
 ```typescript
 // In your app's nuxt.config.ts
 export default defineNuxtConfig({
-  // Extend layers (order matters - later overrides earlier)
+  // Extend layers (order matters - the first wins when two define the same thing)
   extends: [
     '../../../nuxt-layers/base',
     '../../../nuxt-layers/nuxt-ui',
@@ -308,7 +322,7 @@ export default defineNuxtConfig({
 Each layer declares TypeScript module augmentations:
 
 ```typescript
-// In layer's app.config.ts
+// In layer's app/app.config.ts
 declare module 'nuxt/schema' {
   interface AppConfigInput {
     repositories?: Record<string, RepositoryClass>
@@ -329,9 +343,9 @@ my-layer/
 │   ├── composables/     # Auto-imported
 │   ├── components/      # Auto-imported
 │   ├── utils/           # Auto-imported
-│   └── types/
+│   ├── types/
+│   └── app.config.ts
 ├── nuxt.config.ts
-├── app.config.ts
 └── package.json
 ```
 
@@ -339,20 +353,25 @@ my-layer/
 
 ```typescript
 export default defineNuxtConfig({
+  // The name in `#layers/my-layer`
+  $meta: { name: 'my-layer' },
+
   // Can extend other layers
   extends: ['../base'],
 
-  // Auto-import directories
+  // Auto-import directories, relative to app/
   imports: {
-    dirs: ['app/composables', 'app/utils'],
+    dirs: ['composables', 'utils'],
   },
 
-  // Component configuration
+  // Component configuration, relative to app/
   components: [
-    { path: 'app/components', pathPrefix: false },
+    { path: 'components', pathPrefix: false },
   ],
 })
 ```
+
+Without `$meta.name`, a layer brought in by `extends` has no `#layers/` alias.
 
 ### Publishing Layers
 

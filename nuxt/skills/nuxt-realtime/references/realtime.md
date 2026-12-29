@@ -97,7 +97,7 @@ const {
 ### Basic Subscription
 
 ```typescript
-import { Posts, PostCreated, PostUpdated } from '~/constants/channels'
+import { Posts } from '~/constants/channels'
 import { PostCreated, PostUpdated } from '~/constants/events'
 
 const { privateChannel } = useRealtime()
@@ -107,7 +107,7 @@ const channel = privateChannel(Posts)
 
 // Listen for single event
 channel.on(PostCreated, (event) => {
-  console.log('New post:', event.post)
+  console.log('New post:', event.data)
   refresh()
 })
 
@@ -120,13 +120,14 @@ channel.on([PostCreated, PostUpdated], (event) => {
 ### Channel with Parameter
 
 ```typescript
-import { Post, PostUpdated, PostDeleted } from '~/constants'
+import { Post } from '~/constants/channels'
+import { PostUpdated, PostDeleted } from '~/constants/events'
 
 // Channel with dynamic ID
 const channel = privateChannel(Post, post.ulid)
 // Subscribes to: post.{ulid}
 
-channel.on([PostUpdated, PostDeleted], refresh)
+channel.on([PostUpdated, PostDeleted], () => refresh())
 ```
 
 ### Cleanup on Unmount
@@ -136,7 +137,7 @@ const { privateChannel, leaveChannel } = useRealtime()
 
 // Subscribe
 const channel = privateChannel(Post, post.ulid)
-channel.on(PostUpdated, refresh)
+channel.on(PostUpdated, () => refresh())
 
 // Cleanup
 onUnmounted(() => {
@@ -151,11 +152,13 @@ onUnmounted(() => {
 ```vue
 <!-- app/pages/posts/[ulid].vue -->
 <script lang="ts" setup>
-import { Post, PostUpdated, PostDeleted } from '~/constants/channels'
+import getPostQueryFactory from '~/features/posts/queries/get-post-query'
+import { Post } from '~/constants/channels'
 import { PostUpdated, PostDeleted } from '~/constants/events'
 
 const route = useRoute()
 const router = useRouter()
+const flash = useFlash()
 const ulid = computed(() => route.params.ulid as string)
 
 // Query
@@ -193,7 +196,9 @@ onUnmounted(() => {
 ```vue
 <!-- app/pages/posts/index.vue -->
 <script lang="ts" setup>
-import { Posts, PostCreated, PostUpdated, PostDeleted } from '~/constants'
+import getPostsQueryFactory from '~/features/posts/queries/get-posts-query'
+import { Posts } from '~/constants/channels'
+import { PostCreated, PostUpdated, PostDeleted } from '~/constants/events'
 
 // Query
 const getPostsQuery = getPostsQueryFactory()
@@ -204,7 +209,7 @@ const { privateChannel } = useRealtime()
 
 privateChannel(Posts).on(
   [PostCreated, PostUpdated, PostDeleted],
-  refresh
+  () => refresh()
 )
 </script>
 ```
@@ -215,7 +220,8 @@ privateChannel(Posts).on(
 
 ```typescript
 // app/composables/useRemainingTaskCount.ts
-import { Tasks, TaskCreated, TaskCompleted } from '~/constants'
+import { Tasks } from '~/constants/channels'
+import { TaskCreated, TaskCompleted } from '~/constants/events'
 
 export default function useRemainingTaskCount() {
   const remainingTaskCount = useState<number>('remaining-task-count', () => 0)
@@ -255,24 +261,24 @@ const { presenceChannel } = useRealtime()
 const channel = presenceChannel('room.{room}', roomId)
 
 // Handle events
-channel.on('here', (users) => {
+channel.here((users) => {
   // Initial list of users in channel
   onlineUsers.value = users
 })
 
-channel.on('joining', (user) => {
+channel.joining((user) => {
   // User joined
   onlineUsers.value.push(user)
 })
 
-channel.on('leaving', (user) => {
+channel.leaving((user) => {
   // User left
   onlineUsers.value = onlineUsers.value.filter(u => u.id !== user.id)
 })
 
 // Listen for custom events too
 channel.on('MessageSent', (event) => {
-  messages.value.push(event.message)
+  messages.value.push(event.data)
 })
 ```
 
@@ -300,7 +306,7 @@ channel.error((error) => {
 ```typescript
 // Store channel reference for cleanup
 const channel = privateChannel(Post, id)
-channel.on(PostUpdated, refresh)
+channel.on(PostUpdated, () => refresh())
 
 onUnmounted(() => {
   leaveChannel(Post, id)
@@ -322,18 +328,9 @@ privateChannel(Posts).on(PostCreated, ...)
 ```typescript
 import { useDebounceFn } from '@vueuse/core'
 
-const debouncedRefresh = useDebounceFn(refresh, 300)
+const debouncedRefresh = useDebounceFn(() => refresh(), 300)
 
 channel.on([PostCreated, PostUpdated], debouncedRefresh)
-```
-
-### 4. Check Connection
-
-```typescript
-const { isConnected } = useRealtime()
-
-// Show connection status
-<UBadge v-if="!isConnected" color="warning">Reconnecting...</UBadge>
 ```
 
 ---

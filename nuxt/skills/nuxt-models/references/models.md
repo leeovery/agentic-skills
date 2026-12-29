@@ -51,7 +51,7 @@ class Post extends Model {
   }
 
   // Define model relations
-  public override relations(): Record<string, typeof Model> {
+  public override relations(): Record<string, any> {
     return { author: Author, comments: Comment }
   }
 
@@ -151,7 +151,7 @@ export default class Post extends Model {
   }
 
   // Define relations
-  public override relations(): Record<string, typeof Model> {
+  public override relations(): Record<string, any> {
     return {
       author: Author,
       comments: Comment,
@@ -184,7 +184,7 @@ export default class Post extends Model {
 // Author is a single related model
 author: Author
 
-relations(): Record<string, typeof Model> {
+relations(): Record<string, any> {
   return {
     author: Author,  // Hydrates as Author instance
   }
@@ -197,7 +197,7 @@ relations(): Record<string, typeof Model> {
 // Comments is an array of related models
 comments?: Comment[]
 
-relations(): Record<string, typeof Model> {
+relations(): Record<string, any> {
   return {
     comments: Comment,  // Hydrates each item as Comment instance
   }
@@ -269,7 +269,6 @@ casts(): Record<string, Castable> {
 ### Snake Case to Camel Case
 
 ```typescript
-import { transformKeys } from '#layers/base/app/utils'
 import { camelCase } from 'change-case'
 
 export default class User extends Model {
@@ -289,7 +288,6 @@ export default class User extends Model {
 
 ```typescript
 import Model from '#layers/base/app/models/Model'
-import { registerPermissions } from '~/composables/usePermissions'
 
 export default class User extends Model {
   uuid: string
@@ -300,7 +298,7 @@ export default class User extends Model {
   public override booted() {
     // Register permissions after hydration
     if (this.permissions) {
-      registerPermissions(this.permissions)
+      usePermissions().registerPermissions(this.permissions)
     }
   }
 }

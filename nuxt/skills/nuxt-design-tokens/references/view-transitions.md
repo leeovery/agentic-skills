@@ -55,7 +55,6 @@ const isDark = computed(() => colorMode.value === 'dark')
 function onClick(e: MouseEvent) {
   const target = e.currentTarget as HTMLElement
   const rect = target.getBoundingClientRect()
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
 
   document.documentElement.style.setProperty('--wipe-x', `${rect.left + rect.width / 2}px`)
   document.documentElement.style.setProperty('--wipe-y', `${rect.top + rect.height / 2}px`)
@@ -63,8 +62,8 @@ function onClick(e: MouseEvent) {
   const next = isDark.value ? 'light' : 'dark'
   const apply = () => { colorMode.preference = next }
 
-  if (doc.startViewTransition) {
-    doc.startViewTransition(apply)
+  if (document.startViewTransition) {
+    document.startViewTransition(apply)
   } else {
     apply()
   }
@@ -94,11 +93,8 @@ function onClick(e: MouseEvent) {
   a different value on the server than the client (server has no
   `localStorage`). Without the wrapper, hydration mismatches. The
   fallback is the same size as the button so layout doesn't jump.
-- **Type assertion for `startViewTransition`** — the API isn't in the
-  default `Document` lib types yet; cast inline rather than augmenting
-  the global Document interface (cleaner).
-- **Feature-detect, don't polyfill** — Firefox/older Safari fall back to
-  an instant toggle. The radial wipe is progressive enhancement.
+- **Feature-detect, don't polyfill** — a browser without the API falls back
+  to an instant toggle. The radial wipe is progressive enhancement.
 - **CSS vars set on `documentElement`, not the button** — the transition
   pseudo-elements are siblings of `<html>`, so the vars must inherit
   from there to be in scope.

@@ -13,7 +13,7 @@ npm i @nuxt/image
 modules: ['@nuxt/image']
 ```
 
-Provider defaults to IPX (self-hosted). See "Provider config" below for Cloudflare Images and CDN alternatives.
+Provider defaults to IPX (self-hosted), which needs a Node server. See "Provider config" below for Cloudflare and CDN alternatives.
 
 ## `<NuxtImg>` vs `<NuxtPicture>`
 
@@ -29,9 +29,10 @@ Two components, different use cases:
 <NuxtImg
   src="/img/hero.jpg"
   alt="Team at work"
-  sizes="100vw md:50vw lg:33vw"
+  sizes="100vw sm:100vw md:50vw lg:33vw"
   width="1200"
   height="800"
+  format="auto"
 />
 ```
 
@@ -40,14 +41,14 @@ Two components, different use cases:
 <NuxtPicture
   src="/img/hero.jpg"
   alt="Team at work"
-  sizes="100vw md:50vw lg:33vw"
+  sizes="100vw sm:100vw md:50vw lg:33vw"
   width="1200"
   height="800"
-  formats={['avif', 'webp']}
+  format="avif,webp"
 />
 ```
 
-Default: use `<NuxtImg>`. The provider negotiates format via the `Accept` header — modern browsers get AVIF/WebP, older ones get JPEG. `<NuxtPicture>` is for when you want the format negotiation baked into the HTML (e.g. prerendered static assets where you can't read request headers).
+Default: use `<NuxtImg>` with `format="auto"`. The provider then negotiates format via the `Accept` header — modern browsers get AVIF/WebP, older ones get JPEG. Without `format`, every browser gets the original's format. `<NuxtPicture>` is for when you want the format negotiation baked into the HTML (e.g. prerendered static assets where you can't read request headers).
 
 ## `sizes` — getting LCP right
 
@@ -55,13 +56,13 @@ The `sizes` attribute tells the browser which `srcset` variant to pick before la
 
 ```vue
 <!-- ✅ — image is full width on mobile, half on md+, third on lg+ -->
-<NuxtImg sizes="100vw md:50vw lg:33vw" />
+<NuxtImg sizes="100vw sm:100vw md:50vw lg:33vw" />
 
-<!-- ❌ — defaults to "100vw" for everything, fetches the largest variant always -->
+<!-- ❌ — no sizes, so every screen fetches the full `width` -->
 <NuxtImg src="/img/hero.jpg" />
 ```
 
-Use the same breakpoint tokens as Tailwind. NuxtImage auto-generates a `srcset` covering 320, 640, 768, 1024, 1280, 1536 widths; the browser picks based on `sizes` + device pixel ratio.
+Use the same breakpoint tokens as Tailwind. NuxtImage builds the `srcset` from the `sizes` entries, each at its own width and at twice that; the browser picks based on `sizes` + device pixel ratio. The entry without a prefix sets the layout size but adds no usable width, so give phones an `sm:` entry too.
 
 For an above-the-fold hero, get `sizes` right or LCP suffers.
 
@@ -72,9 +73,10 @@ The hero image is almost always the LCP element. Tell the browser:
 ```vue
 <NuxtImg
   src="/img/hero.jpg"
-  sizes="100vw md:1200px"
+  sizes="100vw sm:100vw md:1200px"
   width="1200"
   height="800"
+  format="auto"
   preload                          
   loading="eager"                  
   fetchpriority="high"             
@@ -118,14 +120,20 @@ image: {
   domains: ['images.unsplash.com']    // whitelist external sources
 }
 
-// Cloudflare Images
+// Cloudflare image transformations — originals stay on your own domain
 image: {
   provider: 'cloudflare',
-  cloudflare: { baseURL: 'https://imagedelivery.net/<account-hash>' }
+  cloudflare: { baseURL: 'https://example.com' }
+}
+
+// Cloudflare Images — originals uploaded there, and `src` is the image ID
+image: {
+  provider: 'cloudflareimages',
+  cloudflareimages: { accountHash: '<account-hash>' }
 }
 ```
 
-Cloudflare Workers caveat: IPX runs **on the Worker**, costing CPU time per transform. Fine for low-volume sites; switch to Cloudflare Images for high-traffic / many-image sites.
+Cloudflare Workers caveat: IPX **doesn't run on a Worker**. The module drops to a provider that does nothing, with no warning, and every `srcset` entry is the original file. Set one of the Cloudflare providers for any site on Workers. Transformations are off for a domain until you enable them in the Cloudflare dashboard.
 
 ## Modifiers
 
@@ -142,7 +150,7 @@ Per-image transformations via modifiers prop:
 
 Common modifiers: `quality`, `format` (force a format), `fit` (`cover`/`contain`/`fill`), `blur`, `grayscale`. Provider-specific; check the docs.
 
-Quality below 80 visibly degrades; below 70 is mush. Default (~75) is usually fine. The win is format negotiation, not aggressive quality reduction.
+Quality below 80 visibly degrades; below 70 is mush. The provider's default is usually fine. The win is format negotiation, not aggressive quality reduction.
 
 ## Hero image checklist
 
@@ -164,9 +172,9 @@ That's the LCP win. Measure with Lighthouse before and after; should drop 1–3 
 - ❌ Setting `width` + `height` to CSS sizes (e.g. `width="100%"`) — must be pixel intrinsic dimensions
 - ❌ `loading="lazy"` on the LCP image — defers the LCP load by 100ms+
 - ❌ `preload` on every image — preloads compete for bandwidth, LCP gets worse
-- ❌ Skipping `sizes` — browser fetches the largest variant always
+- ❌ Skipping `sizes` — phones fetch the same large file as desktops
 - ❌ Tiny `quality: 30` to "save bandwidth" — image looks terrible, savings are marginal vs format negotiation
-- ❌ Animated GIFs — convert to MP4/WebM via `<NuxtVideo>` (separate module) or convert manually
+- ❌ Animated GIFs — convert to MP4/WebM, and play it with `<video autoplay loop muted playsinline>`
 
 ## Related
 

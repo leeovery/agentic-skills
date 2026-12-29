@@ -45,7 +45,9 @@ features/{domain}/
 export default function getPostsQueryFactory() {
   const postApi = useRepository('posts')
   return (filters: MaybeRef<GetPostsFilters>) => {
-    return useFilterQuery('posts', () => postApi.list(params), filters)
+    return useFilterQuery('posts', () => {
+      return postApi.list(useJsonSpec().filters(filters).build())
+    }, filters)
   }
 }
 ```

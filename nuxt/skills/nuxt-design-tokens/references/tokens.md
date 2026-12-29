@@ -1,10 +1,9 @@
 # Design Tokens via `@theme static`
 
 Tailwind 4 reads custom CSS variables registered inside `@theme` (or
-`@theme static` for build-time-resolved tokens) and exposes them as
+`@theme static`, which keeps the unused ones) and exposes them as
 utility classes. This is the canonical place for design tokens in a
-Tailwind-4-on-Nuxt project — replaces the JS-based `tailwind.config.ts`
-of v3.
+Tailwind-4-on-Nuxt project.
 
 ## Layout
 
@@ -62,12 +61,13 @@ display headings break visually if line-height inherits the body's 1.5.
 
 ## `@theme` vs `@theme static`
 
-- `@theme { ... }` — tokens can be overridden at runtime by CSS variables
-  on a parent element. Use when the value is conceptually theme-able
-  (colors, sometimes radii).
-- `@theme static { ... }` — tokens are resolved at build time only. Use
-  when overrides don't make sense (type scales, motion curves, font
-  stacks). Smaller output, no runtime indirection.
+- `@theme { ... }` — Tailwind writes out only the variables that your
+  utilities and CSS use.
+- `@theme static { ... }` — Tailwind writes out every variable, used or
+  not. A script or an inline style can then count on finding it.
+
+The utilities are the same either way, and a parent element can override
+the variable in both.
 
 Default to `@theme static` for anything that isn't colour. Colours
 typically come from Nuxt UI's `app.config.ts` palette, so you rarely

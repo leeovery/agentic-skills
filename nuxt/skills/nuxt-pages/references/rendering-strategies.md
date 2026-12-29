@@ -61,11 +61,11 @@ Trade-off: slower first paint, no SEO content.
 ## Redirect rules
 
 ```typescript
-'/account':       { redirect: '/account/profile' }
-'/old-blog/(.+)': { redirect: { to: '/blog/${1}', statusCode: 301 } }
+'/account':     { redirect: '/account/profile' }
+'/old-blog/**': { redirect: { to: '/blog/**', statusCode: 301 } }
 ```
 
-Object form supports captures and explicit status. Default is 302. Cheaper than `<script setup>navigateTo()</script>` because no Vue component renders.
+A `/**` in the target carries over the rest of the path. Object form takes an explicit status. Default is 307, a temporary redirect. Cheaper than `<script setup>navigateTo()</script>` because no Vue component renders.
 
 ## Hybrid in practice
 
@@ -82,7 +82,7 @@ routeRules: {
 Deploy artefacts:
 
 - `/`, `/about`, `/pricing` → static `.html` files
-- `/account` → 302 → `/account/profile`
+- `/account` → 307 → `/account/profile`
 - `/account/profile`, `/account/settings`, etc. → empty shell + client-side mount with shared `useState`-backed state
 
 ## Multi-step flows: page per step, state in a composable
@@ -115,7 +115,7 @@ Never put SEO-critical pages behind `ssr: false`.
 '/dashboard': { prerender: true }
 
 // ❌ — ssr:false on an SEO page
-'/blog/[slug]': { ssr: false }
+'/blog/**': { ssr: false }
 
 // ❌ — multi-step modelled as one page with internal step state
 // breaks deep-linking, back/forward, refresh

@@ -16,17 +16,19 @@ Data access layer with CRUD operations and automatic model hydration.
 ```typescript
 // app/repositories/PostRepository.ts
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
+import type { CollectionResponse } from '#layers/base/app/types'
 import Post from '~/models/Post'
 
 export default class PostRepository extends BaseRepository<Post> {
   protected resource = '/api/posts'
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Post)
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Post)
 
-  // Custom method
+  // Custom method: hydrate its response yourself
   async listByAuthor(authorUlid: string) {
-    return this.jsonGet(`/api/authors/${authorUlid}/posts`)
+    const response = await this.jsonGet<CollectionResponse<Post>>(`/api/authors/${authorUlid}/posts`)
+    return this.hydrateResponse(response)
   }
 }
 ```

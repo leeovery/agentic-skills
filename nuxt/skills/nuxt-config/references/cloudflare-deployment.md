@@ -28,7 +28,7 @@ export default defineNuxtConfig({
   Worker's asset bundle. No request hits Vue rendering.
 - `ssr: false` — page renders client-side only. Form state via `useState`
   survives navigation without a hydration round-trip.
-- `redirect: '...'` — static 302 at the Worker layer. Don't write `<script>`
+- `redirect: '...'` — a 307 at the Worker layer. Don't write `<script>`
   redirects for this; route rules are free.
 
 Trade-off: any prerendered page that needs personalisation must escape via
@@ -94,14 +94,15 @@ make it a secret or declare it in `nitro.cloudflare.wrangler.vars`.
 
 ## Cloudflare-module preset (NuxtHub)
 
-`@nuxthub/core` registers the cloudflare-module Nitro preset and emits
-`.output/server/wrangler.json` with:
+On Workers Builds, Nitro picks the cloudflare-module preset by itself. The
+preset emits `.output/server/wrangler.json`, and `@nuxthub/core` adds its
+bindings to it:
 
 - `main` pointing at the server entry
 - `assets` binding for the prerendered HTML / static files
 - `d1_databases` with `migrations_table: _hub_migrations` and
   `migrations_dir: db/migrations/sqlite/`
-- Any KV / R2 / queues declared via `hub: { ... }` in nuxt.config
+- Any KV / R2 declared via `hub: { ... }` in nuxt.config
 
 ```typescript
 hub: {
@@ -114,10 +115,14 @@ hub: {
 }
 ```
 
-**Don't add `@nuxthub/core` to a Cloudflare project and expect it "just to
-work"**: if it's missing from `modules: []`, Nitro falls back to the
-`node-server` preset and `wrangler.json` is never emitted. Symptom: local
-`nuxt build` succeeds but `wrangler deploy` can't find a Worker entry.
+**A build on your own machine doesn't pick the preset**: Nitro falls back to
+`node-server` and `wrangler.json` is never emitted. Symptom: local
+`nuxt build` succeeds but `wrangler deploy` can't find a Worker entry. Set
+`NITRO_PRESET=cloudflare-module` for that build.
+
+**If `@nuxthub/core` is missing from `modules: []`**, the build still
+succeeds, but `wrangler.json` has no `d1_databases`, so the Worker has no
+database.
 
 ---
 
@@ -141,7 +146,7 @@ so wrangler has nothing to read. The `--config` flag points wrangler at the
 generated file so it uses NuxtHub's `_hub_migrations` table instead of
 wrangler's default `d1_migrations`.
 
-`npx nuxt-hub db migrate` only touches the local `.data/db/sqlite.db` — not
+`npx nuxt db migrate` only touches the local `.data/db/sqlite.db` — not
 useful for prod.
 
 ---
@@ -217,8 +222,8 @@ compatibilityDate: '2026-04-22'
 | --- | --- | --- |
 | `npm ci` lockfile drift | Incremental installs over a half-migrated tree | `rm -rf node_modules package-lock.json && npm install`, commit |
 | `Failed to download tarball: 404` | `GIGET_AUTH` missing or at runtime scope | Move to build-time vars |
-| `IPC connection closed` on `nuxt dev` | Nuxt 4 bug masks real error | Run `nuxt build` locally; real error surfaces there |
-| Wrong Nitro preset | `@nuxthub/core` not in `modules` | Add it; preset auto-selects |
+| `wrangler deploy` finds no Worker entry | Built locally without the preset | Build with `NITRO_PRESET=cloudflare-module` |
+| No `DB` binding on the Worker | `@nuxthub/core` not in `modules` | Add it, with `hub.db.connection.databaseId` |
 | Turnstile "For testing only" band in prod | Real site key not reaching client | Hardcode `turnstile.siteKey` in nuxt.config |
 | `build` script becomes `tsc`, scaffold appears | WebStorm/JetBrains auto-scaffold | `git checkout -- package.json tsconfig.json .gitignore && rm -rf src` |
 

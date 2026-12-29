@@ -9,8 +9,17 @@ vitest + `@nuxt/test-utils/config` + `happy-dom`. Testing Library for components
 import { defineVitestConfig } from '@nuxt/test-utils/config'
 
 export default defineVitestConfig({
-  test: { environment: 'happy-dom' }
+  test: {
+    environment: 'happy-dom',
+    include: ['**/*.test.ts'],
+    setupFiles: ['./vitest.setup.ts']
+  }
 })
+```
+
+```ts
+// vitest.setup.ts — toBeInTheDocument(), toBeDisabled() and the rest
+import '@testing-library/jest-dom/vitest'
 ```
 
 ```json
@@ -21,7 +30,7 @@ export default defineVitestConfig({
 }
 ```
 
-**Why `defineVitestConfig`:** wires up Nuxt auto-imports, layer aliases (`#layers/base/...`), and the runtime stub so model/composable code under test resolves the same way it does in the app.
+**Why `defineVitestConfig`:** wires up Nuxt auto-imports and layer aliases (`#layers/base/...`) so model/composable code under test resolves the same way it does in the app. It also makes two Vitest projects: `*.nuxt.test.ts` files run in the `nuxt` environment, inside a running Nuxt app, and every other test runs in plain `happy-dom`.
 
 ## File Placement
 
@@ -33,10 +42,12 @@ app/models/User.test.ts
 app/composables/useFilters.ts
 app/composables/useFilters.test.ts
 app/components/Form/AuthorSelect.vue
-app/components/Form/AuthorSelect.test.ts
+app/components/Form/AuthorSelect.nuxt.test.ts
 ```
 
-Use `*.test.ts` (not `*.spec.ts`) to keep Playwright (`*.spec.ts`) and vitest distinct.
+Use `*.nuxt.test.ts` for a test that needs the Nuxt app: one that renders a Nuxt UI component, or calls `useFetch`, `useState` or `useRuntimeConfig`. In plain `happy-dom` these throw `NUXT_E1001`.
+
+Use `*.test.ts` (not `*.spec.ts`) to keep Playwright (`*.spec.ts`) and vitest distinct. Vitest picks up both by default, so the config's `include` names only `*.test.ts`.
 
 ## Unit — Pure Logic
 
@@ -136,28 +147,25 @@ it('clears state on unmount', () => {
 
 ### 3. Inject-dependent composable — `useInjectedSetup`
 
-If the composable calls `inject(Key)`, wire a provider parent.
+If the composable calls `inject(Key)`, provide the value from the app. A component can't inject what it provides itself.
 
 ```ts
-import { defineComponent, h, provide } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
+import { FormContextKey, useFormContext } from '~/composables/useFormContext'
 
-function useInjectedSetup<T>(provides: Record<symbol | string, unknown>, fn: () => T) {
+function useInjectedSetup<T>(provides: Record<symbol, unknown>, fn: () => T): T {
   let result!: T
   mount(defineComponent({
-    setup() {
-      for (const [key, value] of Object.entries(provides)) provide(key as string, value)
-      result = fn()
-      return () => h('div')
-    }
-  }))
+    setup() { result = fn(); return () => h('div') }
+  }), { global: { provide: provides } })
   return result
 }
 
-it('reads injected slideover context', () => {
-  const slideover = { isOpen: ref(true) }
-  const ctx = useInjectedSetup({ [SlideoverKey as unknown as string]: slideover }, () => useSlideover())
-  expect(ctx.isOpen.value).toBe(true)
+it('reads the injected form context', () => {
+  const form = { errors: ref({ title: ['Required.'] }) }
+  const context = useInjectedSetup({ [FormContextKey as symbol]: form }, () => useFormContext())
+  expect(context.errors.value.title).toEqual(['Required.'])
 })
 ```
 
@@ -229,12 +237,12 @@ const server = setupServer(
   http.get('/api/posts', () => HttpResponse.json([{ id: 1, title: 'Hi' }]))
 )
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 ```
 
-`onUnhandledRequest: 'error'` is non-negotiable — silent passthrough hides missing handlers.
+`onUnhandledFrame: 'error'` is non-negotiable — silent passthrough hides missing handlers.
 
 ## Testing `useFetch` / `useAsyncData`
 
@@ -251,7 +259,7 @@ const server = setupServer(
   http.get('/api/posts', () => HttpResponse.json({ data: [{ id: 1, title: 'Hi' }] }))
 )
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 
@@ -265,7 +273,7 @@ The composable's cache key, error state, and `pending` flag all resolve through 
 
 ### Cache key collisions between tests
 
-`useFetch('/api/posts')` and `useAsyncData('posts', ...)` cache by key in the Nuxt payload. Within a single vitest worker, a cached payload from test A can satisfy test B's call → no MSW handler fires → silent stale data.
+`useFetch('/api/posts')` and `useAsyncData('posts', ...)` cache by key in the Nuxt payload. Nuxt drops the data when the last component using the key unmounts. While test A's component is still mounted, its data satisfies test B's call → no MSW handler fires → silent stale data.
 
 Clear between tests:
 
@@ -289,13 +297,18 @@ Nuxt UI components are Reka UI under the hood — they render rich DOM, not nati
 
 ### `USelectMenu` / `USelect`
 
-There's no native `<select>`. The trigger is a button with the placeholder/value as visible text; the listbox is a portal'd popover.
+There's no native `<select>`. The trigger is a button with the placeholder/value as visible text; the listbox is a portal'd popover. `USelect` gives its button the `combobox` role, which never takes its name from its text. In a labelled `<UFormField>`, the label names both.
 
 ```ts
-// ✅ open the menu, then click the option by accessible name
+// ✅ USelectMenu — open the menu, then click the option by accessible name
 await userEvent.click(screen.getByRole('button', { name: 'Select a range' }))
 await userEvent.click(screen.getByRole('option', { name: 'Under £100k' }))
 expect(screen.getByRole('button', { name: 'Under £100k' })).toBeInTheDocument()
+
+// ✅ USelect in a `<UFormField label="Revenue">`
+await userEvent.click(screen.getByRole('combobox', { name: 'Revenue' }))
+await userEvent.click(screen.getByRole('option', { name: 'Under £100k' }))
+expect(screen.getByRole('combobox', { name: 'Revenue' })).toHaveTextContent('Under £100k')
 
 // ❌ fireEvent.change(getByLabelText('Revenue'), { target: { value: '...' } })
 // no native <select> to dispatch change against — silently no-ops
@@ -305,7 +318,7 @@ If you can't find the option after opening, the listbox is rendered in a portal 
 
 ### `URadioGroup` / `UCheckbox`
 
-Real `<input type="radio">` / `<input type="checkbox">` underneath. Driveable via the standard role queries:
+Buttons with the `radio` / `checkbox` role, not native inputs. Driveable via the standard role queries:
 
 ```ts
 await userEvent.click(screen.getByRole('radio', { name: 'Yes' }))
@@ -321,7 +334,7 @@ Renders an iframe. Don't try to interact with it; use Cloudflare's test site key
 
 ### `UButton :loading="true"`
 
-When loading, the button has `aria-busy="true"` and is disabled. `getByRole('button', { name: 'Submit' })` still finds it; the click is a no-op. To assert the loading state:
+When loading, the button is disabled. `getByRole('button', { name: 'Submit' })` still finds it; the click is a no-op. To assert the loading state:
 
 ```ts
 await expect(screen.getByRole('button', { name: /submit/i })).toBeDisabled()

@@ -6,8 +6,9 @@ variable is the implementation. Templates only reference the contract.
 
 ## Why semantic-only
 
-- Dark mode flips automatically. `text-default` resolves to `--color-stone-900`
-  in light and a near-white in dark. No `dark:` modifier needed.
+- Dark mode flips automatically. With `neutral: 'stone'`, `text-default`
+  resolves to stone-700 in light and stone-200 in dark. No `dark:` modifier
+  needed.
 - The brand palette can be swapped in `app.config.ts` without touching
   templates. Re-skinning is a one-file change.
 - Templates communicate intent, not implementation. `bg-elevated` says
@@ -90,12 +91,21 @@ Changing `primary: 'orange'` → `primary: 'blue'` re-skins the entire site.
 ### Custom hues (rarely)
 
 If the brand colour isn't in Tailwind's named palette, define the scale
-under `@theme` and reference it:
+under `@theme static` and reference it. Nuxt UI uses every shade from 50
+to 950, so define them all:
 
 ```css
-@theme {
+@theme static {
   --color-brand-50:  oklch(0.97 0.02 30);
+  --color-brand-100: oklch(0.94 0.04 30);
+  --color-brand-200: oklch(0.88 0.08 30);
+  --color-brand-300: oklch(0.80 0.12 30);
+  --color-brand-400: oklch(0.70 0.16 30);
   --color-brand-500: oklch(0.60 0.18 30);
+  --color-brand-600: oklch(0.52 0.17 30);
+  --color-brand-700: oklch(0.44 0.15 30);
+  --color-brand-800: oklch(0.37 0.12 30);
+  --color-brand-900: oklch(0.30 0.10 30);
   --color-brand-950: oklch(0.20 0.08 30);
 }
 ```

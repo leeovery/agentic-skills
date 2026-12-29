@@ -69,7 +69,7 @@ the work.
 ## Anti-patterns
 
 - ❌ `text-gray-500` / `bg-stone-100` in templates — breaks dark mode
-- ❌ Defining `--ui-primary-500` directly in CSS — use `app.config.ts`
+- ❌ Defining `--ui-color-primary-500` directly in CSS — use `app.config.ts`
   instead so Nuxt UI computes the full scale
 - ❌ One-off `text-[15px]` everywhere — register a token if you use it twice
 - ❌ Putting brand colour decisions in `nuxt.config.ts` — wrong file

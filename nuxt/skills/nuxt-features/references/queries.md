@@ -42,8 +42,8 @@ const ulid = computed(() => route.params.ulid as string)
 const getPostQuery = getPostQueryFactory()
 const { data: post, isLoading, refresh } = getPostQuery(ulid)
 
-// Access data
-post.value?.data.author.name
+// Access data (`data` is the model itself, already out of the response)
+post.value?.author.name
 ```
 
 ---
@@ -54,7 +54,7 @@ post.value?.data.author.name
 // app/features/posts/queries/get-posts-query.ts
 import type { Filters } from '#layers/base/app/types'
 import type { MaybeRef } from 'vue'
-import { KebabCase } from '#layers/base/app/utils'
+import { KebabCase } from '#layers/base/app/composables/useJsonSpec'
 
 // Define filter interface
 export interface GetPostsFilters extends Pick<Filters, 'page' | 'size' | 'search'> {
@@ -116,14 +116,11 @@ const params = useJsonSpec()
   // Or include as array
   .include(['author', 'comments'])
 
-  // Sort
-  .sort('-created_at', 'title')
-
-  // Sparse fieldsets
-  .fields('posts', ['ulid', 'title', 'created_at'])
-
   // Build final params object
   .build()
+
+// The builder has no sort: add it to what it builds
+postApi.list({ ...params, sort: '-created_at' })
 ```
 
 ### Filter Transformation
@@ -150,7 +147,7 @@ const params = useJsonSpec()
 
 ```typescript
 const {
-  data,        // Reactive data (Ref<T>)
+  data,        // Reactive data: the model, or the array of models
   isLoading,   // Initial load in progress
   isFetching,  // Any fetch in progress (including refetch)
   error,       // Error if failed
@@ -238,10 +235,9 @@ export default function getCommentsQueryFactory() {
     return useFilterQuery('comments', () => {
       const params = useJsonSpec()
         .filters(filters, KebabCase)
-        .sort('-created_at')
         .build()
 
-      return commentApi.list(params)
+      return commentApi.list({ ...params, sort: '-created_at' })
     }, filters)
   }
 }
@@ -273,16 +269,16 @@ const { data: posts, refresh, isLoading, isFetching, pagination } = getPostsQuer
 <template>
   <div>
     <!-- Loading state -->
-    <LoadingLine v-if="isFetching" />
+    <LoadingLine :fetching="isFetching" />
 
     <!-- Filters -->
-    <USelect v-model="filters.status" :options="statusOptions" />
+    <USelect v-model="filters.status" :items="statusOptions" />
 
     <!-- Data -->
-    <PostsTable :posts="posts?.data || []" :loading="isLoading" />
+    <PostsTable :posts="posts ?? []" :loading="isLoading" />
 
-    <!-- Pagination -->
-    <XPagination v-if="pagination" v-model:page="filters.page" :pagination="pagination" />
+    <!-- Pagination: updates page and size on the filters -->
+    <XPagination :filters="filters" :loading="isLoading" :pagination="pagination" />
   </div>
 </template>
 ```

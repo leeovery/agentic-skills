@@ -17,6 +17,11 @@ Place schemas in `server/db/schema.ts`. NuxtHub picks them up via the `@nuxthub/
 import { sql } from 'drizzle-orm'
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
 
+export const users = sqliteTable('users', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  email:       text('email').notNull()
+})
+
 export const submissions = sqliteTable('submissions', {
   id:          text('id').primaryKey(),
   createdAt:   text('created_at').notNull().default(sql`(datetime('now'))`),
@@ -31,6 +36,7 @@ export const submissions = sqliteTable('submissions', {
 
   // Constraints
   status:      text('status').notNull().default('new'),
+  name:        text('name').notNull(),
   email:       text('email').notNull(),
 
   // Numbers
@@ -58,7 +64,7 @@ preferences: text('preferences', { mode: 'json' }).$type<string[]>()
 
 Use for: small structured data (≤10 KB), denormalised arrays/maps, anything you'd otherwise model as a join table for the sake of "purity" but never actually query into.
 
-**Don't** use JSON columns for: data you need to filter or sort by (use a normal column), data > 1 MB (D1 has row size limits).
+**Don't** use JSON columns for: data you need to filter or sort by (use a normal column), data near 2 MB (D1's limit for a row).
 
 ### Defaults
 
@@ -145,7 +151,7 @@ Anything more complex than this — joins with conditional logic, recursive CTEs
 ```typescript
 const result = await db
   .select({
-    application: submissions,
+    submission: submissions,
     user: users
   })
   .from(submissions)
@@ -153,7 +159,7 @@ const result = await db
   .where(eq(submissions.status, 'new'))
 ```
 
-Each row of the result has the shape `{ application: <ApplicationRow>, user: <UserRow> }` — Drizzle namespaces by table to avoid column name collisions.
+Each row of the result has the shape `{ submission: <Submission>, user: <User> }` — Drizzle namespaces by table to avoid column name collisions.
 
 ## Inferred row types
 
@@ -181,7 +187,7 @@ export async function sendNotification(sub: Submission): Promise<void> {
 ## D1-specific concerns
 
 - **No transactions across requests.** D1 supports transactions within a single query batch (`db.batch([...])`); don't try to span multiple HTTP requests.
-- **Row size**: ~1 MB. Don't store images or large JSON blobs.
+- **Row size**: 2 MB at most. Don't store images or large JSON blobs.
 - **No `FOR UPDATE` / row locking.** D1 is eventual-consistency under the hood; use IDs and last-write-wins for concurrent updates.
 - **No stored procedures.** Logic stays in TypeScript.
 - **`now()` doesn't exist in SQLite** — use `datetime('now')` (UTC) or `strftime('%s', 'now')` for unix timestamps.

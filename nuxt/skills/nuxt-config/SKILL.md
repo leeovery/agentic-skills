@@ -42,13 +42,13 @@ export default defineNuxtConfig({
 })
 ```
 
-## app.config.ts
+## app/app.config.ts
 
 ```typescript
 export default defineAppConfig({
   repositories: {
-    leads: LeadRepository,
-    contacts: ContactRepository,
+    posts: PostRepository,
+    authors: AuthorRepository,
   },
 
   interceptors: {
@@ -57,15 +57,16 @@ export default defineAppConfig({
   },
 
   errorHandlers: {
-    401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => new ValidationError(response),
+    503: async ({ flash }) => flash.info('Down for maintenance'),
   },
 })
 ```
+
+The layers already handle the usual error codes. Read [nuxt-errors](../nuxt-errors/SKILL.md) before setting one.
 
 ## Environment Variables
 
 ```bash
 NUXT_PUBLIC_API_URL=https://api.example.com
-NUXT_PUBLIC_REPOSITORIES_LEADS_FETCH_OPTIONS_BASE_URL=https://leads-api.example.com
+NUXT_PUBLIC_REPOSITORIES_POSTS_FETCH_OPTIONS_BASE_URL=https://posts-api.example.com
 ```

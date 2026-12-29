@@ -9,7 +9,7 @@ Shared foundation layers providing composables, models, repositories, and UI com
 
 ## Layer Stack
 
-**[layers.md](references/layers.md)** - Complete layer architecture, what each provides, how to extend
+**[layers.md](references/layers.md)** - Complete layer architecture, what each provides, the plugins a new app needs, how to extend
 
 **[private-layers-ci.md](references/private-layers-ci.md)** - Consuming a private GitHub layer at build time: `LAYER_*` env-driven path resolution, `GIGET_AUTH` scope + build-vs-runtime placement, `{ install: true }` for remote layers, failure modes (`404 tarball`)
 
@@ -43,10 +43,10 @@ export default defineNuxtConfig({
 import Model from '#layers/base/app/models/Model'
 import type { Castable, DataResponse } from '#layers/base/app/types'
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 
 // Composables auto-imported
-const leadApi = useRepository('leads')
+const postApi = useRepository('posts')
 const { start, stop } = useWait()
 const { can } = usePermissions()
 ```

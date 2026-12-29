@@ -6,8 +6,6 @@ Build-time configuration for Nuxt:
 
 ```typescript
 // nuxt.config.ts
-import tailwindcss from '@tailwindcss/vite'
-
 export default defineNuxtConfig({
   // SPA mode - SSR disabled
   ssr: false,
@@ -19,17 +17,18 @@ export default defineNuxtConfig({
     '../../../nuxt-layers/x-ui',
   ],
 
-  // Compatibility
-  compatibilityDate: '2025-07-15',
+  // Compatibility - the day the project starts
+  compatibilityDate: '2026-12-29',
 
   // Modules
   modules: [
     'nuxt-auth-sanctum',
     'reka-ui/nuxt',
+    '@nuxt/eslint',
     '@nuxt/ui',
   ],
 
-  // Dev tools
+  // Dev tools - install @nuxt/devtools as a dev dependency
   devtools: { enabled: true },
 
   // Component auto-import without path prefix
@@ -77,10 +76,10 @@ export default defineNuxtConfig({
       // API URLs
       apiUrl: undefined,
 
-      // Repository-specific configurations
+      // Repositories with their own base URL: set each in .env, as an empty one replaces apiUrl
       repositories: {
-        leads: { fetchOptions: { baseURL: undefined } },
-        contacts: { fetchOptions: { baseURL: undefined } },
+        posts: { fetchOptions: { baseURL: undefined } },
+        authors: { fetchOptions: { baseURL: undefined } },
       },
 
       // External service URLs
@@ -96,10 +95,14 @@ export default defineNuxtConfig({
     },
   },
 
-  // Tailwind CSS
+  // Tailwind CSS - @nuxt/ui registers the Vite plugin
   css: ['~/assets/css/main.css'],
-  vite: {
-    plugins: [tailwindcss()],
+
+  // TypeScript - shared by every generated tsconfig
+  typescript: {
+    tsConfig: {
+      compilerOptions: { strictPropertyInitialization: false },
+    },
   },
 })
 ```
@@ -111,21 +114,20 @@ export default defineNuxtConfig({
 Runtime application configuration:
 
 ```typescript
-// app.config.ts
-import LeadRepository from '~/repositories/LeadRepository'
-import ContactRepository from '~/repositories/ContactRepository'
-import SecureLinkRepository from '~/repositories/SecureLinkRepository'
+// app/app.config.ts
+import PostRepository from '~/repositories/PostRepository'
+import AuthorRepository from '~/repositories/AuthorRepository'
+import CommentRepository from '~/repositories/CommentRepository'
 import appendSource from '~/interceptors/request/append-source'
 import errorHandler from '~/interceptors/response/error-handler'
-import { ValidationError } from '#layers/base/app/errors/validation-error'
 
 export default defineAppConfig({
   // Repository registration
   repositories: {
     // Simple format (uses global apiUrl)
-    leads: LeadRepository,
-    contacts: ContactRepository,
-    secureLinks: SecureLinkRepository,
+    posts: PostRepository,
+    authors: AuthorRepository,
+    comments: CommentRepository,
 
     // Extended format with custom fetch options
     externalService: {
@@ -143,48 +145,33 @@ export default defineAppConfig({
     response: [errorHandler],
   },
 
-  // Error handlers by status code
+  // Error handlers by status code, only where they differ from the layers'
   errorHandlers: {
-    401: async ({ response, flash }) => {
-      flash.error('Session expired. Please log in again.')
-      return navigateTo('/auth/login')
-    },
-    403: async ({ flash }) => {
-      flash.error('Access denied.')
-    },
     404: '/not-found',  // String = redirect path
-    422: async ({ response }) => {
-      return Promise.reject(new ValidationError(response))
-    },
-    429: async ({ response }) => {
-      return Promise.reject(new TooManyRequestsError(response))
-    },
-    500: async ({ flash }) => {
-      flash.error('Server error. Please try again later.')
+    503: async ({ flash }) => {
+      flash.info('Down for maintenance', 'Please try again in a few minutes.')
     },
   },
 
   // Permission system
   permissions: {
-    before: (permission) => {
-      const { user } = useUser()
-      if (user.value?.isAdmin) return true
-      return null  // Check normally
-    },
+    globalMiddleware: true,  // Check the `permissions` meta of every page
   },
 
   // Shadow cache settings
   shadowCache: {
-    maxSize: 100,
-    defaultTtl: 5 * 60 * 1000,  // 5 minutes
+    sweepMaxEntries: 500,
+    sweepIdleExpire: 60 * 60 * 1000,  // 1 hour
   },
 
   // Query settings
   useQuery: {
-    staleTime: 30 * 1000,  // 30 seconds
+    defaultTtl: 5 * 60 * 1000,  // 5 minutes
   },
 })
 ```
+
+The layers already handle the usual error codes, and a function for one of those breaks it. Read [nuxt-errors](../../nuxt-errors/SKILL.md) before setting one.
 
 ---
 
@@ -211,8 +198,8 @@ NUXT_PUBLIC_ECHO_PORT=443
 
 ```bash
 # Override specific repository base URLs
-NUXT_PUBLIC_REPOSITORIES_LEADS_FETCH_OPTIONS_BASE_URL=https://leads-api.example.com
-NUXT_PUBLIC_REPOSITORIES_CONTACTS_FETCH_OPTIONS_BASE_URL=https://contacts-api.example.com
+NUXT_PUBLIC_REPOSITORIES_POSTS_FETCH_OPTIONS_BASE_URL=https://posts-api.example.com
+NUXT_PUBLIC_REPOSITORIES_AUTHORS_FETCH_OPTIONS_BASE_URL=https://authors-api.example.com
 ```
 
 ### Environment Files
@@ -235,7 +222,7 @@ const config = useRuntimeConfig()
 const apiUrl = config.public.apiUrl
 
 // Repository config
-const leadsBaseUrl = config.public.repositories.leads.fetchOptions.baseURL
+const postsBaseUrl = config.public.repositories.posts.fetchOptions.baseURL
 ```
 
 ---
@@ -259,12 +246,19 @@ const handlers = appConfig.errorHandlers
 
 ```json
 {
-  "extends": "./.nuxt/tsconfig.json",
-  "compilerOptions": {
-    "strictPropertyInitialization": false
-  }
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
 }
 ```
+
+Leave this file as it is, and set compiler options in `nuxt.config.ts` under `typescript.tsConfig`, as above.
+
+`nuxt typecheck` runs `vue-tsc`, which doesn't work with TypeScript 7 yet. Install `typescript@6`.
 
 ---
 
@@ -290,17 +284,15 @@ export default withNuxt({
 ```css
 /* app/assets/css/main.css */
 @import "tailwindcss";
+@import "@nuxt/ui";
 
-@theme {
-  /* Custom colors */
-  --color-primary-50: oklch(0.97 0.02 250);
-  --color-primary-500: oklch(0.55 0.2 250);
-  --color-primary-900: oklch(0.25 0.1 250);
-
+@theme static {
   /* Custom fonts */
   --font-sans: 'Inter', sans-serif;
 }
 ```
+
+Set the primary and neutral colours in `app/app.config.ts` under `ui.colors`. See [nuxt-design-tokens](../../nuxt-design-tokens/SKILL.md).
 
 ---
 
@@ -309,7 +301,7 @@ export default withNuxt({
 ```
 nuxt.config.ts       → Build-time, modules, layers
     ↓
-app.config.ts        → Runtime, repositories, handlers
+app/app.config.ts    → Runtime, repositories, handlers
     ↓
 .env                 → Environment-specific values
     ↓
@@ -323,12 +315,12 @@ runtimeConfig        → Merged and available at runtime
 Extend TypeScript types for config:
 
 ```typescript
-// In app.config.ts
+// In app/app.config.ts
 declare module 'nuxt/schema' {
   interface AppConfigInput {
     repositories?: Record<string, RepositoryClass | RepositoryConfig>
     errorHandlers?: Record<number, ErrorHandler>
-    permissions?: { before?: (permission: string) => boolean | null }
+    permissions?: { globalMiddleware?: boolean }
   }
 }
 

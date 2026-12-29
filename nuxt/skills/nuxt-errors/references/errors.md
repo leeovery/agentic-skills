@@ -5,7 +5,7 @@
 ### Base Error Class
 
 ```typescript
-// From #layers/base/app/errors/error-response.ts
+// From #layers/base/app/errors/response-error.ts
 export class ErrorResponse<T = any> {
   constructor(
     public response: FetchResponse<T>,
@@ -22,13 +22,23 @@ export class ValidationError<T = any> extends ErrorResponse<T> {
   public errors: Record<string, string[]>
   public message: string
 
-  // Map to form errors format
-  mapToFormErrors(): FormError[] {
-    return Object.entries(this.errors).flatMap(([field, messages]) =>
-      messages.map(message => ({ path: field, message }))
-    )
-  }
+  // Map to form errors format: the first message for each field
+  mapToFormErrors(): FormError[]
 }
+```
+
+It reads the errors out of the response with a transformer, and throws if there isn't one. Set it once, in a plugin:
+
+```typescript
+// app/plugins/errors.ts
+import { ValidationError } from '#layers/base/app/errors/validation-error'
+
+export default defineNuxtPlugin(() => {
+  ValidationError.setValidationErrorsTransformer(response => ({
+    message: response._data?.message ?? '',
+    errors: response._data?.errors ?? {},
+  }))
+})
 ```
 
 Usage:
@@ -42,7 +52,7 @@ if (error instanceof ValidationError) {
 
   // Map to form errors
   const formErrors = error.mapToFormErrors()
-  // [{ path: 'email', message: 'The email has already been taken.' }]
+  // [{ name: 'email', message: 'The email has already been taken.' }]
 }
 ```
 
@@ -57,59 +67,53 @@ export class ConflictError<T = any> extends ErrorResponse<T> {}
 
 ```typescript
 // From #layers/base/app/errors/too-many-requests-error.ts
-export class TooManyRequestsError<T = any> extends ErrorResponse<T> {}
+export class TooManyRequestsError<T = any> extends ErrorResponse<T> {
+  public url: string
+  public retryAfter: number | null
+}
 ```
 
 ---
 
 ## Error Handler Configuration
 
-```typescript
-// app.config.ts
-import { ValidationError } from '#layers/base/app/errors/validation-error'
-import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
+The layers already handle these codes:
 
+| Code | What the layers do |
+|------|--------------------|
+| 401 | Say the session expired, in a toast. The auth module deals with the session |
+| 403, 404, 500 | Go to `/errors/403`, `/errors/404` or `/errors/500`, pages the layers have |
+| 409 | Throw `ConflictError` |
+| 422 | Throw `ValidationError`, which forms rely on to show each field's error |
+| 429 | Throw `TooManyRequestsError` |
+
+An app sets only what differs: a path for a code whose layer value is a path, or a function for a code no layer handles.
+
+```typescript
+// app/app.config.ts
 export default defineAppConfig({
   errorHandlers: {
-    // 401: Session expired - redirect to login
-    401: async ({ response, flash }) => {
-      flash.error('Session expired. Please log in again.')
-      return navigateTo('/auth/login')
-    },
+    // 404: a path in place of the layer's path
+    404: '/not-found',
 
-    // 403: Access denied
-    403: async ({ flash }) => {
-      flash.error('Access denied.')
-    },
-
-    // 404: Not found - redirect to error page
-    404: '/not-found',  // String = redirect path
-
-    // 422: Validation error - throw typed error
-    422: async ({ response }) => {
-      return Promise.reject(new ValidationError(response))
-    },
-
-    // 429: Rate limited
-    429: async ({ response }) => {
-      return Promise.reject(new TooManyRequestsError(response))
-    },
-
-    // 500: Server error
-    500: async ({ flash }) => {
-      flash.error('Server error. Please try again later.')
+    // 503: a code no layer handles
+    503: async ({ flash }) => {
+      flash.info('Down for maintenance', 'Please try again in a few minutes.')
     },
   },
 })
 ```
 
+Never write a function for a code in the table. Nuxt calls a function in `app.config.ts` while merging, when a layer has already set its key, and keeps what it returns, so the handler is lost. An app that truly needs its own 401 or 422 needs the change made in the layer.
+
 ### Handler Signature
 
 ```typescript
-type ErrorHandler = (context: {
+type ErrorHandler = string | ((context: {
+  app: NuxtApp
   response: FetchResponse
-  flash: FlashInstance
-}) => Promise<any> | string
+  flash: Flash
+}) => Promise<any>)
 
 // String = redirect path
 // Promise.reject() = throw error
@@ -124,7 +128,7 @@ type ErrorHandler = (context: {
 // app/interceptors/response/error-handler.ts
 import type { NuxtApp } from '#app'
 import type { FetchContext } from 'ofetch'
-import type { InterceptorResult } from '#layers/base/app/types'
+import type { InterceptorResult } from '#layers/base/app/types/interceptors'
 
 export default async function handleResponseErrors(
   app: NuxtApp,
@@ -141,7 +145,7 @@ export default async function handleResponseErrors(
 ### Registration
 
 ```typescript
-// app.config.ts
+// app/app.config.ts
 import errorHandler from '~/interceptors/response/error-handler'
 
 export default defineAppConfig({
@@ -159,6 +163,10 @@ Standardized action error handling:
 
 ```typescript
 // app/composables/useHandleActionError.ts
+import { ConflictError } from '#layers/base/app/errors/conflict-error'
+import { TooManyRequestsError } from '#layers/base/app/errors/too-many-requests-error'
+import { ValidationError } from '#layers/base/app/errors/validation-error'
+
 export function useHandleActionError() {
   const flash = useFlash()
 
@@ -215,17 +223,10 @@ export default function createPostActionFactory() {
 ### In XForm Component
 
 ```vue
-<script setup>
-const formRef = useTemplateRef('formRef')
-</script>
-
 <template>
-  <XForm ref="formRef" @error="onError">
-    <UFormField
-      label="Email"
-      name="email"
-      :error="formRef?.form?.errors.first('email')"
-    >
+  <XForm url="/api/users" method="POST" :data="formData" @error="onError">
+    <!-- XForm puts the error for `email` on the field with that name -->
+    <UFormField label="Email" name="email">
       <UInput v-model="formData.email" />
     </UFormField>
   </XForm>
@@ -238,7 +239,7 @@ const formRef = useTemplateRef('formRef')
 const onError = ({ error }: { error: unknown }) => {
   if (error instanceof ValidationError) {
     // Errors automatically mapped to form fields
-    // Access via formRef.form.errors
+    // Or read them from `error.errors`
   }
 }
 ```
@@ -251,8 +252,10 @@ const onError = ({ error }: { error: unknown }) => {
 
 ```vue
 <!-- app/error.vue -->
-<script setup>
-const props = defineProps<{ error: any }>()
+<script setup lang="ts">
+import type { NuxtError } from '#app'
+
+const props = defineProps<{ error: NuxtError }>()
 
 const handleError = () => clearError({ redirect: '/' })
 </script>
@@ -260,7 +263,7 @@ const handleError = () => clearError({ redirect: '/' })
 <template>
   <div class="min-h-screen flex items-center justify-center">
     <div class="text-center">
-      <h1 class="text-4xl font-bold">{{ error.statusCode }}</h1>
+      <h1 class="text-4xl font-bold">{{ error.status }}</h1>
       <p class="mt-2">{{ error.message }}</p>
       <UButton @click="handleError" class="mt-4">
         Go Home
@@ -276,7 +279,7 @@ const handleError = () => clearError({ redirect: '/' })
 // In page component
 if (!data.value) {
   throw createError({
-    statusCode: 404,
+    status: 404,
     message: 'Post not found',
   })
 }
@@ -374,6 +377,20 @@ flash.error(error.message)
 
 // DO
 flash.error('Failed to create post.', error.message)
+```
+
+### 4. Leave the Layers' Codes to the Layers
+
+```typescript
+// DON'T: Nuxt calls this while merging, and forms lose their errors
+errorHandlers: {
+  422: async ({ response }) => Promise.reject(new ValidationError(response)),
+}
+
+// DO: a function only for a code no layer handles
+errorHandlers: {
+  503: async ({ flash }) => flash.info('Down for maintenance'),
+}
 ```
 
 ---

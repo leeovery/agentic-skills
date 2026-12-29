@@ -5,7 +5,7 @@
 All enums extend `Enum` from the base layer:
 
 ```typescript
-import Enum from '#layers/base/app/enums/Enum'
+import Enum from '#layers/base/app/enums/enum'
 ```
 
 ### Core Methods
@@ -14,17 +14,23 @@ import Enum from '#layers/base/app/enums/Enum'
 // Create static enum value
 static readonly Value = MyEnum.create('value')
 
+// The same, with its own display text
+static readonly Value = MyEnum.create('value', 'Display text')
+
 // Coerce string to enum instance
 static coerce(value: string): MyEnum
 
-// Get all defined values
-static values(): MyEnum[]
+// Get all defined values, as plain objects
+static getConstants(): { value: string, key: string, text: string }[]
 
 // Instance comparison
 instance.is(MyEnum.Value)
 
 // Get raw value
 instance.value  // string
+
+// Get display text: the constant's name as a sentence, unless you gave your own
+instance.text   // string
 ```
 
 ---
@@ -33,13 +39,14 @@ instance.value  // string
 
 ```typescript
 // app/enums/PostStatus.ts
-import Enum from '#layers/base/app/enums/Enum'
-import type { Castable, EnumStoreObject } from '#layers/base/app/types'
+import type { BadgeProps } from '@nuxt/ui'
+import Enum, { type EnumStoreObject } from '#layers/base/app/enums/enum'
+import type { Castable } from '#layers/base/app/types'
 
 export default class PostStatus extends Enum implements Castable {
   // Define all possible values
   static readonly Draft = PostStatus.create('draft')
-  static readonly PendingReview = PostStatus.create('pending review')
+  static readonly PendingReview = PostStatus.create('pending review', 'Awaiting review')
   static readonly Published = PostStatus.create('published')
   static readonly Archived = PostStatus.create('archived')
 
@@ -49,7 +56,7 @@ export default class PostStatus extends Enum implements Castable {
   }
 
   // UI color mapping
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'draft':
         return 'neutral'
@@ -64,26 +71,6 @@ export default class PostStatus extends Enum implements Castable {
     }
   }
 
-  // Display text
-  get text(): string {
-    return this.value
-  }
-
-  // Custom display text (if different from value)
-  get label(): string {
-    switch (this.value) {
-      case 'draft':
-        return 'Draft'
-      case 'pending review':
-        return 'Pending Review'
-      case 'published':
-        return 'Published'
-      case 'archived':
-        return 'Archived'
-      default:
-        return this.value
-    }
-  }
 
   // Boolean helpers
   isEditable(): boolean {
@@ -138,7 +125,7 @@ class Post extends Model {
 Map enum values to UI colors:
 
 ```typescript
-color(): string {
+color(): BadgeProps['color'] {
   switch (this.value) {
     case 'pending': return 'warning'
     case 'active': return 'success'
@@ -203,7 +190,7 @@ canBeEdited(): boolean {
 ```vue
 <UBadge :color="post.status.color()">
   <UIcon :name="post.status.icon()" class="mr-1" />
-  {{ post.status.label }}
+  {{ post.status.text }}
 </UBadge>
 ```
 
@@ -229,19 +216,13 @@ canBeEdited(): boolean {
 ```vue
 <USelect
   v-model="filters.status"
-  :options="statusOptions"
+  :items="PostStatus.getConstants()"
+  label-key="text"
   placeholder="Filter by status"
 />
 
-<script setup>
+<script setup lang="ts">
 import PostStatus from '~/enums/PostStatus'
-
-const statusOptions = computed(() =>
-  PostStatus.values().map(status => ({
-    value: status.value,
-    label: status.label,
-  }))
-)
 </script>
 ```
 
@@ -280,9 +261,9 @@ isEditable(): boolean {
 ### Get All Values
 
 ```typescript
-// Returns array of all defined enum instances
-const allStatuses = PostStatus.values()
-// [Draft, PendingReview, Published, Archived]
+// Returns a plain object for each defined value
+const allStatuses = PostStatus.getConstants()
+// [{ value: 'draft', key: 'Draft', text: 'Draft' }, ...]
 ```
 
 ### Find by Value
@@ -312,7 +293,7 @@ export default class TaskStatus extends Enum implements Castable {
     return TaskStatus.coerce(value)
   }
 
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'pending': return 'warning'
       case 'scheduled': return 'info'
@@ -339,7 +320,7 @@ export default class NotificationStatus extends Enum implements Castable {
     return NotificationStatus.coerce(value)
   }
 
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'pending': return 'warning'
       case 'sent': return 'info'

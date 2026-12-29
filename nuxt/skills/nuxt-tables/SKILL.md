@@ -16,15 +16,16 @@ Data tables with column builder pattern and XTable component.
 ```typescript
 // app/tables/posts.ts
 import { h } from 'vue'
-import type { TableColumn } from '@tanstack/vue-table'
+import type { TableColumn } from '@nuxt/ui'
+import { UBadge } from '#components'
 
 const statusColumn: TableColumn<Post> = {
   id: 'status',
   accessorKey: 'status',
   header: 'Status',
   cell: ({ row }) => h(UBadge, {
-    color: row.getValue('status').color()
-  }, () => row.getValue('status').text),
+    color: row.original.status.color()
+  }, () => row.original.status.text),
 }
 
 export const postsColumnBuilder = createColumnBuilder<Post>({
@@ -50,14 +51,17 @@ const columns = postsColumnBuilder.except(['dates'])
   :fetching="isFetching"
   :row-actions="rowActions"
   row-id="ulid"
-  @row-click="handleRowClick"
+  clickable
+  @click="handleRowClick"
 />
 ```
 
 ## Row Actions
 
 ```typescript
-const rowActions = computed(() => (row: Row<Post>) => [
+import type { TableRow } from '@nuxt/ui'
+
+const rowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View', to: `/posts/${row.original.ulid}` },
   { label: 'Edit', onSelect: () => openEdit(row.original) },
   { label: 'Delete', onSelect: () => handleDelete(row.original) },

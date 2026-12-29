@@ -30,7 +30,7 @@ import { z } from 'zod'
 
 export const contactFormSchema = z.object({
   name:        z.string().trim().min(1).max(200),
-  email:       z.string().trim().toLowerCase().email(),
+  email:       z.string().trim().toLowerCase().pipe(z.email()),
   company:     z.string().trim().min(1).max(200),
   preferences: z.array(z.string().max(100)).min(1).max(10)
 })
@@ -83,9 +83,8 @@ export interface Submission {
   createdAt: string
   name: string
   email: string
-  company: string
-  preferences: string[]
-  status: 'new' | 'reviewed' | 'accepted' | 'rejected'
+  preferences: string[] | null
+  status: string
 }
 ```
 
@@ -130,7 +129,7 @@ export default defineEventHandler(async (): Promise<SubmissionSummary[]> => {
 })
 ```
 
-This is the idiomatic shape for a public API. The client knows about `ApplicationSummary`; the DB row stays server-side. Changes to internal columns don't ripple into the client bundle.
+This is the idiomatic shape for a public API. The client knows about `SubmissionSummary`; the DB row stays server-side. Changes to internal columns don't ripple into the client bundle.
 
 ## `~~/` vs `~/` aliases
 
@@ -164,5 +163,5 @@ The rule: share when the **concept** is the same, not when the **shape** is the 
 ## Related
 
 - **[drizzle-d1.md](./drizzle-d1.md)** — `InferSelectModel` / `InferInsertModel` for server-side types
-- **[nuxt-forms/marketing-forms.md](../../nuxt-forms/references/marketing-forms.md)** — shared Zod schemas across the apply flow
+- **[nuxt-forms/marketing-forms.md](../../nuxt-forms/references/marketing-forms.md)** — shared Zod schemas between client and server
 - **[nuxt-architecture/marketing-site-shape.md](../../nuxt-architecture/references/marketing-site-shape.md)** — the `shared/` directory in context

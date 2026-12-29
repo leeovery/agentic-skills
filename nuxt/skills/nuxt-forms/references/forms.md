@@ -18,12 +18,11 @@ The XForm component from x-ui layer handles form state, submission, and validati
 
 ```vue
 <XForm
-  ref="formRef"
+  v-slot="{ errors, hasErrors, loading }"
   url="/api/posts"
   method="POST"
   :data="formData"
   :waiting="waitingFor.posts.creating"
-  @submit="onSubmit"
   @success="onSuccess"
   @error="onError"
   @before="onBefore"
@@ -32,11 +31,11 @@ The XForm component from x-ui layer handles form state, submission, and validati
 >
   <!-- Form content -->
 
-  <template #actions>
-    <UButton type="submit" />
-  </template>
+  <UButton type="submit" :loading="loading" />
 </XForm>
 ```
+
+To submit through an action, pass `@submit` in place of `url` and `method`.
 
 ### Props
 
@@ -44,20 +43,20 @@ The XForm component from x-ui layer handles form state, submission, and validati
 |------|------|-------------|
 | `url` | `string` | API endpoint |
 | `method` | `string` | HTTP method (POST, PUT, PATCH, DELETE) |
-| `data` | `object` | Form data (reactive) |
-| `waiting` | `WaitRef` | Loading state ref |
+| `data` | `object` | Form data (reactive). Change its fields, never replace the object |
+| `waiting` | `string \| string[]` | `useWait` key(s) to hold while submitting |
 | `resetOnSuccess` | `boolean` | Reset form after success |
 
 ### Events
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `@submit` | `data` | Before submission (can be async) |
+| `@submit` | `data` | Makes the submission itself (async), in place of `url` and `method` |
 | `@before` | `{ data }` | Before API call |
-| `@success` | `{ response }` | On successful response |
-| `@error` | `{ error }` | On error response |
-| `@after` | `{ response?, error? }` | After API call (success or error) |
-| `@finish` | - | After everything (cleanup) |
+| `@success` | `{ response, data }` | On successful response |
+| `@error` | `{ error, data }` | On error response |
+| `@after` | `{ data }` | After API call (success or error) |
+| `@finish` | `{ data }` | After everything (cleanup) |
 
 ---
 
@@ -74,27 +73,25 @@ const props = defineProps<{ author?: Author }>()
 const emits = defineEmits<{ close: [success: boolean] }>()
 
 // Composables
-const { is, waitingFor } = useWait()
+const { waitingFor } = useWait()
 
 // Refs
-const formRef = useTemplateRef('formRef')
+const authorEmail = ref(props.author?.email || '')
 const existingAuthor = ref<Author>()
 
 // Form data
 const formData = ref<CreatePostData>({
-  email: props.author?.email || '',
-  name: props.author?.name || '',
+  title: '',
   content: '',
-  publishAt: '',
-  isDraft: false,
-  notifySubscribers: true,
+  authorId: props.author?.ulid || '',
+  publishedAt: '',
+  isDraft: true,
 })
 
 // Watchers
 watch(existingAuthor, (author) => {
   if (author) {
-    formData.value.name = author.name
-    formData.value.email = author.email
+    formData.value.authorId = author.ulid
   }
 })
 
@@ -117,59 +114,50 @@ const onError = ({ error }: { error: unknown }) => {
 
 <template>
   <USlideover title="Create Post">
-    <XForm
-      ref="formRef"
-      url="/api/posts"
-      method="POST"
-      :data="formData"
-      :waiting="waitingFor.posts.creating"
-      @submit="onSubmit"
-      @success="onSuccess"
-      @error="onError"
-    >
-      <div class="space-y-4">
-        <!-- Author lookup -->
-        <AuthorEmailInput
-          v-model:email="formData.email"
-          v-model:author="existingAuthor"
-        />
+    <template #body>
+      <XForm
+        v-slot="{ loading }"
+        :data="formData"
+        :waiting="waitingFor.posts.creating"
+        @submit="onSubmit"
+        @success="onSuccess"
+        @error="onError"
+      >
+        <div class="space-y-4">
+          <!-- Author lookup -->
+          <AuthorEmailInput
+            v-model:email="authorEmail"
+            v-model:author="existingAuthor"
+          />
 
-        <!-- Name -->
-        <UFormField label="Name" name="name">
-          <UInput v-model="formData.name" />
-        </UFormField>
+          <!-- Title -->
+          <UFormField label="Title" name="title">
+            <UInput v-model="formData.title" />
+          </UFormField>
 
-        <!-- Content -->
-        <UFormField label="Content" name="content">
-          <UTextarea v-model="formData.content" rows="3" />
-        </UFormField>
+          <!-- Content -->
+          <UFormField label="Content" name="content">
+            <UTextarea v-model="formData.content" :rows="3" />
+          </UFormField>
 
-        <!-- Publish date -->
-        <UFormField label="Publish At" name="publishAt">
-          <UInput v-model="formData.publishAt" type="datetime-local" />
-        </UFormField>
+          <!-- Publish date -->
+          <UFormField label="Publish At" name="publishedAt">
+            <UInput v-model="formData.publishedAt" type="datetime-local" />
+          </UFormField>
 
-        <!-- Options -->
-        <div class="space-y-2">
+          <!-- Options -->
           <UCheckbox v-model="formData.isDraft" label="Save as draft" />
-          <UCheckbox v-model="formData.notifySubscribers" label="Notify subscribers" />
-        </div>
-      </div>
 
-      <template #actions>
-        <UButton
-          variant="ghost"
-          @click="emits('close', false)"
-        >
-          Cancel
-        </UButton>
-        <UButton
-          type="submit"
-          label="Create Post"
-          :loading="is(waitingFor.posts.creating)"
-        />
-      </template>
-    </XForm>
+          <!-- Buttons -->
+          <div class="flex justify-end gap-2">
+            <UButton variant="ghost" @click="emits('close', false)">
+              Cancel
+            </UButton>
+            <UButton type="submit" label="Create Post" :loading="loading" />
+          </div>
+        </div>
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```
@@ -180,35 +168,33 @@ const onError = ({ error }: { error: unknown }) => {
 
 ### Error Object Methods
 
+`errors` comes from `XForm`'s slot, or from `form.errors` on a built form:
+
 ```typescript
 // Check if field has errors
-form.errors.has('email')        // boolean
+errors.has('email')        // boolean
 
 // Get first error for field
-form.errors.first('email')      // string | undefined
+errors.first('email')      // string, '' if none
 
 // Get all errors for field
-form.errors.get('email')        // string[] | undefined
+errors.get('email')        // string[], [] if none
 
 // Check if any errors exist
-form.errors.any()               // boolean
+errors.has()               // boolean
 
 // Clear all errors
-form.errors.clear()
+errors.clear()
 
 // Clear specific field error
-form.errors.forget('email')
+errors.clear('email')
 ```
 
 ### Display in Template
 
 ```vue
-<!-- Using UFormField error prop -->
-<UFormField
-  label="Email"
-  name="email"
-  :error="form?.errors.first('email')"
->
+<!-- XForm puts the error on the UFormField with the same name -->
+<UFormField label="Email" name="email">
   <UInput v-model="formData.email" />
 </UFormField>
 
@@ -216,8 +202,8 @@ form.errors.forget('email')
 <div>
   <label>Email</label>
   <UInput v-model="formData.email" />
-  <p v-if="form?.errors.has('email')" class="text-error text-sm">
-    {{ form.errors.first('email') }}
+  <p v-if="errors.has('email')" class="text-error text-sm">
+    {{ errors.first('email') }}
   </p>
 </div>
 ```
@@ -232,9 +218,11 @@ Fluent API for form configuration:
 const form = useFormBuilder<CreatePostData>()
   .post('/api/posts')
   .data({
-    name: '',
-    email: '',
+    title: '',
     content: '',
+    authorId: '',
+    publishedAt: '',
+    isDraft: true,
   })
   .waiting('posts.creating')
   .resetOnSuccess(true)
@@ -243,7 +231,7 @@ const form = useFormBuilder<CreatePostData>()
   })
   .success(({ response }) => {
     flash.success('Post created!')
-    emits('close')
+    emits('close', true)
   })
   .error(({ error }) => {
     if (error instanceof ValidationError) {
@@ -256,7 +244,7 @@ const form = useFormBuilder<CreatePostData>()
 await form.submit()
 
 // Access state
-form.processing     // boolean
+form.loading()      // boolean
 form.errors         // FormErrors
 form.data           // reactive data
 ```
@@ -277,7 +265,7 @@ form.data           // reactive data
 
 ```vue
 <UFormField label="Description" name="description">
-  <UTextarea v-model="formData.description" rows="4" />
+  <UTextarea v-model="formData.description" :rows="4" />
 </UFormField>
 ```
 
@@ -287,8 +275,8 @@ form.data           // reactive data
 <UFormField label="Status" name="status">
   <USelect
     v-model="formData.status"
-    :options="PostStatus.values()"
-    option-attribute="text"
+    :items="PostStatus.getConstants()"
+    label-key="text"
   />
 </UFormField>
 ```
@@ -317,7 +305,7 @@ const author = defineModel<Author>('author')
 
 const authorApi = useRepository('authors')
 const searching = ref(false)
-const results = ref<Author[]>([])
+const results = shallowRef<Author[]>([])
 
 const search = useDebounceFn(async () => {
   if (!email.value || email.value.length < 3) {
@@ -353,7 +341,7 @@ const selectAuthor = (a: Author) => {
       <button
         v-for="a in results"
         :key="a.ulid"
-        class="block w-full p-2 text-left hover:bg-gray-100"
+        class="block w-full p-2 text-left hover:bg-elevated"
         @click="selectAuthor(a)"
       >
         {{ a.name }} ({{ a.email }})
@@ -374,19 +362,19 @@ const emits = defineEmits<{ close: [success: boolean] }>()
 
 // Initialize form with existing data
 const formData = ref<UpdatePostData>({
-  name: props.post.author.name,
+  title: props.post.title,
   content: props.post.content,
   isDraft: props.post.isDraft,
 })
 
-// Watch for prop changes
+// Watch for prop changes: update the fields, as XForm keeps the object it was given
 watch(() => props.post, (post) => {
-  formData.value = {
-    name: post.author.name,
+  Object.assign(formData.value, {
+    title: post.title,
     content: post.content,
     isDraft: post.isDraft,
-  }
-}, { immediate: true })
+  })
+})
 
 const updatePostAction = updatePostActionFactory()
 
@@ -397,15 +385,15 @@ const onSubmit = async (data: UpdatePostData) => {
 
 <template>
   <USlideover title="Edit Post">
-    <XForm
-      :url="`/api/posts/${post.ulid}`"
-      method="PUT"
-      :data="formData"
-      @submit="onSubmit"
-      @success="emits('close', true)"
-    >
-      <!-- Form fields -->
-    </XForm>
+    <template #body>
+      <XForm
+        :data="formData"
+        @submit="onSubmit"
+        @success="emits('close', true)"
+      >
+        <!-- Form fields -->
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```

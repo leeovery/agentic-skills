@@ -45,7 +45,7 @@ Reusable logic via composables:
 export default function useUser() {
   const user = ref<User>()
 
-  const setUser = (data: BaseEntity) => {
+  const setUser = (data: unknown) => {
     user.value = User.hydrate(data)
   }
 

@@ -28,16 +28,19 @@ if (error instanceof ValidationError) {
 
 ## Error Handlers Configuration
 
+The layers already handle 401, 403, 404, 409, 422, 429 and 500. An app sets only what differs:
+
 ```typescript
-// app.config.ts
+// app/app.config.ts
 export default defineAppConfig({
   errorHandlers: {
-    401: async ({ flash }) => navigateTo('/auth/login'),
-    422: async ({ response }) => Promise.reject(new ValidationError(response)),
-    500: async ({ flash }) => flash.error('Server error'),
+    404: '/not-found',                                             // A path in place of the layer's path
+    503: async ({ flash }) => flash.info('Down for maintenance'),  // A code no layer handles
   },
 })
 ```
+
+Never write a function for a code the layers handle: Nuxt calls it while merging `app.config.ts`, and the handler is lost.
 
 ## Action Error Handling
 

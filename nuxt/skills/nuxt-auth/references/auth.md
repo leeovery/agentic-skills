@@ -38,8 +38,9 @@ export default defineNuxtConfig({
 ```typescript
 // app/plugins/init.ts
 export default defineNuxtPlugin(async (nuxtApp) => {
-  const { init: fetchUser, user: sanctumUser, isAuthenticated } = useSanctumAuth()
+  const { init: fetchUser, user: sanctumUser, isAuthenticated } = useSanctumAuth<{ data: unknown }>()
   const { setUser, clearUser } = useUser()
+  const { closeAll } = useOverlay()
   const { startSessionWatcher, stopSessionWatcher } = useSessionWatcher()
 
   const initUser = async () => {
@@ -56,7 +57,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   watch(isAuthenticated, (newValue, oldValue) => {
     if (newValue === false && oldValue === true) {
       clearUser()
-      closeAllSlideovers()
+      closeAll()
       stopSessionWatcher()
     }
   })
@@ -78,7 +79,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
 <script lang="ts" setup>
 definePageMeta({
   layout: 'auth',
-  middleware: 'guest',
+  middleware: 'sanctum:guest',
 })
 
 const { login } = useSanctumAuth()
@@ -105,7 +106,8 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <XCard title="Login">
+  <XCard class="p-4">
+    <h1 class="mb-4 text-lg font-semibold">Login</h1>
     <form @submit.prevent="onSubmit">
       <div class="space-y-4">
         <UFormField label="Email" name="email">
@@ -146,7 +148,7 @@ const handleLogout = async () => {
 // In User model's booted() hook
 public override booted() {
   if (this.permissions) {
-    registerPermissions(this.permissions)
+    usePermissions().registerPermissions(this.permissions)
   }
 }
 
@@ -170,30 +172,35 @@ if (cannot('posts.delete')) {
   // User cannot delete posts
 }
 
-// Check multiple (any of)
-if (can(['posts.create', 'posts.update'])) {
+// Check multiple (any of): separate arguments
+if (can('posts.create', 'posts.update')) {
   // User can create OR update
+}
+
+// Check multiple (all of): an array
+if (can(['posts.create', 'posts.update'])) {
+  // User can create AND update
 }
 ```
 
 ### Admin Bypass
 
 ```typescript
-// In app.config.ts
-export default defineAppConfig({
-  permissions: {
-    before: (permission) => {
-      const { user } = useUser()
-      if (user.value?.isAdmin) return true  // Admin can do anything
-      return null  // Check normally
-    },
-  },
+// In a plugin
+const { before } = usePermissions()
+const { user } = useUser()
+
+before(() => {
+  if (user.value?.isAdmin) return true  // Admin can do anything
+  return null  // Check normally
 })
 ```
 
 ---
 
 ## Page-Level Authorization
+
+Set `permissions: { globalMiddleware: true }` in `app/app.config.ts`, and every page's `permissions` meta is checked. Without it, a page also needs `middleware: 'permissions'`.
 
 ### Single Permission
 
@@ -216,7 +223,7 @@ definePageMeta({
 
 ```typescript
 definePageMeta({
-  middleware: ['auth', 'verified'],
+  middleware: ['sanctum:auth', 'verified'],
   permissions: 'posts.list',
 })
 ```
@@ -244,7 +251,7 @@ definePageMeta({
   </UButton>
 </template>
 
-<script setup>
+<script setup lang="ts">
 const { can, cannot } = usePermissions()
 </script>
 ```
@@ -254,6 +261,7 @@ const { can, cannot } = usePermissions()
 ```typescript
 const createPostAction = createPostActionFactory()
 const { can } = usePermissions()
+const flash = useFlash()
 
 const handleCreate = async () => {
   if (!can('posts.create')) {
@@ -330,7 +338,7 @@ if (can(CreatePost)) { /* ... */ }
 export default defineNuxtPlugin((nuxtApp) => {
   const { trigger } = useConfirmationToast()
   const flash = useFlash()
-  const { logout, refreshSession } = useSanctumAuth()
+  const { logout, refreshIdentity } = useSanctumAuth()
 
   // Pre-expiry warning
   nuxtApp.hook('session-watcher:pre-expire', async () => {
@@ -339,7 +347,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       description: 'Your session will expire soon. Stay logged in?',
       confirmLabel: 'Stay Logged In',
       cancelLabel: 'Logout',
-      onConfirm: () => refreshSession(),
+      onConfirm: () => refreshIdentity(),
       onCancel: () => logout(),
     })
   })
@@ -363,7 +371,7 @@ let user = ref<User>()
 export default function useUser() {
   const getUser = () => user
 
-  const setUser = (userData: BaseEntity) => {
+  const setUser = (userData: unknown) => {
     user.value = User.hydrate(userData)
   }
 
@@ -395,7 +403,7 @@ user.value?.isAdmin
 ```vue
 <!-- app/layouts/auth.vue -->
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50">
+  <div class="min-h-screen flex items-center justify-center bg-muted">
     <div class="w-full max-w-md p-4">
       <slot />
     </div>

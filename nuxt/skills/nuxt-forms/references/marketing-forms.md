@@ -20,7 +20,7 @@ import { z } from 'zod'
 
 export const contactFormSchema = z.object({
   name:  z.string().trim().min(1).max(200),
-  email: z.string().trim().toLowerCase().email().max(200)
+  email: z.string().trim().toLowerCase().pipe(z.email().max(200))
 })
 
 // The server accepts the form schema + server-required fields
@@ -62,7 +62,7 @@ function coerceUrl(v: unknown): unknown {
 }
 
 const optionalUrl = z
-  .preprocess(coerceUrl, z.string().url('Enter a valid URL').or(z.literal('')))
+  .preprocess(coerceUrl, z.url('Enter a valid URL').or(z.literal('')))
   .optional()
   .default('')
 ```
@@ -127,33 +127,6 @@ Pick a field name bots find tempting (`website`, `url`, `email_alt`). Don't name
 
 ---
 
-## The `<UButton type="submit">` failure mode
-
-A `<UButton type="submit">` inside `<UForm>` can silently no-op — click registers, no event fires, no network. Workaround: call the form's exposed `submit()` via a template ref:
-
-```vue
-<script setup lang="ts">
-import type { Form } from '@nuxt/ui'
-const formRef = useTemplateRef<InstanceType<typeof Form>>('form')
-
-async function onSubmitClick() {
-  if (loading.value) return
-  loading.value = true
-  try { await formRef.value?.submit() } finally { loading.value = false }
-}
-</script>
-
-<template>
-  <UForm ref="form" :schema="schema" :state="form" @submit="onSubmit">
-    <UButton :loading :disabled="loading" @click="onSubmitClick">Submit</UButton>
-  </UForm>
-</template>
-```
-
-`type="submit"` omitted from the button. `@submit` on `<UForm>` still fires. Caller owns `loading` — the button's `:disabled` blocks re-entry already.
-
----
-
 ## Single-/multi-select chip toggle
 
 A common public-form input that doesn't fit `<USelectMenu>` or `<UCheckbox>`. Wrap `<UButton>` so it inherits Nuxt UI focus/sizing:
@@ -211,14 +184,14 @@ export default defineEventHandler(async (event) => {
   // 2. Schema validation
   const parsed = contactPayloadSchema.safeParse(raw)
   if (!parsed.success) {
-    throw createError({ statusCode: 400, statusMessage: parsed.error.issues[0]?.message ?? 'Invalid' })
+    throw createError({ status: 400, statusText: parsed.error.issues[0]?.message ?? 'Invalid' })
   }
   const data = parsed.data
 
   // 3. CAPTCHA (network call)
   const result = await verifyTurnstileToken(data.turnstileToken, event)
   if (!result.success) {
-    throw createError({ statusCode: 400, statusMessage: 'Human verification failed.' })
+    throw createError({ status: 400, statusText: 'Human verification failed.' })
   }
 
   // 4. Rate limit (DB read)
@@ -245,7 +218,7 @@ Two rules in that order:
 
 ## Surface server errors via `statusMessage`
 
-`$fetch` rejects with a `FetchError` carrying the server's `statusMessage` on `err.data.statusMessage`. Surface it:
+`$fetch` rejects with a `FetchError` carrying the server's `statusText` on `err.data.statusMessage`. Surface it:
 
 ```typescript
 try {
@@ -256,7 +229,7 @@ try {
 }
 ```
 
-The server controls the message (`createError({ statusMessage: 'Too many submissions.' })`), the client just displays it.
+The server controls the message (`createError({ statusText: 'Too many submissions.' })`), the client just displays it.
 
 ---
 

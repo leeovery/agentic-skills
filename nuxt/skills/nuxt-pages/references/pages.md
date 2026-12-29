@@ -63,7 +63,7 @@ definePageMeta({
 ```typescript
 // Apply middleware
 definePageMeta({
-  middleware: ['auth', 'verified'],
+  middleware: ['sanctum:auth', 'verified'],
 })
 ```
 
@@ -74,10 +74,12 @@ definePageMeta({
 ```vue
 <!-- app/pages/posts/index.vue -->
 <script lang="ts" setup>
+import { CreatePostSlideover, UpdatePostSlideover } from '#components'
 import getPostsQueryFactory, { type GetPostsFilters } from '~/features/posts/queries/get-posts-query'
 import deletePostActionFactory from '~/features/posts/actions/delete-post-action'
 import { ListPosts, CreatePost } from '~/constants/permissions'
-import type { Row } from '@tanstack/vue-table'
+import PostStatus from '~/enums/PostStatus'
+import type { TableRow } from '@nuxt/ui'
 
 // Page meta
 definePageMeta({
@@ -118,8 +120,12 @@ const { data: posts, refresh, isLoading, isFetching, pagination } = getPostsQuer
 const deletePostAction = deletePostActionFactory()
 
 // Slideovers
-const { open: openCreateSlideover } = useSlideover('create-post')
-const { open: openUpdateSlideover } = useSlideover('update-post')
+const { openSlideover } = useSlideover()
+const openCreateSlideover = () => openSlideover(CreatePostSlideover, {}, () => refresh())
+const openUpdateSlideover = (post: Post) => openSlideover(UpdatePostSlideover, { post }, () => refresh())
+
+// Permissions
+const { can } = usePermissions()
 
 // Delete handling
 const deletePosts = async (items: Post[]) => {
@@ -130,10 +136,10 @@ const deletePosts = async (items: Post[]) => {
 }
 
 // Row actions
-const tableRowActions = computed(() => (row: Row<Post>) => [
+const tableRowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View post', to: `/posts/${row.original.ulid}` },
   { label: 'View author', to: `/users/${row.original.author.ulid}` },
-  { label: 'Edit post', onSelect: () => openUpdateSlideover({ post: row.original }) },
+  { label: 'Edit post', onSelect: () => openUpdateSlideover(row.original) },
   { label: 'Delete post', onSelect: () => deletePosts([row.original]) },
 ])
 </script>
@@ -150,9 +156,9 @@ const tableRowActions = computed(() => (row: Row<Post>) => [
 
       <USelect
         v-model="filters.status"
-        :options="PostStatus.values()"
+        :items="PostStatus.getConstants()"
         placeholder="Status"
-        option-attribute="text"
+        label-key="text"
       />
 
       <UButton
@@ -174,11 +180,11 @@ const tableRowActions = computed(() => (row: Row<Post>) => [
     </div>
 
     <!-- Loading indicator -->
-    <LoadingLine v-if="isFetching" />
+    <LoadingLine :fetching="isFetching" />
 
     <!-- Table -->
     <PostsTable
-      :posts="posts?.data || []"
+      :posts="posts ?? []"
       :loading="isLoading"
       :fetching="isFetching"
       :row-actions="tableRowActions"
@@ -187,15 +193,11 @@ const tableRowActions = computed(() => (row: Row<Post>) => [
 
     <!-- Pagination -->
     <XPagination
-      v-if="pagination"
-      v-model:page="filters.page"
+      :filters="filters"
+      :loading="isLoading"
       :pagination="pagination"
       class="mt-4"
     />
-
-    <!-- Slideovers -->
-    <CreatePostSlideover @close="refresh" />
-    <UpdatePostSlideover @close="refresh" />
   </div>
 </template>
 ```
@@ -207,8 +209,11 @@ const tableRowActions = computed(() => (row: Row<Post>) => [
 ```vue
 <!-- app/pages/posts/[ulid].vue -->
 <script lang="ts" setup>
+import { UpdatePostSlideover } from '#components'
 import getPostQueryFactory from '~/features/posts/queries/get-post-query'
 import deletePostActionFactory from '~/features/posts/actions/delete-post-action'
+import { Post } from '~/constants/channels'
+import { PostUpdated } from '~/constants/events'
 import { ShowPost, UpdatePost, DeletePost } from '~/constants/permissions'
 
 // Page meta
@@ -233,8 +238,8 @@ const { setAppHeader } = useAppHeader()
 watch(post, (p) => {
   if (p) {
     setAppHeader({
-      title: p.data.title,
-      subtitle: p.data.author.name,
+      title: p.title,
+      subtitle: p.author.name,
       icon: 'lucide:file-text',
     })
   }
@@ -247,7 +252,7 @@ watch(post, (p) => {
     setBreadcrumbs([
       { label: 'Content' },
       { label: 'Posts', to: '/posts' },
-      { label: p.data.title },
+      { label: p.title },
     ])
   }
 }, { immediate: true })
@@ -258,28 +263,34 @@ const tabs = computed(() => [
   {
     label: 'Comments',
     slot: 'comments',
-    badge: post.value?.data.commentsCount,
+    badge: post.value?.commentsCount,
   },
   {
     label: 'Tags',
     slot: 'tags',
-    badge: post.value?.data.tagsCount,
+    badge: post.value?.tagsCount,
   },
 ])
 
 // Slideover
-const { open: openEditSlideover } = useSlideover('edit-post')
+const { openSlideover } = useSlideover()
+const openEditSlideover = () => {
+  if (post.value) openSlideover(UpdatePostSlideover, { post: post.value }, () => refresh())
+}
+
+// Permissions
+const { can } = usePermissions()
 
 // Delete
 const handleDelete = async () => {
   if (!post.value) return
-  await deletePostAction(post.value.data)
+  await deletePostAction(post.value)
   router.push('/posts')
 }
 
 // Real-time updates
 const { privateChannel } = useRealtime()
-privateChannel(Post, ulid.value).on(PostUpdated, refresh)
+privateChannel(Post, ulid.value).on(PostUpdated, () => refresh())
 </script>
 
 <template>
@@ -293,7 +304,7 @@ privateChannel(Post, ulid.value).on(PostUpdated, refresh)
       <div class="flex gap-2 mb-4">
         <UButton
           v-if="can(UpdatePost)"
-          @click="openEditSlideover({ post: post.data })"
+          @click="openEditSlideover"
         >
           Edit
         </UButton>
@@ -309,21 +320,18 @@ privateChannel(Post, ulid.value).on(PostUpdated, refresh)
       <!-- Tabs -->
       <UTabs :items="tabs">
         <template #details>
-          <PostDetail :post="post.data" />
+          <PostDetail :post="post" />
         </template>
 
         <template #comments>
-          <PostCommentsTab :post="post.data" />
+          <PostCommentsTab :post="post" />
         </template>
 
         <template #tags>
-          <PostTagsTab :post="post.data" />
+          <PostTagsTab :post="post" />
         </template>
       </UTabs>
     </div>
-
-    <!-- Slideover -->
-    <UpdatePostSlideover @close="refresh" />
   </div>
 </template>
 ```
@@ -337,7 +345,7 @@ privateChannel(Post, ulid.value).on(PostUpdated, refresh)
 ```vue
 <!-- app/layouts/default.vue -->
 <script lang="ts" setup>
-const { appHeader } = useAppHeader()
+const { appHeader } = useAppHeader()  // undefined until a page sets it
 const { breadcrumbs } = useBreadcrumbs()
 </script>
 
@@ -353,11 +361,11 @@ const { breadcrumbs } = useBreadcrumbs()
       <!-- Header -->
       <header class="border-b p-4">
         <div class="flex items-center gap-2">
-          <UIcon v-if="appHeader.icon" :name="appHeader.icon" />
-          <h1 class="text-xl font-semibold">{{ appHeader.title }}</h1>
+          <UIcon v-if="appHeader?.icon" :name="toValue(appHeader.icon)" />
+          <h1 class="text-xl font-semibold">{{ toValue(appHeader?.title) }}</h1>
         </div>
-        <p v-if="appHeader.subtitle" class="text-sm text-gray-500">
-          {{ appHeader.subtitle }}
+        <p v-if="appHeader?.subtitle" class="text-sm text-muted">
+          {{ toValue(appHeader.subtitle) }}
         </p>
         <UBreadcrumb :items="breadcrumbs" class="mt-2" />
       </header>
@@ -435,7 +443,7 @@ definePageMeta({
 <script lang="ts" setup>
 definePageMeta({
   layout: 'auth',
-  middleware: 'guest',  // Only for unauthenticated
+  middleware: 'sanctum:guest',  // Only for unauthenticated
 })
 
 const { login } = useSanctumAuth()
@@ -453,7 +461,8 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <XCard title="Login">
+  <XCard class="p-4">
+    <h1 class="mb-4 text-lg font-semibold">Login</h1>
     <form @submit.prevent="onSubmit">
       <UFormField label="Email" name="email">
         <UInput v-model="credentials.email" type="email" />
