@@ -17,6 +17,11 @@ Place schemas in `server/db/schema.ts`. NuxtHub picks them up via the `@nuxthub/
 import { sql } from 'drizzle-orm'
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
 
+export const users = sqliteTable('users', {
+  id:          integer('id').primaryKey({ autoIncrement: true }),
+  email:       text('email').notNull()
+})
+
 export const submissions = sqliteTable('submissions', {
   id:          text('id').primaryKey(),
   createdAt:   text('created_at').notNull().default(sql`(datetime('now'))`),
@@ -31,6 +36,7 @@ export const submissions = sqliteTable('submissions', {
 
   // Constraints
   status:      text('status').notNull().default('new'),
+  name:        text('name').notNull(),
   email:       text('email').notNull(),
 
   // Numbers
@@ -145,7 +151,7 @@ Anything more complex than this — joins with conditional logic, recursive CTEs
 ```typescript
 const result = await db
   .select({
-    application: submissions,
+    submission: submissions,
     user: users
   })
   .from(submissions)
@@ -153,7 +159,7 @@ const result = await db
   .where(eq(submissions.status, 'new'))
 ```
 
-Each row of the result has the shape `{ application: <ApplicationRow>, user: <UserRow> }` — Drizzle namespaces by table to avoid column name collisions.
+Each row of the result has the shape `{ submission: <Submission>, user: <User> }` — Drizzle namespaces by table to avoid column name collisions.
 
 ## Inferred row types
 
