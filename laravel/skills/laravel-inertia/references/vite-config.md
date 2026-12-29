@@ -45,4 +45,4 @@ export default defineConfig({
 
 The kit leaves `resources/js/components/ui/*` out of the lint and the format. In react-components the folder is the app's own code, linted under an override and formatted like the rest, so that one pattern goes from both of the kit's `ignorePatterns`. The `staged` block is [laravel-quality](../../laravel-quality/SKILL.md)'s.
 
-The kit's `app.tsx` reads `import.meta.env.VITE_APP_NAME`, an `any` the strict lint refuses. Declare it a `string` in an `ImportMetaEnv` interface in `resources/js/types/vite-env.d.ts`.
+The kit's `app.tsx` reads `import.meta.env.VITE_APP_NAME`, an `any` the strict lint refuses. Declare it a `string` in an `ImportMetaEnv` interface in `resources/js/types/vite-env.d.ts`. Its `switch (true)`, which picks each page's layout, fails the lint's check for a missed case: write it as `if`s that return.
