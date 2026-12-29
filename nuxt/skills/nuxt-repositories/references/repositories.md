@@ -16,10 +16,10 @@ class MyRepository extends BaseRepository<MyModel> {
   protected resource = '/api/my-resource'
 
   // Enable model hydration (optional, default: false)
-  protected hydration = true
+  protected override hydration = true
 
   // Hydrator instance (required if hydration: true)
-  protected hydrator = new ModelHydrator(MyModel)
+  protected override hydrator = new ModelHydrator(MyModel)
 }
 ```
 
@@ -27,7 +27,7 @@ class MyRepository extends BaseRepository<MyModel> {
 
 ```typescript
 // List all (with optional params)
-list(params?: GenericQueryParams): Promise<CollectionResponse<T> | PaginatedResponse<T>>
+list(params?): Promise<CollectionResponse<T> | PaginatedResponse<T>>
 
 // Get single by ID
 get(id: string | number, params?): Promise<DataResponse<T>>
@@ -45,12 +45,15 @@ delete(id: string | number): Promise<void>
 ### HTTP Methods
 
 ```typescript
-// Available for custom methods
-jsonGet(url: string, params?): Promise<DataResponse<T>>
-jsonPost(url: string, data?): Promise<DataResponse<T>>
-jsonPut(url: string, data?): Promise<DataResponse<T>>
-jsonPatch(url: string, data?): Promise<DataResponse<T>>
-jsonDelete(url: string): Promise<void>
+// Available for custom methods. T is the whole response, and nothing is hydrated
+jsonGet<T>(url: string, params?): Promise<T>
+jsonPost<T>(url: string, data?): Promise<T>
+jsonPut<T>(url: string, data?): Promise<T>
+jsonPatch<T>(url: string, data?): Promise<T>
+jsonDelete<T>(url: string): Promise<T>
+
+// Turns a custom method's response into models
+hydrateResponse(response)
 ```
 
 ---
@@ -60,7 +63,7 @@ jsonDelete(url: string): Promise<void>
 ```typescript
 // app/repositories/PostRepository.ts
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 import Post from '~/models/Post'
 import type { CollectionResponse, DataResponse, GenericQueryParams, OutgoingQueryParams } from '#layers/base/app/types'
 
@@ -69,15 +72,19 @@ export default class PostRepository extends BaseRepository<Post> {
   protected resource = '/api/posts'
 
   // Enable automatic model hydration
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Post)
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Post)
 
   // Custom: List posts by author
   async listByAuthor(
     authorUlid: string,
     params?: GenericQueryParams & OutgoingQueryParams
   ): Promise<CollectionResponse<Post>> {
-    return this.jsonGet(`/api/authors/${authorUlid}/posts`, params)
+    const response = await this.jsonGet<CollectionResponse<Post>>(
+      `/api/authors/${authorUlid}/posts`,
+      params
+    )
+    return this.hydrateResponse(response)
   }
 
   // Custom: Update post status
@@ -85,7 +92,11 @@ export default class PostRepository extends BaseRepository<Post> {
     ulid: string,
     status: string
   ): Promise<DataResponse<Post>> {
-    return this.jsonPatch(`${this.resource}/${ulid}/status`, { status })
+    const response = await this.jsonPatch<DataResponse<Post>>(
+      `${this.resource}/${ulid}/status`,
+      { status }
+    )
+    return this.hydrateResponse(response)
   }
 }
 ```
@@ -97,12 +108,13 @@ export default class PostRepository extends BaseRepository<Post> {
 ### Enabling Hydration
 
 ```typescript
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 import Post from '~/models/Post'
 
 class PostRepository extends BaseRepository<Post> {
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Post)
+  protected resource = '/api/posts'
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Post)
 }
 ```
 
@@ -113,6 +125,8 @@ class PostRepository extends BaseRepository<Post> {
 3. Single items: `Model.hydrate(data)`
 4. Collections: `Model.collect(data)`
 5. Typed model instances returned
+
+`list`, `get`, `create` and `update` do this themselves. A custom method passes its response to `hydrateResponse`.
 
 ### Hydration Control
 
@@ -263,19 +277,21 @@ const { data: comment } = await commentApi.createForPost('post-ulid', { content:
 ```typescript
 // app/repositories/AuthorRepository.ts
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
+import type { CollectionResponse } from '#layers/base/app/types'
 import Author from '~/models/Author'
 
 export default class AuthorRepository extends BaseRepository<Author> {
   protected resource = '/api/authors'
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Author)
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Author)
 
   // Search authors by term
   async search(searchTerm: string) {
-    return this.jsonGet(`${this.resource}/search`, {
+    const response = await this.jsonGet<CollectionResponse<Author>>(`${this.resource}/search`, {
       filter: { search: searchTerm },
     })
+    return this.hydrateResponse(response)
   }
 }
 ```
@@ -285,22 +301,25 @@ export default class AuthorRepository extends BaseRepository<Author> {
 ```typescript
 // app/repositories/CommentRepository.ts
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
+import type { DataResponse } from '#layers/base/app/types'
 import Comment from '~/models/Comment'
 
 export default class CommentRepository extends BaseRepository<Comment> {
   protected resource = '/api/comments'
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Comment)
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Comment)
 
   // Create comment for a post
   async createForPost(postUlid: string, data: { content: string }) {
-    return this.jsonPost(`/api/posts/${postUlid}/comments`, data)
+    const response = await this.jsonPost<DataResponse<Comment>>(`/api/posts/${postUlid}/comments`, data)
+    return this.hydrateResponse(response)
   }
 
   // Approve comment
   async approve(comment: Comment) {
-    return this.jsonPost(`${this.resource}/${comment.ulid}/approve`)
+    const response = await this.jsonPost<DataResponse<Comment>>(`${this.resource}/${comment.ulid}/approve`)
+    return this.hydrateResponse(response)
   }
 }
 ```
@@ -310,13 +329,13 @@ export default class CommentRepository extends BaseRepository<Comment> {
 ```typescript
 // app/repositories/TagRepository.ts
 import { BaseRepository } from '#layers/base/app/repositories/base-repository'
-import { ModelHydrator } from '#layers/base/app/repositories/hydrators/model-hydrator'
+import ModelHydrator from '#layers/base/app/repositories/hydrators/model-hydrator'
 import Tag from '~/models/Tag'
 
 export default class TagRepository extends BaseRepository<Tag> {
   protected resource = '/api/tags'
-  protected hydration = true
-  protected hydrator = new ModelHydrator(Tag)
+  protected override hydration = true
+  protected override hydrator = new ModelHydrator(Tag)
 
   // No custom methods - uses standard CRUD
 }
@@ -360,10 +379,10 @@ Paginated array response:
 interface PaginatedResponse<T> {
   data: T[]
   meta: {
-    current_page: number
+    currentPage: number
     from: number
-    last_page: number
-    per_page: number
+    lastPage: number
+    perPage: number
     to: number
     total: number
   }
