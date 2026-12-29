@@ -188,32 +188,34 @@ const onSuccess = () => emits('close', true)
 
 <template>
   <USlideover title="Create Post">
-    <XForm
-      ref="formRef"
-      url="/api/posts"
-      method="POST"
-      :data="formData"
-      @submit="onSubmit"
-      @success="onSuccess"
-    >
-      <div class="space-y-4">
-        <AuthorSelect v-model="selectedAuthor" />
+    <template #body>
+      <XForm
+        ref="formRef"
+        url="/api/posts"
+        method="POST"
+        :data="formData"
+        @submit="onSubmit"
+        @success="onSuccess"
+      >
+        <div class="space-y-4">
+          <AuthorSelect v-model="selectedAuthor" />
 
-        <UFormField label="Title" name="title">
-          <UInput v-model="formData.title" />
-        </UFormField>
+          <UFormField label="Title" name="title">
+            <UInput v-model="formData.title" />
+          </UFormField>
 
-        <UFormField label="Content" name="content">
-          <UTextarea v-model="formData.content" />
-        </UFormField>
+          <UFormField label="Content" name="content">
+            <UTextarea v-model="formData.content" />
+          </UFormField>
 
-        <UCheckbox v-model="formData.isDraft" label="Save as draft" />
-      </div>
+          <UCheckbox v-model="formData.isDraft" label="Save as draft" />
+        </div>
 
-      <template #actions>
-        <UButton type="submit" label="Create Post" />
-      </template>
-    </XForm>
+        <template #actions>
+          <UButton type="submit" label="Create Post" />
+        </template>
+      </XForm>
+    </template>
   </USlideover>
 </template>
 ```
@@ -224,7 +226,7 @@ const onSuccess = () => emits('close', true)
 <!-- app/components/Tables/PostsTable.vue -->
 <script lang="ts" setup>
 import { postsColumnBuilder } from '~/tables/posts'
-import type { Row } from '@tanstack/vue-table'
+import type { TableRow } from '@nuxt/ui'
 
 const props = defineProps<{
   posts: Post[]
@@ -241,7 +243,7 @@ const emits = defineEmits<{
 const columns = postsColumnBuilder.all()
 
 // Row actions
-const rowActions = computed(() => (row: Row<Post>) => [
+const rowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View', to: `/posts/${row.original.ulid}` },
   { label: 'Edit', onSelect: () => emits('edit', row.original) },
   { label: 'Delete', onSelect: () => emits('delete', [row.original]) },
@@ -328,8 +330,10 @@ const onConfirm = async () => {
 
 <template>
   <UModal title="Delete Post">
-    <p>Are you sure you want to delete this post?</p>
-    <p class="text-sm text-gray-500">{{ post.title }}</p>
+    <template #body>
+      <p>Are you sure you want to delete this post?</p>
+      <p class="text-sm text-gray-500">{{ post.title }}</p>
+    </template>
 
     <template #footer>
       <UButton variant="ghost" @click="emits('close', false)">
@@ -390,7 +394,6 @@ emits('update', updatedPost)
 
 ```vue
 <script lang="ts" setup>
-// Modern way (Nuxt 3.13+)
 const formRef = useTemplateRef('formRef')
 
 // Access
