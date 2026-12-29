@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Concerns;
 
 use App\Models\Tenant;
-use Illuminate\Support\Facades\ParallelTesting;
+use Illuminate\Support\Facades\DB;
 
 trait ManagesTenants
 {
@@ -19,11 +19,13 @@ trait ManagesTenants
         return Tenant::factory()->create($attributes);
     }
 
+    // Each checkout and parallel process has a central database of its own, so each has its own tenant databases.
+    // Hashed, because Postgres cuts a longer name to 63 characters without an error.
     protected function suffixTenantDatabases(): void
     {
-        $token = ParallelTesting::token();
+        $central = DB::connection(config('tenancy.database.central_connection'))->getDatabaseName();
 
-        config(['tenancy.database.suffix' => $token ? "_test_{$token}" : '_test']);
+        config(['tenancy.database.suffix' => '_test_'.hash('crc32b', $central)]);
     }
 
     protected function runsInTenant(): bool
