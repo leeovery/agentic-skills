@@ -15,6 +15,7 @@ Class-based enums with behavior methods and model casting integration.
 
 ```typescript
 // app/enums/PostStatus.ts
+import type { BadgeProps } from '@nuxt/ui'
 import Enum from '#layers/base/app/enums/Enum'
 import type { Castable } from '#layers/base/app/types'
 
@@ -31,7 +32,7 @@ export default class PostStatus extends Enum implements Castable {
   }
 
   // Behavior methods
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'draft': return 'neutral'
       case 'pending review': return 'warning'

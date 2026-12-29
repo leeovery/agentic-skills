@@ -33,6 +33,7 @@ instance.value  // string
 
 ```typescript
 // app/enums/PostStatus.ts
+import type { BadgeProps } from '@nuxt/ui'
 import Enum from '#layers/base/app/enums/Enum'
 import type { Castable, EnumStoreObject } from '#layers/base/app/types'
 
@@ -49,7 +50,7 @@ export default class PostStatus extends Enum implements Castable {
   }
 
   // UI color mapping
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'draft':
         return 'neutral'
@@ -138,7 +139,7 @@ class Post extends Model {
 Map enum values to UI colors:
 
 ```typescript
-color(): string {
+color(): BadgeProps['color'] {
   switch (this.value) {
     case 'pending': return 'warning'
     case 'active': return 'success'
@@ -229,11 +230,11 @@ canBeEdited(): boolean {
 ```vue
 <USelect
   v-model="filters.status"
-  :options="statusOptions"
+  :items="statusOptions"
   placeholder="Filter by status"
 />
 
-<script setup>
+<script setup lang="ts">
 import PostStatus from '~/enums/PostStatus'
 
 const statusOptions = computed(() =>
@@ -312,7 +313,7 @@ export default class TaskStatus extends Enum implements Castable {
     return TaskStatus.coerce(value)
   }
 
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'pending': return 'warning'
       case 'scheduled': return 'info'
@@ -339,7 +340,7 @@ export default class NotificationStatus extends Enum implements Castable {
     return NotificationStatus.coerce(value)
   }
 
-  color(): string {
+  color(): BadgeProps['color'] {
     switch (this.value) {
       case 'pending': return 'warning'
       case 'sent': return 'info'
