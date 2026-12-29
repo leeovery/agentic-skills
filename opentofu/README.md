@@ -8,8 +8,8 @@ Modules as building blocks that Terragrunt units switch on by name,
 <br>with every feature explicit and every default taking a stance.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
-[![OpenTofu 1.12](https://img.shields.io/badge/OpenTofu-1.12-FFDA18.svg)](https://opentofu.org)
-[![Terragrunt 1.1](https://img.shields.io/badge/Terragrunt-1.1-5C4EE5.svg)](https://terragrunt.gruntwork.io)
+[![OpenTofu 1.13](https://img.shields.io/badge/OpenTofu-1.13-FFDA18.svg)](https://opentofu.org)
+[![Terragrunt 1.2](https://img.shields.io/badge/Terragrunt-1.2-5C4EE5.svg)](https://terragrunt.com)
 
 [Installation](#installation) · [Skills](#skills) · [Credits](#credits) · [All plugins](../README.md)
 
