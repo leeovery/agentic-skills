@@ -14,7 +14,7 @@ Five tools keep a codebase consistent: Pint formats it, Rector refactors and upg
 - **Type every parameter and property.** Nullable is `?Order`, never `Order|null`.
 - **Generics go in PHPDoc, only where a native type can't say it.** `/** @var Collection<int, OrderLineData> */` above a promoted property, `@return Collection<int, Order>`, `array<string, mixed>`. Never `Order[]`. Don't repeat a native type in a docblock: Rector's dead-code set deletes it.
 - **One house pint.json**, [references/pint.json](references/pint.json). Every project formats the same way, so code moves between them without a style diff. Read it when creating or changing a project's Pint config; don't add per-project rules.
-- **Rector is run by hand, not on commit.** It rewrites logic, so its diff gets reviewed: `composer rector-dry` to review, `composer rector` to apply, then `composer pint`. Read [references/rector.php](references/rector.php) when creating the config or upgrading PHP or Laravel; bump `LevelSetList::UP_TO_PHP_84` and `LaravelSetList::LARAVEL_120` to the project's versions, and point `withPaths()` at the project's source roots.
+- **Rector is run by hand, not on commit.** It rewrites logic, so its diff gets reviewed: `composer rector-dry` to review, `composer rector` to apply, then `composer pint`. Read [references/rector.php](references/rector.php), written for Rector 2.9, when creating or updating the config, and point `withPaths()` at the project's source roots. It names no versions: Rector takes PHP's from `require.php` in `composer.json` and Laravel's from what's installed, so an upgrade needs no change to it.
 - **Larastan at level 8, with no baseline, never above it.** Agents write most of the code, and static analysis catches what a reviewer skims past. Above 8 the checks are on `mixed`, which Laravel returns almost everywhere, so they're satisfied only by round trips like `$request->string('name')->value()`, casts, or docblocks and asserts written for the tool. A new project starts at 8; an existing one without Larastan starts at 5 and climbs to 8. The config is [below](#larastan).
 - **Fix what Larastan reports in the code, never by writing worse code for it.** A real type, a generic, a null check. Never a `@phpstan-ignore` comment, a `@property` docblock written to quiet it, or a baseline. The one ignore is in the config, for controllers' missing return types, which the house leaves off.
 - **Format on commit, nothing else.** Vite+'s `vp staged` formats the staged files: Pint on staged PHP, leaving out Blade, which Pint doesn't format, and oxfmt on the front end's ([laravel-inertia](../laravel-inertia/SKILL.md)). Pint is handed the staged paths, so it formats exactly what's committed and no commit carries style noise. The test suite and Larastan run on demand, not as commit hooks.
@@ -79,7 +79,7 @@ parameters:
 |---|---|
 | Pint `global_namespace_import`, `fully_qualified_strict_types` | Import every class, function and constant. No inline `\Foo\Bar`, no `\strlen()`. |
 | Pint `strict_comparison` | `===` and `!==`. Write them yourself: Pint's rewrite of `==` can change behaviour. |
-| Pint `no_useless_else`, `no_superfluous_elseif`; Rector `earlyReturn` | Return or throw early; no `else` after either. |
+| Pint `no_useless_else`, `no_superfluous_elseif`; Rector's early-return rules | Return or throw early; no `else` after either. |
 | Rector `InlineConstructorDefaultToPropertyRector` | A default value on the property declaration, not assigned in the constructor. |
 | Pint `protected_to_private` | `private` unless a subclass needs the member. |
 | Pint `ordered_class_elements` | Traits, enum cases, constants, properties, constructor, destructor, magic methods, abstract methods, then methods. Constants, properties and methods each run public → protected → private, static methods first. |
@@ -87,7 +87,7 @@ parameters:
 | Pint `explicit_string_variable` | `"Order {$order->id}"`: braces around every interpolated variable. |
 | Pint `mb_str_functions`, `modernize_types_casting`, `array_push` | `mb_strlen()`, `(int) $value`, `$items[] = $item`. |
 | Pint `date_time_immutable` | `DateTimeImmutable`, never `DateTime`. |
-| Rector skips `AddOverrideAttributeToOverriddenMethodsRector` | No `#[\Override]`. |
+| Rector skips `AddOverrideAttributeToOverriddenPropertiesRector` | No `#[\Override]`, on a property or a method. |
 | Rector skips `ClosureToArrowFunctionRector` | An arrow function or a closure, whichever reads better; neither is forced. |
 
 ## Composer scripts

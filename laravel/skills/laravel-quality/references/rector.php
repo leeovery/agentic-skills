@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Class_\InlineConstructorDefaultToPropertyRector;
 use Rector\Config\RectorConfig;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
+use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\EarlyReturn\Rector\Return_\PreparedValueToEarlyReturnRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php81\Rector\FuncCall\NullToStrictStringFuncCallArgRector;
-use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
-use Rector\Set\ValueObject\LevelSetList;
+use Rector\Php85\Rector\Property\AddOverrideAttributeToOverriddenPropertiesRector;
 use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
@@ -17,25 +19,25 @@ return RectorConfig::configure()
         __DIR__.'/config',
         __DIR__.'/tests',
     ])
-    ->withRules([
-        InlineConstructorDefaultToPropertyRector::class,
-    ])
-    ->withImportNames()
+    ->withPhpSets()
+    ->withComposerBased(laravel: true)
     ->withSets([
-        LevelSetList::UP_TO_PHP_84,
-        LaravelSetList::LARAVEL_120,
         LaravelSetList::LARAVEL_CODE_QUALITY,
         LaravelSetList::LARAVEL_ARRAY_STR_FUNCTION_TO_STATIC_CALL,
         LaravelSetList::LARAVEL_FACADE_ALIASES_TO_FULL_NAMES,
     ])
-    ->withSkip([
-        AddOverrideAttributeToOverriddenMethodsRector::class,
-        ThisCallOnStaticMethodToStaticCallRector::class,
-        NullToStrictStringFuncCallArgRector::class,
-        ClosureToArrowFunctionRector::class,
+    ->withRules([
+        ChangeIfElseValueAssignToEarlyReturnRector::class,
+        InlineConstructorDefaultToPropertyRector::class,
+        PreparedValueToEarlyReturnRector::class,
+        RemoveAlwaysElseRector::class,
     ])
-    ->withPreparedSets(
-        deadCode: true,
-        earlyReturn: true,
-    )
+    ->withSkip([
+        AddOverrideAttributeToOverriddenPropertiesRector::class,
+        ClosureToArrowFunctionRector::class,
+        NullToStrictStringFuncCallArgRector::class,
+        ThisCallOnStaticMethodToStaticCallRector::class,
+    ])
+    ->withImportNames()
+    ->withPreparedSets(deadCode: true)
     ->withTypeCoverageLevel(4);
