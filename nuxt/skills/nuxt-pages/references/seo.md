@@ -1,6 +1,6 @@
 # SEO: Meta, OG, Sitemap, Structured Data
 
-The default stack is `@nuxtjs/seo` — a meta-module that bundles `@nuxtjs/sitemap`, `@nuxtjs/robots`, `nuxt-og-image`, `nuxt-schema-org`, and `nuxt-seo-experiments` in one install.
+The default stack is `@nuxtjs/seo` — a meta-module that bundles `@nuxtjs/sitemap`, `@nuxtjs/robots`, `nuxt-og-image`, `nuxt-schema-org`, `nuxt-seo-utils`, `nuxt-site-config`, `nuxt-link-checker`, `nuxt-ai-ready` and `nuxt-skew-protection` in one install.
 
 ## Setup
 
@@ -22,7 +22,7 @@ export default defineNuxtConfig({
 })
 ```
 
-`site.url` is the canonical origin. Every absolute URL in OG tags, sitemap entries, and canonical links is derived from it. Set it explicitly per environment (`NUXT_PUBLIC_SITE_URL` for staging vs prod) — without it, you get `localhost:3000` in production canonical tags.
+`site.url` is the canonical origin. Every absolute URL in OG tags, sitemap entries, and canonical links is derived from it. Set it explicitly per environment (`NUXT_SITE_URL` for staging vs prod) — without it, you get `localhost:3000` in production canonical tags.
 
 ## Page-level meta with `useSeoMeta`
 
@@ -33,8 +33,7 @@ useSeoMeta({
   title: 'About',
   description: 'How we got here.',
   ogTitle: 'About',
-  ogDescription: 'How we got here.',
-  twitterCard: 'summary_large_image'
+  ogDescription: 'How we got here.'
 })
 </script>
 ```
@@ -43,7 +42,7 @@ Rules:
 
 - **`title` only** — not `title` *and* `head: { title: ... }`. Pick one. `useSeoMeta` is idiomatic.
 - **`og*` fallbacks**: if you don't set `ogTitle`/`ogDescription`, `useSeoMeta` falls back to `title`/`description`. So for most pages, setting `title` + `description` is enough.
-- **Twitter card**: `summary` (default) shows a small thumbnail; `summary_large_image` shows the full OG image. Pick once in `app.vue`; override per-page only if you need to.
+- **Twitter card**: leave `twitterCard` out. X builds its previews from the Open Graph tags, and Unhead marks the `twitter:` tags as deprecated.
 - **Static values**: prefer hardcoded strings over interpolation. SEO meta should be predictable on a per-route basis, not derived from runtime state.
 
 ### Root-level defaults in `app.vue`
@@ -69,18 +68,24 @@ The submodule lets you define dynamic OG images per route. Two flavours:
 
 ```vue
 <script setup lang="ts">
-defineOgImage({ url: '/og/about.png' })
+useSeoMeta({ ogImage: '/og/about.png' })
 </script>
 ```
 
-Just sets `og:image` to the URL. Use when you have hand-designed PNG assets in `public/og/`.
+Sets `og:image` to the file's absolute URL. Use when you have hand-designed PNG assets in `public/og/`.
 
 ### Dynamic image from a Vue component
 
+Install a renderer first. The template's file name ends with the renderer's name:
+
+```bash
+npx nuxt-og-image enable takumi
+```
+
 ```vue
-<!-- components/OgImage/Default.vue -->
+<!-- components/OgImage/Default.takumi.vue -->
 <template>
-  <div class="flex h-[630px] w-[1200px] items-center justify-center bg-stone-900 text-white">
+  <div class="flex size-full items-center justify-center bg-stone-900 text-white">
     <h1 class="text-display-l">{{ title }}</h1>
   </div>
 </template>
@@ -93,11 +98,11 @@ defineProps<{ title: string }>()
 ```vue
 <!-- pages/about.vue -->
 <script setup lang="ts">
-defineOgImage({ component: 'Default', title: 'About' })
+defineOgImage('Default', { title: 'About' })
 </script>
 ```
 
-The module renders the component to PNG at build time (for prerendered routes) or on-demand (for SSR). Useful when you have many pages; tedious to maintain for a small site.
+The module renders the component to a 1200×600 PNG at build time (for prerendered routes) or on-demand (for SSR). On-demand images have signed URLs, so production needs `NUXT_APP_SECRET`; `npx nuxt-og-image generate-secret` prints one. Useful when you have many pages; tedious to maintain for a small site.
 
 For a marketing site with ~5 pages, hand-designed PNGs are easier.
 
@@ -107,12 +112,13 @@ For a marketing site with ~5 pages, hand-designed PNGs are easier.
 
 - Every static route in `pages/`
 - Every prerendered route in `routeRules: { ...: { prerender: true } }`
-- Dynamic routes added via the sitemap hook
+- Dynamic routes from the endpoints listed in `sitemap.sources`
 
 ```typescript
 // nuxt.config.ts
 sitemap: {
-  exclude: ['/account/**', '/checkout/**', '/thanks']
+  exclude: ['/account/**', '/checkout/**', '/thanks'],
+  sources: ['/api/__sitemap__/urls']
 }
 ```
 
@@ -124,6 +130,8 @@ If you have content that isn't represented as static pages (a CMS, dynamic blog 
 
 ```typescript
 // server/api/__sitemap__/urls.ts
+import { defineSitemapEventHandler } from '#sitemap/server'
+
 export default defineSitemapEventHandler(async () => {
   const posts = await fetchPostsFromCms()
   return posts.map(p => ({
@@ -135,7 +143,7 @@ export default defineSitemapEventHandler(async () => {
 })
 ```
 
-The handler runs at sitemap-generation time (during build for prerendered output, or on request for SSR'd `/sitemap.xml`).
+List the endpoint in `sitemap.sources`, as above, or the sitemap never calls it. The handler runs at sitemap-generation time (during build for prerendered output, or on request for SSR'd `/sitemap.xml`).
 
 ## `robots.txt`
 
@@ -144,28 +152,26 @@ The handler runs at sitemap-generation time (during build for prerendered output
 ```typescript
 // nuxt.config.ts
 robots: {
-  disallow: ['/account', '/checkout'],
-  sitemap: 'https://example.com/sitemap.xml'
+  disallow: ['/account', '/checkout']
 }
 ```
 
-For production: allow all by default, deny the private flow paths. For staging: deny everything (`disallow: ['/']`) so search engines don't index pre-launch content.
+The sitemap module adds the `Sitemap:` line itself.
 
-```typescript
-robots: {
-  disallow: process.env.NUXT_PUBLIC_SITE_URL?.includes('staging') ? ['/'] : ['/account'],
-  sitemap: `${process.env.NUXT_PUBLIC_SITE_URL}/sitemap.xml`
-}
+For production: allow all by default, deny the private flow paths. For staging: deny everything so search engines don't index pre-launch content. Set this on the staging server, and `robots.txt` disallows every path and each page gets `noindex`:
+
+```bash
+NUXT_SITE_ENV=staging
 ```
 
 ## Canonical URLs
 
-`useSeoMeta({ canonical: '...' })` works, but the better default is to let `@nuxtjs/seo` derive canonicals from `site.url + route.path`. Override only when the page is reachable via multiple URLs and you need to pick the primary.
+Let `@nuxtjs/seo` derive canonicals from `site.url + route.path`. Override, with `useHead`, only when the page is reachable via multiple URLs and you need to pick the primary.
 
 ```vue
 <!-- pages/old-path.vue (kept for backwards-compat link rot) -->
 <script setup lang="ts">
-useSeoMeta({ canonical: 'https://example.com/new-path' })
+useHead({ link: [{ rel: 'canonical', href: 'https://example.com/new-path' }] })
 </script>
 ```
 
@@ -227,7 +233,7 @@ See [nuxt-testing/e2e-and-api.md](../../nuxt-testing/references/e2e-and-api.md#t
 - ❌ Setting meta from runtime data (`useFetch` results) on prerendered pages — the meta is computed at build, runtime data doesn't yet exist
 - ❌ Calling `useSeoMeta` inside a `watch` or `onMounted` — late updates don't make it into the prerendered HTML
 - ❌ Setting `ogImage` to a relative URL — must be absolute for Slack/Twitter/Facebook to fetch it; `@nuxtjs/seo` does this conversion if `site.url` is set
-- ❌ Indexing the application flow — `routeRules.sitemap.exclude` and `robots.disallow` both
+- ❌ Indexing the application flow — set `sitemap.exclude` and `robots.disallow` both
 - ❌ Skipping `site.url` config — every absolute URL produced by the SEO modules depends on it
 - ❌ Putting SEO content behind `<ClientOnly>` — crawlers see the fallback, not the content
 

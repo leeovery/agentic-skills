@@ -63,7 +63,7 @@ definePageMeta({
 ```typescript
 // Apply middleware
 definePageMeta({
-  middleware: ['auth', 'verified'],
+  middleware: ['sanctum:auth', 'verified'],
 })
 ```
 
@@ -77,7 +77,7 @@ definePageMeta({
 import getPostsQueryFactory, { type GetPostsFilters } from '~/features/posts/queries/get-posts-query'
 import deletePostActionFactory from '~/features/posts/actions/delete-post-action'
 import { ListPosts, CreatePost } from '~/constants/permissions'
-import type { Row } from '@tanstack/vue-table'
+import type { TableRow } from '@nuxt/ui'
 
 // Page meta
 definePageMeta({
@@ -130,7 +130,7 @@ const deletePosts = async (items: Post[]) => {
 }
 
 // Row actions
-const tableRowActions = computed(() => (row: Row<Post>) => [
+const tableRowActions = computed(() => (row: TableRow<Post>) => [
   { label: 'View post', to: `/posts/${row.original.ulid}` },
   { label: 'View author', to: `/users/${row.original.author.ulid}` },
   { label: 'Edit post', onSelect: () => openUpdateSlideover({ post: row.original }) },
@@ -150,9 +150,9 @@ const tableRowActions = computed(() => (row: Row<Post>) => [
 
       <USelect
         v-model="filters.status"
-        :options="PostStatus.values()"
+        :items="PostStatus.values()"
         placeholder="Status"
-        option-attribute="text"
+        label-key="text"
       />
 
       <UButton
@@ -435,7 +435,7 @@ definePageMeta({
 <script lang="ts" setup>
 definePageMeta({
   layout: 'auth',
-  middleware: 'guest',  // Only for unauthenticated
+  middleware: 'sanctum:guest',  // Only for unauthenticated
 })
 
 const { login } = useSanctumAuth()
