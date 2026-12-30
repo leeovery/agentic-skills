@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-30
+
+🔧 Changed
+
+- The "Your call" square is now yours alone — Claude no longer sets or resets it, even to match a call you give in chat or a comment.
+- A call found only in a square's setting is now confirmed with you before any boards move, and an open design comment on the card or its boards holds it back.
+- Sending a design back now gets you new boards on a fresh card, with the earlier versions kept so you can compare or go back to them.
+- Ideas you defer are now marked "· later" in their names, so they stay out of the waiting count even when you give the call outside the square.
+
+🐛 Fixed
+
+- Boards that Paper places somewhere other than intended are now caught by checking the position of everything written or moved.
+- Checks of pages with more than 100 artboards no longer stop at the first 100.
+
 ## [0.7.0] - 2026-12-29
 
 💥 Breaking
