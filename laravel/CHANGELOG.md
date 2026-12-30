@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.2] - 2026-12-30
+
+✨ Added
+
+- Guidance for a slow Laravel test suite — what to check and speed up, and which changes Pest's `--tia` can miss.
+- A rule that listeners of one event run in no set order — work that must happen in sequence belongs in one listener.
+
+🔧 Changed
+
+- Each test run, including one from a second checkout or agent worktree, now gets its own test database, and the safety guard accepts any database named after the main test one.
+
+🗑️ Removed
+
+- Fallback notes for older Laravel releases are gone from the models, policies and query builders skills, and the Laravel README now lists Laravel 13 only.
+
+🐛 Fixed
+
+- Tests in two checkouts no longer drop and rebuild each other's tenant databases in the multi-tenancy test setup.
+- The Inertia starter kit setup now covers updating its Vite+ versions and clearing strict lint errors, so browser test packages install and the lint can pass.
+- The recommended Rector config no longer makes model accessors protected, against the models skill's rule that they stay public.
+
 ## [0.5.1] - 2026-12-29
 
 The Laravel quality skill's Rector config now works with Rector 2.9.
