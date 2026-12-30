@@ -104,11 +104,11 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 
 ## Moving a decision on
 
-1. Read the calls and the open comments (SKILL.md), and say back to the person any call that was only on a square. A card whose square is set is ready, along with any design comments on its boards. Archive is skipped: its cards keep their squares as drawn, as a record.
+1. Read the calls and the open comments (SKILL.md), and say back to the person any call that was only in a square's setting. A card whose square is set is ready, along with any design comments on its boards. Archive is skipped: its cards keep their squares as drawn, as a record.
 2. **A yes:** its boards go below the Canonical design rule, take their numbers (SKILL.md, Numbering), any board they replace goes to Archive under its own number, and the card is deleted, its square with it.
 3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's title retexted "· not chosen" with `update_props`.
 4. **A no:** the boards and the card go to Archive.
-5. **A send back:** Claude draws the boards again and puts them up on a new card, its square waiting. The old card is deleted and its boards go to Scratch. The square that was set is never put back.
+5. **A send back:** Claude redraws the boards where they stand, deletes the card, and writes a new one in its place, its square waiting. The square that was set is never put back.
 6. Before deleting a card or moving it off the page, check it for open comments (`known-issues.md`).
 7. A theme card whose decisions have all moved on is deleted, and the band closes up.
 
