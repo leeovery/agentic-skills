@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-30
+
+🔧 Changed
+
+- React tooling tells the agent to query browser tests through the `screen` returned by `render`, as the testing-library lint rules flag `page.getBy...`.
+- The Vite config template drops `extends: true` from its test projects, since each project takes the root config's plugins without it.
+- The `tsconfig.json` guidance now says path aliases need a leading `./`, as in `./src/*`.
+- The steps for moving to plugin-react's own React Compiler option now include installing `oxc-transform-react`.
+
+🐛 Fixed
+
+- Browser tests set up with React tooling no longer risk a flaky second copy of React when a test first imports `lucide-react`.
+- The React Compiler setup now lists `@babel/core` among the packages it needs.
+
 ## [0.3.1] - 2026-12-28
 
 ✨ Added
