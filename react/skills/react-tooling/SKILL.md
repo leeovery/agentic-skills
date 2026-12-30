@@ -12,7 +12,7 @@ A React app runs on Vite+, configured in one `vite.config.ts`, and the house run
 - **`vp check` is the one static check.** `typeCheck: true` in the lint options runs the type check inside it, so there's no `tsc --noEmit` script: format, lint and types pass or fail together. `build` runs `vp check --no-fmt --no-lint` before it bundles, so nothing ships that doesn't type-check.
 - **Oxlint's correctness and suspicious categories are errors, with the house's rules on top.** A lint built only from listed rules fails only on what someone thought to list; a category catches the rest. The house's rules add the import, React, type-safety and Vitest rules the categories leave out.
 - **Testing-library's rules run on test files only.** `jsPlugins` loads `eslint-plugin-testing-library`, and an override on `src/**/*.test.{ts,tsx}` turns its rules on: they mean nothing outside a test.
-- **The tsconfig is stricter than `strict`.** Its `compilerOptions` add `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax` and `erasableSyntaxOnly`, and its `include` holds `vite.config.ts`, so the config is type-checked too. A project's own options join them; none of them is dropped.
+- **The tsconfig is stricter than `strict`.** Its `compilerOptions` add `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`, `verbatimModuleSyntax` and `erasableSyntaxOnly`, and its `include` holds `vite.config.ts`, so the config is type-checked too. A project's own options join them; none of them is dropped.
 - **One house format: oxfmt at `printWidth` 100**, with `tabWidth` 4, single quotes, and Tailwind's classes sorted against the app's stylesheet. Every project formats the same way, so code moves between them without a style diff. 100 over the default 80 keeps a JSX element with a few props on one line.
 - **Lint and format leave out `.agntc/**` and `.claude/**`.** The skills installed there aren't the project's source.
 - **Format on commit, nothing else.** `vp staged` runs `vp fmt` on the staged files, so it formats exactly what's committed and no commit carries style noise. `vp check` and `vp test` run on demand, not as hooks.
@@ -54,6 +54,7 @@ Read [references/known-issues.md](references/known-issues.md) when the check, th
         "exactOptionalPropertyTypes": true,
         "noImplicitOverride": true,
         "noFallthroughCasesInSwitch": true,
+        "noImplicitReturns": true,
         "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true
     },

@@ -70,7 +70,7 @@ npx skills add leeovery/agentic-skills/engineering
 
 | Skill | Description |
 |-------|-------------|
-| [**nuxt-components**](skills/nuxt-components/) | Component patterns with script setup order convention |
+| [**nuxt-components**](skills/nuxt-components/) | Components kept small and split by job, component patterns, and the script setup order |
 | [**nuxt-pages**](skills/nuxt-pages/) | File-based routing with list/detail page patterns |
 | [**nuxt-composables**](skills/nuxt-composables/) | Core composables — useWait, useFlash, useReactiveFilters, and more |
 | [**nuxt-forms**](skills/nuxt-forms/) | Form handling with XForm component and validation |
