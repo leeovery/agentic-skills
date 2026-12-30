@@ -160,6 +160,14 @@ A role that may create asserts `assertUnprocessable()` on the same empty `POST`:
 
 **A large structure that should change only on purpose**, such as a full API response or a model's serialised attributes. `expect($response)->toMatchSnapshot()`, built from fixed values (ids, ulids, dates) so it's stable between runs. Regenerate with `--update-snapshots` only for an intended change.
 
+**One thing to check by hand**, such as whether a job or an endpoint does what you think. Run it as a one-off test, not in Tinker, which works on the dev database:
+
+```sh
+vendor/bin/pest --agent='$order = \App\Models\Order::factory()->shipped()->create(); expect($order->isEditable())->toBeFalse();'
+```
+
+It needs `pestphp/pest-plugin-agent` as a dev dependency. The snippet runs as a test, with the project's own set-up on the test database, and leaves nothing behind. Single quotes keep the shell away from `$`, and class names are written in full. It takes its set-up from the first of `tests/Browser`, `Feature`, `Integration` and `Unit` that has one, and `beforeEach()` hooks tied to a folder don't run. A check worth keeping becomes a test.
+
 **A test that is one expectation.** Write it higher-order: `test('will not let a shipped order be edited')->expect(fn (): bool => Order::factory()->shipped()->make()->isEditable())->toBeFalse();`
 
 ## Anti-patterns
