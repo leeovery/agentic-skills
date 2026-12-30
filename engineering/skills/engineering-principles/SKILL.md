@@ -1,11 +1,22 @@
 ---
 name: engineering-principles
-description: The house's engineering principles for any language or framework; which way wins, a pure core and pipelines, one job and one owner per unit, data typed at the edge, errors handled once, tests given the product's care, and gates over sentences. Use before writing, changing or reviewing code, or tests, in any language, and when configuring a linter, type checker or CI, silencing a finding, adding a dependency, renaming or moving code, setting up a project's environment, and before calling work done.
+description: The house's engineering principles for any language or framework; beautiful, well-organised code in small parts as the bar for all of it, tests included, then which way wins, a pure core and pipelines, one job and one owner per unit, data typed at the edge, errors handled once, tests given the product's care, and gates over sentences. Use before writing, changing or reviewing code, or tests, in any language, and when configuring a linter, type checker or CI, silencing a finding, adding a dependency, renaming or moving code, setting up a project's environment, and before calling work done.
 ---
 
 # Engineering Principles
 
 Of the several ways a language allows, the house picks one and keeps to it, so choices go faster and its projects read alike. These principles sit above every framework and language, and they apply together whenever code is written: how code reads, where it lives, how types, errors and tests are handled, and the gates work passes before it is done. Together they are what clean code means here. They hold only what is decided; where they say nothing, the project decides.
+
+## The bar
+
+**Write every file as if it were to be printed and hung in the Louvre.** This is the bar for what you write, and every rule below serves it.
+
+Beautiful code is well modelled, composed of small parts, each named for what it is, and easy to test. Everything has its one place. Nothing is clever where something plain would do, and nothing is there that a reader would take out. Tests, helpers and scripts are held to it equally.
+
+- **Keep every file, unit and function as small as its one job allows.** A small part can be named, tested and read whole, by a person or an agent. A file of 2,000 lines can't, and that's where mistakes hide. Length is the sign, never the place to cut: a long file is almost always doing several jobs, so find them and split there.
+- **Hold to it whether or not a person will read the code,** because it still has to last, be reviewed and be changed, and tidy code is easier for an agent too.
+- **Go slow to go fast.** Where good design and an earlier date pull apart, the design wins, because the time comes back with every later change: say what it costs, and build it properly. Code that works but doesn't read this way isn't done.
+- **Use judgement, not dogma.** Rules of thumb such as DRY and SOLID are followed where they make the code clearer, and broken where they don't.
 
 ## Rules
 
@@ -28,8 +39,8 @@ Of the several ways a language allows, the house picks one and keeps to it, so c
 
 #### Structure
 
-- **Give each unit one job, and split by job, never by length.** Never invent a grab-bag module, such as `utils`, `helpers` or `common`, for your own code, because a grab bag gives code no reason to live anywhere else. A folder a framework or tool owns stays where it is.
-- **Give every rule one owner.** A second caller calls the owner, and a copy in code the task touches is lifted into it, never patched where it sits, because two copies drift. A copy outside the task is reported, not changed.
+- **Give each unit one job, and split by job, never by length.** Split a unit before giving it a second job, never after, because by then more is built on it. Never invent a grab-bag module, such as `utils`, `helpers` or `common`, for your own code, because a grab bag gives code no reason to live anywhere else. A folder a framework or tool owns stays where it is.
+- **Give every rule one owner.** A second caller calls the owner, and a copy in code the task touches is lifted into it, never patched where it sits, because two copies drift. A copy outside the task is reported, not changed. Code that only looks alike, and would change for different reasons, isn't a copy: leave it apart, because sharing it ties the two together.
 - **Put each vendor's API or SDK behind a seam you own,** shaped by what your code calls, and never fake the vendor's own types, so the vendor's next release changes one adapter.
 - **Add no abstraction until something uses it:** no abstract type over a single implementation until a second implementation or a test's fake needs one, and no empty unit or folder for later, because unused indirection costs every reader and saves none.
 
@@ -68,6 +79,7 @@ Of the several ways a language allows, the house picks one and keeps to it, so c
 
 ### Code
 
+- ❌ A new feature added to a file that's already hard to read, to be tidied later → a unit of its own, named for its job.
 - ❌ A flag or a status field recording whether a value has been validated → the check made where the value is built.
 - ❌ A domain value or a stored record sent out as it is → an outbound mapping that names each field.
 - ❌ A catch-all arm returning a neutral value "to be safe" → an exhaustive match, so the new case is found where it's added.
