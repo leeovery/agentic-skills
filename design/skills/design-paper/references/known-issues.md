@@ -6,14 +6,14 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 
 - **Seen:** Paper's web app in Safari on iPadOS and iOS, version not recorded, 2026-12-18. Paper made it view-only there to work around memory issues; before that it never got past its splash screen.
 - **What happens:** the file can be looked at, but nothing can be set or commented: on a tablet the right panel's props are locked, and on a phone comments can't be left either.
-- **Affects:** the person's calls and comments. Away from a desktop they come in the chat, naming the card or board, and Claude mirrors each call onto its square.
+- **Affects:** the person's calls and comments. Away from a desktop they come in the chat, naming the card or board, and the card's square stays as it was.
 - **Fixed when:** a call can be set and a comment left from Paper on a phone or tablet. Then the chat goes back to being only a fallback.
 
 ## Resolving a comment through the MCP doesn't reach the app
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18; reported to Paper, who list it as a bug, 2026-12-18
 - **What happens:** `set_comment_thread_status` reports success and the MCP then reads the thread as resolved, but the person's app still shows it open, and later reads revert too.
-- **Affects:** the person resolves their own comments. A call given as a comment on a card's square is read, mirrored onto the square, and left open; acting on the call deletes the card, which takes the pin off the canvas, though the thread may linger in the app's comment list.
+- **Affects:** the person resolves their own comments. A call given as a comment on a card's square is read and left open; acting on the call deletes the card, which takes the pin off the canvas, though the thread may linger in the app's comment list.
 - **Fixed when:** a thread resolved through the MCP shows resolved in the person's app and stays so on later reads. Then Claude resolves a call's comment once it has acted on it, and comments can become the only way to give a call if the person prefers.
 
 ## The MCP can't reply on a comment thread
@@ -78,6 +78,13 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **What happens:** an artboard written at the page root goes where Paper finds room when the place it's given overlaps another node, and says so in the result's note. On a page the person isn't viewing, a clear place below a `fit-content` artboard can be refused, seemingly since Paper hasn't measured that artboard's height. One duplicated at the root, or written without a place, goes where Paper finds room too, which can be on top of canonical boards.
 - **Affects:** a card or board written at the root is checked against the result's note and placed again with `update_styles` when Paper moved it.
 - **Fixed when:** an artboard written with `left` and `top` always lands there.
+
+## A page's list stops at 100 artboards
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-30
+- **What happens:** `get_basic_info` and `get_children` on a page give its first 100 artboards. `get_basic_info` says `truncated`; `get_children` only gives a count of 100.
+- **Affects:** any check of a whole page: compare the list's length with `artboardCount`, and read the ones it lacks by their ids with `get_node_info`.
+- **Fixed when:** both list every artboard, or take a page of results at a time.
 
 ## An empty div becomes a Rectangle, and a padded div around text becomes a Frame
 
