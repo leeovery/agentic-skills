@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.3] - 2026-12-30
+
+✨ Added
+
+- The Laravel testing skill now covers checking one thing by hand with a one-off Pest test instead of Tinker — it runs on the test database and leaves nothing behind (needs `pestphp/pest-plugin-agent` as a dev dependency).
+
 ## [0.5.2] - 2026-12-30
 
 ✨ Added
