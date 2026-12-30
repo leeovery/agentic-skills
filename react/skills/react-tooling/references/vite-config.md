@@ -41,6 +41,7 @@ export default defineConfig({
             'react/react-in-jsx-scope': 'off',
             'react/rules-of-hooks': 'error',
             'react/unsupported-syntax': 'error',
+            'typescript/consistent-return': 'off',
             'typescript/no-deprecated': 'error',
             'typescript/no-explicit-any': 'error',
             'typescript/no-misused-promises': 'error',
@@ -123,6 +124,8 @@ export default defineConfig({
     },
 });
 ```
+
+`typescript/consistent-return` is off because it refuses a `switch` that covers every case. The type check does its job: `noImplicitReturns` finds a path with no return, and a missed case fails the check and the lint.
 
 The React Compiler's plugin needs `@rolldown/plugin-babel`, `@babel/core` and `babel-plugin-react-compiler`; [known-issues.md](known-issues.md) says when plugin-react's own `compiler` option replaces them.
 

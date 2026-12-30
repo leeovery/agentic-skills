@@ -1,13 +1,27 @@
 ---
 name: react-components
-description: How a React app owns its shadcn components and wires its forms - components copied in by shadcn add and restyled in place, every themeable value a token, nothing about the product inside components/ui, shadcn's later changes taken by hand, Tailwind classes held to the design's tokens, and every form control inside one FormField. Use when adding, restyling or updating a shadcn component or a component that wraps one, building a form or a form control, setting up the app's Tailwind stylesheet, cn or content security policy, or changing the lint or format rules for components/ui.
+description: How a React app shapes its components, owns its shadcn ones and wires its forms - each component small and doing one job, its state in hooks and its working out in plain functions, components copied in by shadcn add and restyled in place, every themeable value a token, nothing about the product inside components/ui, shadcn's later changes taken by hand, Tailwind classes held to the design's tokens, and every form control inside one FormField. Use when writing a screen, a component or a hook, when one grows long or takes on a second job, when adding, restyling or updating a shadcn component or a component that wraps one, building a form or a form control, setting up the app's Tailwind stylesheet, cn or content security policy, or changing the lint or format rules for components/ui.
 ---
 
 # React Components
 
-A React app takes its components from shadcn's registry and owns them from then on. They're restyled in place, in `components/ui/`, until they match the design, and the theme's CSS tokens carry every value a theme would change. What a component does for the product goes in components of the app's own that wrap them. The wrapper every form uses is `FormField`: each control sits in one, so its label, error and description are wired once.
+A React component does one job and is small enough to read whole. Front-end code drifts from that sooner than most, because the next feature always fits in the component that's already open, so the rules below say when to split and where each piece goes.
+
+The app takes its base components from shadcn's registry and owns them from then on. They're restyled in place, in `components/ui/`, until they match the design, and the theme's CSS tokens carry every value a theme would change. What a component does for the product goes in components of the app's own that wrap them. The wrapper every form uses is `FormField`: each control sits in one, so its label, error and description are wired once.
 
 ## Rules
+
+### Shape
+
+- **A component does one job, in a file of its own named for it.** A screen lays out its parts and hands each what it needs, and how a part works stays in the part. A small piece that only one component draws may sit beside it in the same file.
+- **State lives in the part that uses it,** and moves up only as far as the parts that share it. State a screen holds for one of its parts is a sign that part isn't yet its own component.
+- **State that changes together is a hook, named for what it holds,** such as `useTicked`, so the component reads as what it draws.
+- **Flags that stand for one state are one state, with names.** `isAsking`, `isSending` and `hasFailed` allow combinations that can't happen; a union of named states doesn't.
+- **What's worked out from values is a plain function in a module of its own:** filtering, sums, wording. It's tested with values, and nothing is rendered.
+- **Split before the second job goes in, never after.** The signs: a comment heading a section of the markup, state that only some of the markup reads, a prop that switches what the component draws. Length is a sign too, never the place to cut: a part that has to be handed most of its parent's state isn't a job of its own.
+- **Tests split with what they test.** Each part has its own test file, and the screen's covers only how the parts work together.
+
+Read [references/component-shape.md](references/component-shape.md) before writing a screen, or splitting a component that has grown: a worked example, with each piece in its file.
 
 ### shadcn
 
@@ -113,6 +127,9 @@ export function OrderFields({ errors }: { errors: OrderErrors }) {
 
 ## Anti-patterns
 
+- ❌ A screen component holding every part's state, handlers and markup → parts, hooks and plain functions, each in its file.
+- ❌ `useState` for each of `isOpen`, `isSaving`, `hasFailed` and `error` of one dialog → one state with named cases.
+- ❌ A test file with every behaviour of a screen in it → a file for each part.
 - ❌ `h-8`, `rounded-lg` or a colour's value in `components/ui/button.tsx`, where a token holds it.
 - ❌ A component in `components/ui/` that imports a route or the app's data.
 - ❌ A wrapper that overrides a component's classes to restyle it, in place of restyling it in `components/ui/`.
