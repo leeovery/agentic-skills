@@ -15,7 +15,7 @@ How code reads, where it lives, how types, errors and tests are handled,
 
 ---
 
-**These are opinionated.** They favour declarative code with a pure core and pipelines over loops, one job and one owner for every unit and rule, data parsed once at the edge into typed values checked where they're built, errors that fail loudly and are handled once, tests and their support code given the product's care, and gates over sentences. They hold only the choices, never how to write code a capable agent already writes well, and every rule holds alike in a Go CLI, a Rust library, TypeScript, React, Vue and Laravel. They won't be for everyone, and that's okay.
+**These are opinionated.** Every file is written as if it were to be printed and hung in the Louvre: small parts, well named and well organised, tests included. They favour declarative code with a pure core and pipelines over loops, one job and one owner for every unit and rule, data parsed once at the edge into typed values checked where they're built, errors that fail loudly and are handled once, tests and their support code given the product's care, and gates over sentences. They hold only the choices, never how to write code a capable agent already writes well, and every rule holds alike in a Go CLI, a Rust library, TypeScript, React, Vue and Laravel. They won't be for everyone, and that's okay.
 
 **This is a work in progress.** I refine them as I use them in real projects.
 
@@ -50,5 +50,5 @@ npx skills add leeovery/agentic-skills/engineering
 
 | Skill | Description |
 |-------|-------------|
-| [**engineering-principles**](skills/engineering-principles/) | The principles, which apply together whenever code is written: which way wins between the project, a plugin's skill and a principle; blocks named for what they do, a pure core and pipelines over loops, one job and one owner per unit, seams around vendors, data parsed at the edge, values checked where they're built, matches that cover every case and errors handled once; tests given the product's care, a failing test for every rule and one behaviour per test; gates over sentences, no loosened gate, structural changes apart and a rebuildable environment |
+| [**engineering-principles**](skills/engineering-principles/) | The principles, which apply together whenever code is written: beautiful, well-organised code in small parts as the bar; which way wins between the project, a plugin's skill and a principle; blocks named for what they do, a pure core and pipelines over loops, one job and one owner per unit, seams around vendors, data parsed at the edge, values checked where they're built, matches that cover every case and errors handled once; tests given the product's care, a failing test for every rule and one behaviour per test; gates over sentences, no loosened gate, structural changes apart and a rebuildable environment |
 | [**chestertons-fence**](skills/chestertons-fence/) | Understand why something exists before changing or removing it: existing code, config and infrastructure are presumed to encode a reason, unless the task or a compiler or linter calls for the removal |
