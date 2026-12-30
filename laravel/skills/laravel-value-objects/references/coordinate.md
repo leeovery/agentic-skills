@@ -11,12 +11,13 @@ namespace App\Values;
 
 use App\Casts\CoordinateCast;
 use Illuminate\Contracts\Database\Eloquent\Castable;
+use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use InvalidArgumentException;
 use Stringable;
 
 readonly class Coordinate implements Castable, Stringable
 {
-    /** Decimal places stored, about 1cm: the precision two coordinates are compared at. */
+    /** Decimal places, about 1cm: the precision two coordinates are compared at. */
     private const int PRECISION = 7;
 
     public function __construct(
@@ -36,6 +37,11 @@ readonly class Coordinate implements Castable, Stringable
         );
     }
 
+    public function __toString(): string
+    {
+        return "{$this->latitude},{$this->longitude}";
+    }
+
     public static function fromString(string $value): self
     {
         throw_unless(
@@ -47,6 +53,10 @@ readonly class Coordinate implements Castable, Stringable
         return new self((float) $matches[1], (float) $matches[2]);
     }
 
+    /**
+     * @param  array<string>  $arguments
+     * @return class-string<CastsAttributes<self, mixed>>
+     */
     public static function castUsing(array $arguments): string
     {
         return CoordinateCast::class;
@@ -61,11 +71,6 @@ readonly class Coordinate implements Castable, Stringable
     public function distanceInKmTo(self $other): float
     {
         // the haversine distance between the two points
-    }
-
-    public function __toString(): string
-    {
-        return "{$this->latitude},{$this->longitude}";
     }
 }
 ```

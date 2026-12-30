@@ -35,6 +35,11 @@ readonly class Coordinate implements Castable, Stringable
         // the same for the longitude
     }
 
+    public function __toString(): string
+    {
+        return "{$this->latitude},{$this->longitude}";
+    }
+
     public static function fromString(string $value): self
     {
         // parse "latitude,longitude", throw if it doesn't match, then new self(...)
@@ -54,11 +59,6 @@ readonly class Coordinate implements Castable, Stringable
     {
         // behaviour that belongs to the value
     }
-
-    public function __toString(): string
-    {
-        return "{$this->latitude},{$this->longitude}";
-    }
 }
 ```
 
@@ -66,7 +66,7 @@ Read [coordinate.md](references/coordinate.md) for the whole class when writing 
 
 ## Casting onto a model
 
-A value object stored on a model implements `Castable`, and its `castUsing()` names a dedicated cast in `app/Casts/`. The model then casts to the value itself: `'location' => Coordinate::class`. The cast's `set()` accepts only that value object and throws for anything else, so a raw array or string can't be written past it. A value spread over several columns is read from `$attributes` and written back as an array of columns:
+A value object stored on a model implements `Castable`, and its `castUsing()` names a dedicated cast in `app/Casts/`. The model then casts to the value itself: `'location' => Coordinate::class`. The cast's `set()` accepts only that value object and throws for anything else, so a raw array or string can't be written past it. It's typed `CastsAttributes<Coordinate, mixed>`, since `set()` is handed whatever was assigned: with the value object as the second type, Larastan calls the check always true. A value spread over several columns is read from `$attributes` and written back as an array of columns:
 
 ```php
 <?php
@@ -81,7 +81,7 @@ use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
 /**
- * @implements CastsAttributes<Coordinate, Coordinate>
+ * @implements CastsAttributes<Coordinate, mixed>
  */
 class CoordinateCast implements CastsAttributes
 {
@@ -112,9 +112,14 @@ class CoordinateCast implements CastsAttributes
 }
 ```
 
+Reading a value makes Laravel write it back through `set()` and compare the result with what the database returned. Where the two are the same value written differently, the model counts as changed after a read:
+
+- **Floats go in `double` columns.** A decimal column returns `51.5000000`, which isn't the `51.5` the cast writes.
+- **A value in one JSON column needs a `compare()` on its cast**, as `MoneyCast` has in [money.md](references/money.md).
+
 ## Reach for these when the situation calls for it
 
-**The domain handles money.** Use moneyphp/money's `Money` as the value, build it through one `MoneyFactory`, and store it with a `MoneyCast`. Read [money.md](references/money.md) before writing any code that stores, calculates or displays an amount of money.
+**The domain handles money.** Write the app's own `Money` in `app/Values/`, with brick/money inside it and nowhere else, and store it with a `MoneyCast`. Read [money.md](references/money.md) before writing any code that stores, calculates or displays an amount of money.
 
 **An action can end in more than one expected way, and its caller acts on which.** Return a result object: an outcome enum plus an optional message, with a named constructor per outcome. The caller matches on the outcome. Errors still throw; a result is for outcomes the caller expects, such as "nothing to do".
 

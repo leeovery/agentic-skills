@@ -60,6 +60,8 @@ includes:
 
 parameters:
     level: 8
+    # Without this, a date, enum or value object a model casts is read as a string.
+    parseModelCastsMethod: true
     paths:
         - app
         - bootstrap/app.php
