@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-30
+
+Money handled with the Laravel skills now never gets rounded unless the code says how.
+
+🔧 Changed
+- Money guidance now has your app define its own `Money` class using brick/money, replacing moneyphp/money and `MoneyFactory`, with explicit rounding and exact splitting of amounts.
+
+🐛 Fixed
+- Following the value object guidance no longer leaves a model marked as changed just because a money or coordinate value was read.
+- Larastan setup and cast examples now give correct types, so model casts aren't read as strings and the cast's type check isn't reported as always true.
+
 ## [0.5.3] - 2026-12-30
 
 ✨ Added
