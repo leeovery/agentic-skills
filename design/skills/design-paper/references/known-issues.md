@@ -79,6 +79,13 @@ Version-bound behaviour this skill's rules work around. Each entry says what was
 - **Affects:** a card or board written at the root is checked against the result's note and placed again with `update_styles` when Paper moved it.
 - **Fixed when:** an artboard written with `left` and `top` always lands there.
 
+## A page's list stops at 100 artboards
+
+- **Seen:** Paper MCP, version not recorded, 2026-12-30
+- **What happens:** `get_basic_info` and `get_children` on a page give its first 100 artboards. `get_basic_info` says `truncated`; `get_children` only gives a count of 100.
+- **Affects:** any check of a whole page: compare the list's length with `artboardCount`, and read the ones it lacks by their ids with `get_node_info`.
+- **Fixed when:** both list every artboard, or take a page of results at a time.
+
 ## An empty div becomes a Rectangle, and a padded div around text becomes a Frame
 
 - **Seen:** Paper MCP, version not recorded, 2026-12-17/18

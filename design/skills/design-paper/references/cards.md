@@ -104,16 +104,17 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 
 ## Moving a decision on
 
-1. Read the calls (SKILL.md). A card whose square is set is ready, along with any design comments on its boards. Archive is skipped: its cards keep their squares as drawn, as a record.
+1. Read the calls and the open comments (SKILL.md), and say back to the person any call that was only on a square. A card whose square is set is ready, along with any design comments on its boards. Archive is skipped: its cards keep their squares as drawn, as a record.
 2. **A yes:** its boards go below the Canonical design rule, take their numbers (SKILL.md, Numbering), any board they replace goes to Archive under its own number, and the card is deleted, its square with it.
 3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's title retexted "· not chosen" with `update_props`.
 4. **A no:** the boards and the card go to Archive.
-5. **A send back:** Claude redraws the boards where they stand and resets the square to Waiting with `update_props`, `resetProps: ["call"]` or `["pick"]`.
+5. **A send back:** Claude draws the boards again and puts them up on a new card, its square waiting. The old card is deleted and its boards go to Scratch. The square that was set is never put back.
 6. Before deleting a card or moving it off the page, check it for open comments (`known-issues.md`).
 7. A theme card whose decisions have all moved on is deleted, and the band closes up.
 
 ## Checking it
 
+- **Read back the place of everything written or moved,** with `get_node_info`, against the place it was given: Paper puts a board elsewhere when its place overlaps something, and only a note in the result says so (`known-issues.md`). Then check that every card has its boards beneath it, and that nothing stands on a rule or past the end of the band.
 - Screenshot each card at 0.5.
 - **Check the band at low zoom on a throwaway artboard,** since a page root can't be screenshotted (`known-issues.md`):
   1. Write a freeform artboard (`display: block`), filled with `--color-paper-page`, sized to the band and its rules.
