@@ -14,7 +14,7 @@ A module is a building block that a unit switches on by name: every optional fea
 3. **Inputs are flat, prefixed with their feature.** `enable_flow_logs`, `flow_logs_destination_arn`, `flow_logs_format`, not `flow_logs = { enabled = true, destination_arn = … }`. Objects are kept for maps of repeated items (rules, users, statements) and for nested settings passed through to one provider block. *An attribute misspelt inside an object is dropped without a word, so `enabeld = false` leaves a feature that's on by default on. Terragrunt merges a unit's inputs over shared ones shallowly, so changing one attribute means repeating the object. And each flat input carries its own description and its own row in the docs.*
 4. **Defaults take the best-practice stance.** Encryption on, public access blocked, deletion protection on, image tags immutable; a unit turns one off where it has a reason. Switches are `nullable = false`: on or off, never a third "leave it alone" state. *A module that's secure only when every unit remembers to ask isn't.*
 5. **An input a feature needs is required while the feature is on, and only then.** A `validation` on the input, which can read the switch as well, and names both in its message. A `precondition` on the resource when the check needs a value read from the cloud. Never a `check` block, which only warns. *The plan stops at the input with the fix in the message, not at apply with the provider's error.*
-6. **A module never configures a provider; the unit does.** A module that works in one account and region uses the default provider, and a unit that builds somewhere else points that provider there, assuming a role in the provider Terragrunt generates for it. A module that needs a second place at once (a trail here and its bucket in a log account; a certificate here and its validation records in the DNS account) declares the second in `configuration_aliases`, and the unit generates it. *Where a unit builds reads in the unit. The module takes no profiles or role ARNs, stays callable from another module, and leaves the shared tags to the provider's `default_tags`.*
+6. **A module never configures a provider; the unit does.** A module that works in one account and region uses the default provider, and a unit that builds somewhere else points that provider there, assuming a role in the provider Terragrunt generates for it. A module that needs a second account at once (a trail here and its bucket in a log account; a certificate here and its validation records in the DNS account) declares the second in `configuration_aliases`, and the unit generates it. A second region in the same account needs no second provider: the AWS provider takes `region` on nearly every resource, so the module sets it there from an input named for what goes there (`certificate_region`, `us-east-1` by default for a CloudFront certificate). *Where a unit builds reads in the unit. The module takes no profiles or role ARNs, stays callable from another module, and leaves the shared tags to the provider's `default_tags`.*
 7. **A module that holds data or evidence takes a `prevent_destroy` input, on by default:** buckets, keys, DNS zones, image registries. OpenTofu takes a variable there: `lifecycle { prevent_destroy = var.prevent_destroy }`. *A test bucket can still be torn down, an evidence bucket can't be by accident, and one rule covers both.*
 8. **Generic building blocks first; a purpose module only when it passes three tests.** A building block is one kind of thing (a bucket, a network, a role, a queue), named for the thing, with every option behind a switch. A purpose module (`log-archive`; a bastion reached only through Session Manager) earns its place when all three hold:
    - it's a named concept, not "a bucket set up one way";
@@ -98,7 +98,8 @@ inputs = {
 | a feature's settings | flat `<feature>_*` inputs, required while it's on |
 | repeated items: rules, users, records | a map of objects keyed by name; empty means none |
 | a thing a unit may already have | `create_<thing>` with `<thing>_arn` |
-| a second account or region | `configuration_aliases`; the unit generates it |
+| a second account | `configuration_aliases`; the unit generates it |
+| a second region, same account | `region` on the resource, from a `<thing>_region` input |
 | a resource that holds data | a `prevent_destroy` input, on by default |
 | a purpose that's a few settings | a unit, or a shared Terragrunt include |
 | a purpose that carries knowledge | a purpose module on the building block (rule 8) |
@@ -107,7 +108,7 @@ inputs = {
 
 - ❌ `enable_flow_log = var.flow_logs_destination_arn != null` → an `enable_flow_logs` switch and a validation on the ARN.
 - ❌ `object_lock_enabled = var.retention != null` → `enable_object_lock`, with the retention period as its own inputs.
-- ❌ `provider "aws" { alias = "target" … }` in the module, with `aws_profile` and `assume_role_arn` inputs → the unit's provider, or `configuration_aliases` for a second place.
+- ❌ `provider "aws" { alias = "target" … }` in the module, with `aws_profile` and `assume_role_arn` inputs → the unit's provider, or `configuration_aliases` for a second account.
 - ❌ `versioning_enabled = null` meaning "leave it as it is" → a `bool` with `nullable = false`.
 - ❌ `flow_logs = { enabled = true, destination_arn = … }` → flat `enable_flow_logs` and `flow_logs_destination_arn`.
 - ❌ a `check` block for an input a feature needs → a `validation`, or a `precondition`.
