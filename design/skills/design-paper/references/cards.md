@@ -108,9 +108,10 @@ The newest decision goes on top, under the band's rule; the oldest sits lowest, 
 2. **A yes:** its boards go below the Canonical design rule, take their numbers (SKILL.md, Numbering), any board they replace goes to Archive under its own number, and the card is deleted, its square with it.
 3. **A pick:** the winning boards go below the rule as above. The losing boards and the card go to Archive as that subject's group, the card's title retexted "· not chosen" with `update_props`.
 4. **A no:** the boards and the card go to Archive.
-5. **A send back:** Claude redraws the boards where they stand, deletes the card, and writes a new one in its place, its square waiting. The square that was set is never put back.
-6. Before deleting a card or moving it off the page, check it for open comments (`known-issues.md`).
-7. A theme card whose decisions have all moved on is deleted, and the band closes up.
+5. **A send back:** the boards move up to Scratch, renamed with `· earlier` on the end, and the card is deleted. Claude draws the new boards in their place, never over them, under a new card, its square waiting. The square that was set is never put back.
+6. **Earlier boards** wait in Scratch until the design that followed them is taken or turned down, then go to Archive with that subject's group.
+7. Before deleting a card or moving it off the page, check it for open comments (`known-issues.md`).
+8. A theme card whose decisions have all moved on is deleted, and the band closes up.
 
 ## Checking it
 
