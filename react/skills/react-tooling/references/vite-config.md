@@ -29,7 +29,7 @@ export default defineConfig({
             suspicious: 'error',
         },
         rules: {
-            'import/no-cycle': 'error',
+            'import/no-cycle': ['error', { ignoreTypes: false }],
             'import/no-duplicates': 'error',
             'import/no-unassigned-import': [
                 'error',
@@ -124,6 +124,8 @@ export default defineConfig({
     },
 });
 ```
+
+`import/no-cycle` lets a cycle of types by unless `ignoreTypes` is false.
 
 `typescript/consistent-return` is off because it refuses a `switch` that covers every case. The type check does its job: `noImplicitReturns` finds a path with no return, and a missed case fails the check and the lint.
 
