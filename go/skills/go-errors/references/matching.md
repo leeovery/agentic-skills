@@ -203,6 +203,43 @@ Every handler ends the same way when its operation fails, `writeError(w, r, log,
 - A 5xx answers with the status text alone, and the whole chain goes to the log, once.
 - A request the client abandoned is neither: logging every `context.Canceled` as an error buries the real ones.
 
+### A long mapping
+
+Two or three errors read well as `if`s. More are one `switch`, a line of errors and a line of what they come to. `errors.AsType` gives two values, so it can't be a `case`. Where only the type is asked, a package of its own with one function can:
+
+```go
+// internal/errtype/errtype.go
+
+// Package errtype asks whether an error is of a type, where nothing in it is
+// wanted. Where something is, errors.AsType gives it.
+package errtype
+
+import "errors"
+
+// Is reports whether err, or an error it wraps, is an E.
+func Is[E error](err error) bool {
+	_, ok := errors.AsType[E](err)
+	return ok
+}
+```
+
+```go
+func statusFor(err error) int {
+	switch {
+	case errtype.Is[*order.StaleError](err), errtype.Is[*order.NotCancellableError](err):
+		return http.StatusConflict
+	case errors.Is(err, order.ErrNotFound):
+		return http.StatusNotFound
+	default:
+		return http.StatusInternalServerError
+	}
+}
+```
+
+- **One `errtype` for the module,** never a copy in each package that asks.
+- **The narrower error goes first,** where one on the list wraps another, and a test holds the order: swap the two cases, and see it fail.
+- **A long list is also a sign that a kind is missing.** An error left off it answers 500 and nobody notices. Errors from several packages that come to the same answer share a kind ([several identities](#several-identities)), and the edge maps the kind.
+
 ## In tests
 
 Match in a test the way callers match:
