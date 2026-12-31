@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.4] - 2026-12-31
+
+The React plugin now brings TypeScript guidance for the code outside your components.
+
+✨ Added
+
+- Installing the React plugin with `agntc` now adds the `typescript` plugin for code outside your components — if you already have the React plugin, add `typescript` yourself, as updating won't.
+
+🔧 Changed
+
+- The React lint setup now requires `type` rather than `interface`, except in `.d.ts` files.
+- The React lint setup's import-cycle rule now also catches cycles made of type imports.
+
 ## [0.3.3] - 2026-12-30
 
 React components written with these skills now stay small, with each one doing a single job.
