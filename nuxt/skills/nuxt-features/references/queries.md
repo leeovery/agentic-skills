@@ -57,7 +57,7 @@ import type { MaybeRef } from 'vue'
 import { KebabCase } from '#layers/base/app/composables/useJsonSpec'
 
 // Define the filters' type
-export type GetPostsFilters = Pick<Filters, 'page' | 'size' | 'search'> & {
+export interface GetPostsFilters extends Pick<Filters, 'page' | 'size' | 'search'> {
   status?: string
   isDraft?: boolean
 }
@@ -177,7 +177,7 @@ pagination: {
 
 ```typescript
 // app/features/posts/queries/get-posts-by-author-query.ts
-export type GetPostsByAuthorFilters = Pick<Filters, 'page' | 'size'> & {
+export interface GetPostsByAuthorFilters extends Pick<Filters, 'page' | 'size'> {
   status?: string
 }
 
@@ -223,7 +223,7 @@ export default function getUsersQueryFactory() {
 
 ```typescript
 // app/features/comments/queries/get-comments-query.ts
-export type GetCommentsFilters = Pick<Filters, 'page' | 'size'> & {
+export interface GetCommentsFilters extends Pick<Filters, 'page' | 'size'> {
   status?: string
   approved?: boolean
 }

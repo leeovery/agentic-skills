@@ -13,7 +13,7 @@ Domain-driven, type-safe, composable-first architecture prioritizing separation 
 
 ## Beside the TypeScript Skill
 
-The typescript plugin's `typescript-architecture` holds here for whatever these skills don't settle: `type` and never `interface`, fixed values in capitals, one-way imports, late answers, scripts and tests. Nuxt keeps its own way in these:
+The typescript plugin's `typescript-architecture` holds here for whatever these skills don't settle: `type` where either it or `interface` will do, fixed values in capitals, one-way imports, late answers, scripts and tests. Nuxt keeps its own way in these:
 
 - files grouped by kind (`components/`, `composables/`, `enums/`), with `features/` by subject
 - default exports, and file names, as each skill gives them

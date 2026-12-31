@@ -29,10 +29,12 @@ The engineering principles hold what's true of any language. A framework's own s
 
 ### Types and names
 
-- **`type` for every type, never `interface`.** It says all of them, a shape, a union or one worked out from another, so there's nothing to choose. An `interface` merges with another of its name without a word, and is refused where a plain record or JSON is asked for. Only adding to a type that a library or the browser declares needs one, in a `.d.ts` file. Held by `'typescript/consistent-type-definitions': ['error', 'type']`, turned off for `**/*.d.ts`: its fix rewrites those too, and breaks them. Where an interface only joined others, the fix leaves a `{} &` to take out.
+Where either of two forms will do, these say which, so projects read alike. Where one does the job better, that one wins. A type or a function already written the other way stays as it is.
+
+- **`type` where either will do, `interface` where it does the job better.** An `interface` is for a shape that extends another, because the checker refuses a field that doesn't fit, where `&` lets it by as a type nothing can satisfy. It's also the only way to add to a type that a library or the browser declares. A `type` says unions and types worked out from others, and passes as a plain record or JSON, where an `interface` is refused.
+- **A function named at the top of a module leans to `function`, and any other to an arrow.** Most TypeScript is written that way, and a file can then open with its main thing, the helpers below. An arrow does better inside another function, where it keeps the `this` around it and any check already made on a value, and where it takes its whole type from elsewhere: `const load: Loader = …`.
 - **A fixed value is in capitals, with its unit:** `RETRY_AFTER_MS`, for a number, a string or a table of them written at the top of a module. It then reads as fixed wherever it's used. What's made as the program runs, such as a store or a schema, is named like any other value.
-- **A function named at the top of a module is a `function`, and an arrow is for one handed to something else.** A declaration can sit below what calls it, so a file opens with its main thing and the helpers follow. One that takes its whole type from elsewhere, `const load: Loader = …`, stays a `const`. The rule stops at the top of the module: a helper inside another function can be an arrow, and often has to be, as a `function` there loses the `this` around it and any check already made on a value it uses.
-- **`private` for what a class keeps to itself,** never `#`.
+- **`private` for what a class keeps to itself,** and `#` where it has to be hidden while the program runs too.
 - **No enums.** A union of strings reads the same in the code, on the wire and in a failing test.
 - **Named exports, from a file in kebab case** named for what it exports.
 - **Types for what the server sends are generated from the server's own,** by a script a gate runs, so a change there fails the type check here.
@@ -183,5 +185,5 @@ The signs: methods on many subjects, fields in groups that no method uses togeth
 - ❌ `constructor(private app: App)` to reach three of its methods → a type with those three.
 - ❌ `isLoading`, `hasFailed` and `results` set one after another → one union, set once.
 - ❌ `await sleep(200)` in a test → a fake clock, or a wait for what should happen.
-- ❌ `interface Order`, or `const maxTries = 3` at the top of a module → `type Order`, and `MAX_TRIES`.
+- ❌ `const maxTries = 3` at the top of a module → `MAX_TRIES`.
 - ❌ `scripts/check.mjs`, outside the lint and the types → `scripts/check.ts`, in them.

@@ -16,7 +16,7 @@ Where the code outside your components lives, how it's shaped,
 
 ---
 
-**These are opinionated.** They hold the choices made for TypeScript outside its components, in an app or a script Node runs, not how to write TypeScript: a folder for each subject with imports going one way, functions unless something holds state, the part everything goes through kept to wiring, named states in place of flags, one small store type and no library for it, `type` and never `interface`, fixed values in capitals, and scripts written and checked like the rest of the code. They won't be for everyone, and that's okay.
+**These are opinionated.** They hold the choices made for TypeScript outside its components, in an app or a script Node runs, not how to write TypeScript: a folder for each subject with imports going one way, functions unless something holds state, the part everything goes through kept to wiring, named states in place of flags, one small store type and no library for it, fixed values in capitals, and scripts written and checked like the rest of the code. They won't be for everyone, and that's okay.
 
 **This is a work in progress.** The plugin holds only what's been decided, and it grows as real projects make more choices.
 
