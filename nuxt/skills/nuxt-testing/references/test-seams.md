@@ -14,7 +14,7 @@ Same pattern works for emails, queued jobs, flash messages, captured analytics e
 
 ```ts
 // server/utils/email.ts
-export interface EmailPayload {
+export type EmailPayload = {
   from: string
   to: string | string[]
   subject: string

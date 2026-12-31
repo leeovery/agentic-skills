@@ -2,7 +2,7 @@
 
 Value objects encapsulate primitive values with behavior and formatting.
 
-## Castable Interface
+## The Castable Type
 
 Value objects implement `Castable` for model integration:
 
@@ -120,7 +120,7 @@ class Post extends Model {
 // app/values/MoneyValue.ts
 import type { Castable } from '#layers/base/app/types'
 
-interface MoneyData {
+type MoneyData = {
   amount: number
   currency: string
 }

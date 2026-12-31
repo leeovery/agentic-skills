@@ -69,7 +69,7 @@ design/                    # Design skills plugin, for any project with a UI
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
 
-This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin. Each plugin for code names `engineering` in its `with`, so agntc 0.8.0 and later installs that too; `design` doesn't, as it's used with no code. `react` names `typescript` as well: agntc doesn't follow what a companion names, so a plugin lists all it brings.
+This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin. Each plugin for code names `engineering` in its `with`, so agntc 0.8.0 and later installs that too; `design` doesn't, as it's used with no code. `react` and `nuxt` name `typescript` as well: agntc doesn't follow what a companion names, so a plugin lists all it brings.
 
 ## Commands
 

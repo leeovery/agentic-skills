@@ -5,7 +5,7 @@
 Always follow this order in `<script setup>`:
 
 1. **Imports** - External and internal imports
-2. **Props & Emits** - Component interface definitions
+2. **Props & Emits** - What the component takes and says
 3. **Composables** - Composable calls and definitions
 4. **Injections** - `inject()` calls
 5. **Refs (template)** - `useTemplateRef()` calls

@@ -233,7 +233,7 @@ For scoped state within component trees:
 // app/composables/useFormContext.ts
 import type { InjectionKey } from 'vue'
 
-interface FormContext {
+type FormContext = {
   errors: Ref<Record<string, string[]>>
   setError: (field: string, message: string) => void
   clearError: (field: string) => void
@@ -362,7 +362,7 @@ export default function useSearch() {
 ### 3. Type Everything
 
 ```typescript
-interface UseUserReturn {
+type UseUserReturn = {
   user: Ref<User | undefined>
   setUser: (data: unknown) => void
   clearUser: () => void

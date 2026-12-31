@@ -1,6 +1,6 @@
 ---
 name: typescript-architecture
-description: How the house organises TypeScript outside its components, in an app or a script Node runs - a folder for each subject with imports going one way, a function unless something holds state, the part everything goes through kept to wiring, late answers dropped, whatever starts something handing back what stops it, and scripts and tests held to the same bar. Use when starting an app or a feature, adding a module, a class or a folder, when a file or a class keeps growing, when two files import each other, when holding state or sending a request outside a component, or when writing a script.
+description: How the house organises TypeScript outside its components, in an app or a script Node runs - a folder for each subject with imports going one way, a function unless something holds state, the part everything goes through kept to wiring, late answers dropped, whatever starts something handing back what stops it, one way to write types, names and functions, and scripts and tests held to the same bar. Use when starting an app or a feature, adding a module, a class or a folder, when a file or a class keeps growing, when two files import each other, when holding state or sending a request outside a component, when writing a type, a constant or a script.
 ---
 
 # TypeScript Architecture
@@ -27,8 +27,12 @@ The engineering principles hold what's true of any language. A framework's own s
 - **Fields that change together are one value, replaced whole:** a union of named states, never flags and results set one after another, so nobody reads half of a change.
 - **A part declares what it needs,** as a small type beside it, and never takes a whole class to use three of its methods. Types match by shape, so the class needn't know, and a test hands over an object with those three.
 
-### Types
+### Types and names
 
+- **`type` for every type, never `interface`.** It says all of them, a shape, a union or one worked out from another, so there's nothing to choose. An `interface` merges with another of its name without a word, and is refused where a plain record or JSON is asked for. Only adding to a type that a library or the browser declares needs one, in a `.d.ts` file. Held by `'typescript/consistent-type-definitions': ['error', 'type']`, turned off for `**/*.d.ts`: its fix rewrites those too, and breaks them.
+- **A fixed value is in capitals, with its unit:** `RETRY_AFTER_MS`, for a number, a string or a table of them written at the top of a module. It then reads as fixed wherever it's used. What's made as the program runs, such as a store or a schema, is named like any other value.
+- **A named function is a `function`, and an arrow is for one handed to something else.** A declaration can sit below what calls it, so a file opens with its main thing and the helpers follow.
+- **`private` for what a class keeps to itself,** never `#`.
 - **No enums.** A union of strings reads the same in the code, on the wire and in a failing test.
 - **Named exports, from a file in kebab case** named for what it exports.
 - **Types for what the server sends are generated from the server's own,** by a script a gate runs, so a change there fails the type check here.
@@ -179,4 +183,5 @@ The signs: methods on many subjects, fields in groups that no method uses togeth
 - ❌ `constructor(private app: App)` to reach three of its methods → a type with those three.
 - ❌ `isLoading`, `hasFailed` and `results` set one after another → one union, set once.
 - ❌ `await sleep(200)` in a test → a fake clock, or a wait for what should happen.
+- ❌ `interface Order`, or `const maxTries = 3` at the top of a module → `type Order`, and `MAX_TRIES`.
 - ❌ `scripts/check.mjs`, outside the lint and the types → `scripts/check.ts`, in them.

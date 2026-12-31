@@ -72,7 +72,7 @@ npx agntc@latest add leeovery/agentic-skills/opentofu
 npx agntc@latest add leeovery/agentic-skills/design
 ```
 
-Each plugin for code (Laravel, Nuxt, TypeScript, React, Go, Python and OpenTofu) adds the engineering plugin with it, React adds TypeScript too, and `--alone` leaves them out. An update never adds one, so a project that already has a plugin adds what comes with it once.
+Each plugin for code (Laravel, Nuxt, TypeScript, React, Go, Python and OpenTofu) adds the engineering plugin with it, React and Nuxt add TypeScript too, and `--alone` leaves them out. An update never adds one, so a project that already has a plugin adds what comes with it once.
 
 Update or remove them later:
 
@@ -85,7 +85,7 @@ See [agntc](https://github.com/leeovery/agntc) for more.
 
 ### Vercel Skills CLI
 
-The plugins also install with the [Vercel skills](https://github.com/vercel-labs/skills) CLI. It adds only the plugin you name, so add engineering beside any plugin for code, and TypeScript beside React:
+The plugins also install with the [Vercel skills](https://github.com/vercel-labs/skills) CLI. It adds only the plugin you name, so add engineering beside any plugin for code, and TypeScript beside React or Nuxt:
 
 ```bash
 npx skills add leeovery/agentic-skills/engineering

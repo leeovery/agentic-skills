@@ -12,7 +12,7 @@ Use `shared/` for anything that must be identical on both sides. Used wrong, it'
 
 | Folder | Use for |
 | --- | --- |
-| `shared/types/` | Pure TypeScript interfaces, request/response shapes |
+| `shared/types/` | Pure TypeScript types, request/response shapes |
 | `shared/utils/` | Pure functions, Zod schemas, validators, formatters |
 
 What does NOT go in `shared/`:
@@ -78,7 +78,7 @@ Two options:
 
 ```typescript
 // shared/types/submission.ts — hand-written, mirrors the schema
-export interface Submission {
+export type Submission = {
   id: string
   createdAt: string
   name: string
@@ -108,7 +108,7 @@ The client usually doesn't need the full DB row — it needs a response shape th
 
 ```typescript
 // shared/types/submission.ts
-export interface SubmissionSummary {
+export type SubmissionSummary = {
   id: string
   status: 'new' | 'reviewed' | 'accepted' | 'rejected'
   submittedAt: string
@@ -148,7 +148,7 @@ If you keep seeing "cannot find name `contactPayloadSchema`" in editor squigglie
 
 ## When to skip `shared/` and just duplicate
 
-Two small interfaces that *happen* to look similar but represent different concepts shouldn't be unified just because the type signature matches. A `Coordinates` on the client (form input) and a `Coordinates` on the server (DB row) might be the same shape today and diverge tomorrow.
+Two small types that *happen* to look similar but represent different concepts shouldn't be unified just because the type signature matches. A `Coordinates` on the client (form input) and a `Coordinates` on the server (DB row) might be the same shape today and diverge tomorrow.
 
 The rule: share when the **concept** is the same, not when the **shape** is the same.
 

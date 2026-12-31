@@ -8,7 +8,7 @@ When form state, navigation context, or anything else needs to survive route tra
 
 ```typescript
 // composables/useFormFlow.ts
-interface FormFlow {
+type FormFlow = {
   name:  string
   email: string
   // …

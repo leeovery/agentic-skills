@@ -21,8 +21,8 @@ Clear boundaries between layers:
 Full TypeScript coverage:
 
 ```typescript
-// Explicit types on all public interfaces
-interface GetPostsFilters extends Pick<Filters, 'page' | 'size' | 'search'> {
+// Explicit types on everything public
+type GetPostsFilters = Pick<Filters, 'page' | 'size' | 'search'> & {
   status?: string
   isDraft?: boolean
 }
@@ -94,7 +94,7 @@ Need to modify data via API?
 └── No → Use Query for fetching
 ```
 
-### Decision Tree: Model vs Plain Interface
+### Decision Tree: Model vs Plain Type
 
 ```
 Data from API?
@@ -102,8 +102,8 @@ Data from API?
 │   ├── Relations to other models? → Use Model
 │   ├── Properties needing casting (dates, enums)? → Use Model
 │   ├── Computed properties or methods? → Use Model
-│   └── None of above → Plain interface is fine
-└── No → Plain interface or type
+│   └── None of above → A plain type is fine
+└── No → A plain type
 ```
 
 ## Anti-Patterns to Avoid

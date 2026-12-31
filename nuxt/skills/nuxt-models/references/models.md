@@ -220,12 +220,12 @@ The count is a scalar - no relation definition needed.
 
 ## Casts
 
-### Castable Interface
+### The Castable Type
 
 Any class implementing `Castable` can be used in casts:
 
 ```typescript
-interface Castable {
+type Castable = {
   // Static cast method
 }
 

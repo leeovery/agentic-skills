@@ -42,6 +42,7 @@ export default defineConfig({
             'react/rules-of-hooks': 'error',
             'react/unsupported-syntax': 'error',
             'typescript/consistent-return': 'off',
+            'typescript/consistent-type-definitions': ['error', 'type'],
             'typescript/no-deprecated': 'error',
             'typescript/no-explicit-any': 'error',
             'typescript/no-misused-promises': 'error',
@@ -63,6 +64,13 @@ export default defineConfig({
             { name: 'testing-library', specifier: 'eslint-plugin-testing-library' },
         ],
         overrides: [
+            {
+                // Adding to a library's own type takes an interface.
+                files: ['**/*.d.ts'],
+                rules: {
+                    'typescript/consistent-type-definitions': 'off',
+                },
+            },
             {
                 files: ['src/**/*.test.{ts,tsx}'],
                 rules: {
