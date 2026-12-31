@@ -1,6 +1,6 @@
 ---
 name: go-architecture
-description: Package layout and ownership for Go — one job per package, one owner per rule, and main the only place that wires and exits. Use when starting a module, deciding where code lives, adding a package or helper, wording a value for display, or finding one rule computed in two places.
+description: Package layout and ownership for Go — the packages planned before the code, one job per package and a check for one that has outgrown it, one owner per rule, and main the only place that wires and exits. Use when starting a module, planning a feature, deciding where code lives, adding a package or helper, when a package or a type keeps growing, wording a value for display, or finding one rule computed in two places.
 ---
 
 # Go Architecture
@@ -18,6 +18,9 @@ Every package has one job and every rule one owner. `main` wires the program and
 7. **No mutable package state:** no package loggers, registries, singletons or exported mutable tables, but a guard on a process-wide resource an outside tool imposes ([layout.md](references/layout.md#init-and-package-state)). The environment, arguments, home directory and standard streams are read in `main` and passed in. *Package state is a dependency no signature shows, and it stops tests running in parallel.* Held by gochecknoinits, sloglint (no global logger) and forbidigo (`os.Getenv`, `os.Args`, `os.UserHomeDir`, the standard streams) outside `cmd/`.
 8. **Imports point inward.** Domain packages never import `net/http`, cobra or a terminal UI; the edges import the domain. The one exception: an adapter whose outside service is the program's subject may lend the domain its types and sentinels, the adapter importing nothing of the domain, so no cycle forms ([go-interfaces' driver-contracts.md](../go-interfaces/references/driver-contracts.md#an-outside-service-as-the-domains-words)). *The domain is tested without a transport.* Held by depguard, by path.
 9. **A file does one job.** Split by job, not by line count, and split a package when its callers use one part without the other. *A reader finds the job by the file's name.*
+10. **Plan the packages before the code.** List the program's subjects, give each a package with its job in one sentence, and say which may import which. A subject that turns up later gets its package before its first line, never a home in the nearest one. *Parts are cheapest to keep apart before anything is built on them, and code added wherever it fits ends as one package that holds everything.* ([layout.md](references/layout.md#plan-the-packages))
+11. **The one place every change goes through is a coordinator, and holds no subject's rules.** It has the transaction, the order of locks and who's told. Each subject's state, rules and worker is a package it calls. *"Everything goes through here" is a reason for one door, never for one package.*
+12. **A package that has outgrown its job is split before the next feature goes in.** Its signs, and how to take a part out, are in [layout.md](references/layout.md#a-package-that-has-outgrown-its-job). *It grows a little at a time, so each change looks fine and nobody sees the whole.* Held by a source guard that asks the question at 3,000 lines.
 
 ## Pattern
 
@@ -71,11 +74,13 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 - ❌ `var log = slog.Default()` at package level → take a `*slog.Logger` as a field or parameter.
 - ❌ `os.Getenv` where the value is used → a config field or a `getenv func(string) string`, filled in `run`.
 - ❌ A domain package importing `net/http` for a status code → return a domain error; the edge maps it.
+- ❌ A core package that holds every subject, because every change goes through it → a coordinator over a package for each.
+- ❌ A feature added to a package that's already hard to find your way round, to be sorted out later → a package for its subject first.
 - ❌ Splitting a long file into `order2.go` → split by job: `cancel.go`, `refund.go`.
 
 ## References
 
-- **[layout.md](references/layout.md)** — read when starting a module or adding a package or file: the tree, `main` and `run` with their test, naming, package docs, import cycles.
+- **[layout.md](references/layout.md)** — read when starting a module, adding a package or file, or when a package keeps growing: planning the packages, the signs one has outgrown its job and how to take a part out, the tree, `main` and `run` with their test, naming, package docs, import cycles.
 - **[ownership.md](references/ownership.md)** — read when two places compute one thing, before adding a figure another screen shows, or before splitting work: finding the owner, lifting a copy, the shared-rules-first checklist, the guards.
 - **[decisions.md](references/decisions.md)** — read when unsure what to reach for: a function, an operation struct, a named type, an interface or a package.
 

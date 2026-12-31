@@ -17,7 +17,7 @@ The standard library first, one owner for every rule,
 
 ---
 
-**These are opinionated.** They favour small packages split by concern, operations as plain functions or small structs of their collaborators, named types and typed enums, errors wrapped and handled once, a logger that's always injected, interfaces declared where they're used, goroutines that each have an owner and an end, and tests written with the `testing` package alone. No testify, go-cmp, mocking library, or helper library like `lo`. They won't be for everyone, and that's okay.
+**These are opinionated.** They favour small packages planned before the code and split by concern, operations as plain functions or small structs of their collaborators, named types and typed enums, errors wrapped and handled once, a logger that's always injected, interfaces declared where they're used, goroutines that each have an owner and an end, and tests written with the `testing` package alone. No testify, go-cmp, mocking library, or helper library like `lo`. They won't be for everyone, and that's okay.
 
 **This is a work in progress.** I refine them as I use them in real projects.
 
@@ -48,7 +48,7 @@ npx skills add leeovery/agentic-skills/engineering
 
 | Skill | Description |
 |-------|-------------|
-| [**go-architecture**](skills/go-architecture/) | Packages by concern, `cmd` and `internal`, `main` as the one place that wires things, and a single owner for every rule |
+| [**go-architecture**](skills/go-architecture/) | Packages planned before the code, one job each and a check for one that has outgrown it, `cmd` and `internal`, `main` as the one place that wires things, and a single owner for every rule |
 
 ### Core Patterns
 
