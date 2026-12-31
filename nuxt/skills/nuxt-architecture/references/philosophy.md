@@ -22,7 +22,7 @@ Full TypeScript coverage:
 
 ```typescript
 // Explicit types on everything public
-type GetPostsFilters = Pick<Filters, 'page' | 'size' | 'search'> & {
+interface GetPostsFilters extends Pick<Filters, 'page' | 'size' | 'search'> {
   status?: string
   isDraft?: boolean
 }
