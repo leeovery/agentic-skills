@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.12] - 2026-12-31
+
+✨ Added
+
+- Installing the Nuxt plugin with agntc now brings in the TypeScript plugin too, for types, names and code outside components — existing installs need to add it themselves, as updating won't.
+
+🔧 Changed
+
+- Nuxt guidance now defers to the TypeScript skill on anything it doesn't settle itself, while keeping Nuxt's own conventions for things such as class-based enums and shared state through composables.
+- Code examples now declare types with `type` instead of `interface`, in line with the TypeScript skill.
+
 ## [0.2.11] - 2026-12-30
 
 ✨ Added
