@@ -1,0 +1,11 @@
+# .mint.toml — mint configuration. This file is fully OPTIONAL: every default is
+# compiled into mint, so an empty file is valid and changes nothing. Add a key only
+# to set a value that differs from the default.
+#
+# Config reference (every key, level, and default): https://github.com/leeovery/mint
+# AI-assisted setup (inspects your project and proposes config): run `mint setup`
+
+[release]
+# The release script runs mint. agntc installs only skills/, agents/ and hooks/,
+# so users never get it, and it stays out of the release notes.
+diff_exclude = ['release']

@@ -85,7 +85,7 @@ export default class PostStatus extends Enum implements Castable {
 
 ---
 
-## Castable Interface
+## The Castable Type
 
 Enums implement `Castable` for model integration:
 

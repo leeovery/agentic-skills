@@ -350,7 +350,7 @@ export default class TagRepository extends BaseRepository<Tag> {
 Single item response:
 
 ```typescript
-interface DataResponse<T> {
+type DataResponse<T> = {
   data: T
 }
 
@@ -363,7 +363,7 @@ const { data: post } = await postApi.get('ulid')
 Array response:
 
 ```typescript
-interface CollectionResponse<T> {
+type CollectionResponse<T> = {
   data: T[]
 }
 
@@ -376,7 +376,7 @@ const { data: posts } = await postApi.list()
 Paginated array response:
 
 ```typescript
-interface PaginatedResponse<T> {
+type PaginatedResponse<T> = {
   data: T[]
   meta: {
     currentPage: number

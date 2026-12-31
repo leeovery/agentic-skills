@@ -8,7 +8,7 @@ Create reusable column configurations:
 // app/utils/createColumnBuilder.ts
 import type { TableColumn } from '@nuxt/ui'
 
-export interface ColumnBuilder<TModel> {
+export type ColumnBuilder<TModel> = {
   all(): TableColumn<TModel>[]
   build(columns: string[]): TableColumn<TModel>[]
   except(columnsToExclude: string[]): TableColumn<TModel>[]

@@ -11,6 +11,16 @@ Domain-driven, type-safe, composable-first architecture prioritizing separation 
 
 **[philosophy.md](references/philosophy.md)** - Foundational principles, separation of concerns, when to use each pattern
 
+## Beside the TypeScript Skill
+
+The typescript plugin's `typescript-architecture` holds here for whatever these skills don't settle: `type` and never `interface`, fixed values in capitals, one-way imports, late answers, scripts and tests. Nuxt keeps its own way in these:
+
+- files grouped by kind (`components/`, `composables/`, `enums/`), with `features/` by subject
+- default exports, and file names, as each skill gives them
+- enums as classes, and the names in `constants/`
+- arrow functions in `<script setup>`, composables and `utils/`
+- state shared through a composable, not a store
+
 ## Project Structure
 
 **[structure.md](references/structure.md)** - Directory layout, naming conventions, file organization (admin / SaaS app shape)

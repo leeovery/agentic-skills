@@ -1,0 +1,10 @@
+{
+  "type": "pack",
+  "agents": [
+    "claude",
+    "codex"
+  ],
+  "with": [
+    "engineering"
+  ]
+}

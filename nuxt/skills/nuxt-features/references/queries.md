@@ -56,8 +56,8 @@ import type { Filters } from '#layers/base/app/types'
 import type { MaybeRef } from 'vue'
 import { KebabCase } from '#layers/base/app/composables/useJsonSpec'
 
-// Define filter interface
-export interface GetPostsFilters extends Pick<Filters, 'page' | 'size' | 'search'> {
+// Define the filters' type
+export type GetPostsFilters = Pick<Filters, 'page' | 'size' | 'search'> & {
   status?: string
   isDraft?: boolean
 }
@@ -177,7 +177,7 @@ pagination: {
 
 ```typescript
 // app/features/posts/queries/get-posts-by-author-query.ts
-export interface GetPostsByAuthorFilters extends Pick<Filters, 'page' | 'size'> {
+export type GetPostsByAuthorFilters = Pick<Filters, 'page' | 'size'> & {
   status?: string
 }
 
@@ -201,7 +201,7 @@ export default function getPostsByAuthorQueryFactory() {
 
 ```typescript
 // app/features/users/queries/get-users-query.ts
-export interface GetUsersFilters extends Pick<Filters, 'page' | 'size' | 'search'> {}
+export type GetUsersFilters = Pick<Filters, 'page' | 'size' | 'search'>
 
 export default function getUsersQueryFactory() {
   const userApi = useRepository('users')
@@ -223,7 +223,7 @@ export default function getUsersQueryFactory() {
 
 ```typescript
 // app/features/comments/queries/get-comments-query.ts
-export interface GetCommentsFilters extends Pick<Filters, 'page' | 'size'> {
+export type GetCommentsFilters = Pick<Filters, 'page' | 'size'> & {
   status?: string
   approved?: boolean
 }
@@ -291,7 +291,7 @@ const { data: posts, refresh, isLoading, isFetching, pagination } = getPostsQuer
 |------------|---------|
 | File name | `get-{resource}-query.ts`, `get-{resource}s-query.ts` |
 | Factory function | `get{Resource}QueryFactory`, `get{Resource}sQueryFactory` |
-| Filter interface | `Get{Resource}Filters`, `Get{Resource}sFilters` |
+| Filters' type | `Get{Resource}Filters`, `Get{Resource}sFilters` |
 
 ---
 

@@ -30,16 +30,17 @@ Models, features, components, forms, auth, server data and testing,
 npx agntc@latest add leeovery/agentic-skills/nuxt
 ```
 
-This adds the [engineering](../engineering/) plugin too: the principles that apply whatever the code is written in. `--alone` leaves it out. An update never adds it, so a project that already has this plugin adds that one itself.
+This adds two more plugins: [engineering](../engineering/), the principles that apply whatever the code is written in, and [typescript](../typescript/), for how types, names and the code outside your components are written. `--alone` leaves them out. An update never adds them, so a project that already has this plugin adds those itself.
 
-Remove this plugin with `npx agntc@latest remove leeovery/agentic-skills/nuxt`. The engineering plugin stays until you remove it.
+Remove this plugin with `npx agntc@latest remove leeovery/agentic-skills/nuxt`. The other two stay until you remove them.
 
 ### Vercel Skills CLI
 
-This CLI doesn't bring the engineering plugin, so add both:
+This CLI doesn't bring the other two, so add all three:
 
 ```bash
 npx skills add leeovery/agentic-skills/nuxt
+npx skills add leeovery/agentic-skills/typescript
 npx skills add leeovery/agentic-skills/engineering
 ```
 
@@ -57,7 +58,7 @@ npx skills add leeovery/agentic-skills/engineering
 | Skill | Description |
 |-------|-------------|
 | [**nuxt-models**](skills/nuxt-models/) | Domain models with hydration, relations, casts, and value objects |
-| [**nuxt-enums**](skills/nuxt-enums/) | Class-based enums with Castable interface and behavior methods |
+| [**nuxt-enums**](skills/nuxt-enums/) | Class-based enums that cast onto models, with behavior methods |
 | [**nuxt-repositories**](skills/nuxt-repositories/) | Data access layer with BaseRepository and model hydration |
 
 ### Feature Layer

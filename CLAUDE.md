@@ -22,6 +22,12 @@ nuxt/                      # Nuxt skills plugin
   .mint.toml
   release
   skills/                 # 18 Nuxt skills (SKILL.md, plus references/ where needed)
+typescript/                # TypeScript skills plugin, for the code outside an app's components
+  agntc.json
+  README.md
+  .mint.toml
+  release
+  skills/                 # 1 TypeScript skill (SKILL.md, plus references/ where needed)
 react/                     # React skills plugin
   agntc.json
   README.md
@@ -63,7 +69,7 @@ design/                    # Design skills plugin, for any project with a UI
 CHANGELOG.md              # History up to v0.2.8, when the plugins shared one version
 ```
 
-This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin. Each plugin for code names `engineering` in its `with`, so agntc 0.8.0 and later installs that too; `design` doesn't, as it's used with no code.
+This is an agntc **collection** — no root `agntc.json`. Each subdirectory with its own `agntc.json` is an independently installable plugin. Each plugin for code names `engineering` in its `with`, so agntc 0.8.0 and later installs that too; `design` doesn't, as it's used with no code. `react` and `nuxt` name `typescript` as well: agntc doesn't follow what a companion names, so a plugin lists all it brings.
 
 ## Commands
 
@@ -81,7 +87,7 @@ laravel/release -d         # Dry run (prints the plan, changes nothing)
 laravel/release --no-ai    # Skip the AI notes and use the commit subjects
 ```
 
-`nuxt/release`, `react/release`, `go/release`, `python/release`, `opentofu/release`, `engineering/release` and `design/release` take the same flags.
+`nuxt/release`, `typescript/release`, `react/release`, `go/release`, `python/release`, `opentofu/release`, `engineering/release` and `design/release` take the same flags.
 
 ## Development Notes
 

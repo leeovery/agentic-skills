@@ -11,6 +11,7 @@ How I build Laravel, Nuxt, React, Go and Python applications and the OpenTofu in
 [![Engineering](https://img.shields.io/badge/plugin-Engineering-6E56CF.svg)](engineering/)
 [![Laravel](https://img.shields.io/badge/plugin-Laravel-FF2D20.svg)](laravel/)
 [![Nuxt](https://img.shields.io/badge/plugin-Nuxt-00DC82.svg)](nuxt/)
+[![TypeScript](https://img.shields.io/badge/plugin-TypeScript-3178C6.svg)](typescript/)
 [![React](https://img.shields.io/badge/plugin-React-61DAFB.svg)](react/)
 [![Go](https://img.shields.io/badge/plugin-Go-00ADD8.svg)](go/)
 [![Python](https://img.shields.io/badge/plugin-Python-3776AB.svg)](python/)
@@ -40,6 +41,7 @@ Each plugin is a set of skills for one framework or language: how the code is st
 | [**engineering**](engineering/) | The engineering principles above every framework and language: beautiful, well-organised code in small parts, one way kept, a pure core and pipelines, data typed at the edge, errors handled once, tests given the product's care, gates over sentences | 2 skills |
 | [**laravel**](laravel/) | Laravel development: action-oriented architecture, strict typing, DTOs, and maintainability | 24 skills |
 | [**nuxt**](nuxt/) | Nuxt 4 + Vue 3: domain-driven, type-safe, composable-first architecture | 18 skills |
+| [**typescript**](typescript/) | TypeScript outside its components: a folder for each subject, imports going one way, the middle kept to wiring, late answers dropped, scripts and tests held to the same bar | 1 skill |
 | [**react**](react/) | React on Vite+: one strict static check, the React Compiler, shadcn's components owned and restyled in place, and every form control in a FormField | 2 skills |
 | [**go**](go/) | Go: standard library first, small packages by concern, named types, errors handled once | 8 skills |
 | [**python**](python/) | Python 3.15: uv for everything, strict types as a gate, frozen values, Protocols as seams, nothing at import | 9 skills |
@@ -62,6 +64,7 @@ You're asked which plugins to install. Or install one directly:
 npx agntc@latest add leeovery/agentic-skills/engineering
 npx agntc@latest add leeovery/agentic-skills/laravel
 npx agntc@latest add leeovery/agentic-skills/nuxt
+npx agntc@latest add leeovery/agentic-skills/typescript
 npx agntc@latest add leeovery/agentic-skills/react
 npx agntc@latest add leeovery/agentic-skills/go
 npx agntc@latest add leeovery/agentic-skills/python
@@ -69,7 +72,7 @@ npx agntc@latest add leeovery/agentic-skills/opentofu
 npx agntc@latest add leeovery/agentic-skills/design
 ```
 
-Each plugin for code (Laravel, Nuxt, React, Go, Python and OpenTofu) adds the engineering plugin with it, and `--alone` leaves it out. An update never adds it, so a project that already has one of them adds engineering once.
+Each plugin for code (Laravel, Nuxt, TypeScript, React, Go, Python and OpenTofu) adds the engineering plugin with it, React and Nuxt add TypeScript too, and `--alone` leaves them out. An update never adds one, so a project that already has a plugin adds what comes with it once.
 
 Update or remove them later:
 
@@ -82,12 +85,13 @@ See [agntc](https://github.com/leeovery/agntc) for more.
 
 ### Vercel Skills CLI
 
-The plugins also install with the [Vercel skills](https://github.com/vercel-labs/skills) CLI. It adds only the plugin you name, so add engineering beside any plugin for code:
+The plugins also install with the [Vercel skills](https://github.com/vercel-labs/skills) CLI. It adds only the plugin you name, so add engineering beside any plugin for code, and TypeScript beside React or Nuxt:
 
 ```bash
 npx skills add leeovery/agentic-skills/engineering
 npx skills add leeovery/agentic-skills/laravel
 npx skills add leeovery/agentic-skills/nuxt
+npx skills add leeovery/agentic-skills/typescript
 npx skills add leeovery/agentic-skills/react
 npx skills add leeovery/agentic-skills/go
 npx skills add leeovery/agentic-skills/python

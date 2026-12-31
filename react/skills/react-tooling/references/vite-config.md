@@ -29,7 +29,7 @@ export default defineConfig({
             suspicious: 'error',
         },
         rules: {
-            'import/no-cycle': 'error',
+            'import/no-cycle': ['error', { ignoreTypes: false }],
             'import/no-duplicates': 'error',
             'import/no-unassigned-import': [
                 'error',
@@ -42,6 +42,7 @@ export default defineConfig({
             'react/rules-of-hooks': 'error',
             'react/unsupported-syntax': 'error',
             'typescript/consistent-return': 'off',
+            'typescript/consistent-type-definitions': ['error', 'type'],
             'typescript/no-deprecated': 'error',
             'typescript/no-explicit-any': 'error',
             'typescript/no-misused-promises': 'error',
@@ -63,6 +64,13 @@ export default defineConfig({
             { name: 'testing-library', specifier: 'eslint-plugin-testing-library' },
         ],
         overrides: [
+            {
+                // Adding to a library's own type takes an interface.
+                files: ['**/*.d.ts'],
+                rules: {
+                    'typescript/consistent-type-definitions': 'off',
+                },
+            },
             {
                 files: ['src/**/*.test.{ts,tsx}'],
                 rules: {
@@ -124,6 +132,8 @@ export default defineConfig({
     },
 });
 ```
+
+`import/no-cycle` lets a cycle of types by unless `ignoreTypes` is false.
 
 `typescript/consistent-return` is off because it refuses a `switch` that covers every case. The type check does its job: `noImplicitReturns` finds a path with no return, and a missed case fails the check and the lint.
 

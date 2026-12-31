@@ -5,6 +5,7 @@
     "codex"
   ],
   "with": [
-    "engineering"
+    "engineering",
+    "typescript"
   ]
 }
