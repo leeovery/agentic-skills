@@ -25,6 +25,8 @@
 - **A struct with methods and no fields** → functions.
 - **An interface with one implementation and no fake** → the concrete type.
 - **A package doc that needs "and"** → two packages.
+- **A package doc that names a role** ("the core", "the one place anything changes") → a coordinator over a package for each subject.
+- **A type with methods on many subjects** → a type, and likely a package, for each.
 - **Two packages every caller imports together** → one package.
 - **A `bool` parameter that switches what a function does** → two functions, or a named mode.
 - **A constructor taking six arguments** → a `Config` struct whose zero fields mean the defaults.

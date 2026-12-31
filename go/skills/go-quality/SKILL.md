@@ -83,7 +83,7 @@ func TestPackagesAreNamedForTheirJob(t *testing.T) {
 
 - **[gates.md](references/gates.md)** — read when setting up a project or CI, or before reporting done: the commands, their order, what each catches, a CI script.
 - **[golangci.yml](references/golangci.yml)** — the drop-in config; read when creating or changing `.golangci.yml`.
-- **[source-guards.md](references/source-guards.md)** — read when a rule must hold everywhere and no linter can say it: the helpers, allowance lists, six worked guards (a build-tag set's dependencies and a binary that runs nothing at startup among them), and proving a guard fails.
+- **[source-guards.md](references/source-guards.md)** — read when a rule must hold everywhere and no linter can say it: the helpers, allowance lists, seven worked guards (a package that has outgrown its job, and a binary that runs nothing at startup, among them), and proving a guard fails.
 - **[modern-go.md](references/modern-go.md)** — read when upgrading Go, or unsure an API exists: the idioms from 1.21 to 1.27, each with its release note and its `go fix` analyser.
 
 ## Related skills

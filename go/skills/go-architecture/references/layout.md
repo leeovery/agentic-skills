@@ -2,7 +2,18 @@
 
 **An application is `cmd/<name>` for `main`, and `internal/` for everything else, one package per job.**
 
-Contents: the tree · main and run · naming · package docs · files · import cycles · init and package state.
+Contents: plan the packages · the tree · main and run · naming · package docs · files · a package that has outgrown its job · import cycles · init and package state.
+
+## Plan the packages
+
+Before the first line of a program, or of a feature that brings a new subject:
+
+1. **List the subjects:** what the program keeps, decides or talks to. Orders, payments, customers, the gateway.
+2. **Give each a package and its job in one sentence,** which becomes its package doc. A job that won't fit in one is two.
+3. **Say which may import which,** and hold it with depguard ([go-quality](../../go-quality/SKILL.md)). Where two would import each other, settle it now ([import cycles](#import-cycles)).
+4. **Name the coordinator, where changes must go through one place.** It calls the subjects and holds none of their rules.
+
+The plan is where each later piece of work is placed. What fits no package on it is a new subject, and changes the plan before it changes the code.
 
 ## The tree
 
@@ -130,11 +141,34 @@ package filestore
 
 If the sentence needs an "and" between two unrelated jobs, it's two packages. staticcheck's ST1000 fails a package with no doc.
 
+A doc that names a role in place of a job, such as "the core" or "the one place anything changes", is one sentence that hides several packages. Name the subject it holds.
+
 ## Files
 
 - **One job per file, named for it:** `order.go` holds the type, `status.go` its states, `cancel.go` and `refund.go` the operations. Tests mirror them: `cancel_test.go`.
 - **Split a file when it takes on a second job,** whatever its length. A 600-line file doing one job is fine; a 150-line file doing three is not.
-- **Split a package when its callers use one part without the other.** Merge two when every caller imports both.
+- **Split a package when its callers use one part without the other,** or when it shows the signs below. Merge two when every caller imports both.
+
+## A package that has outgrown its job
+
+A package that everything goes through never meets the caller test, since every caller uses its one type. These are its signs:
+
+- one type has methods on many subjects;
+- its fields fall into groups that no method uses together;
+- it takes a second lock;
+- its files fall into families: `refund.go`, `refund_worker.go`, `refund_store.go`;
+- a rule in it can't be tested without starting the whole program;
+- its doc names a role and not a job.
+
+Length is the sign that's easiest to miss, because it comes a little at a time. A [source guard](../../go-quality/references/source-guards.md#guard-7-a-package-that-has-outgrown-its-job) asks about any package past 3,000 lines. It never says where to cut: the jobs do.
+
+Take one subject out at a time, each step passing every test:
+
+1. **Pick the subject with the fewest ties:** the one whose fields the rest uses least.
+2. **Make the seam inside the old package.** The subject becomes a type with its own fields, and the rest reaches it only through its methods.
+3. **Give its names the form they'll have outside:** `RefundWorker` becomes `Worker`, to be `refund.Worker`.
+4. **Move it in a commit that only moves.** A test goes with its rule wherever the rule can be said without naming the old package.
+5. **Break each line left behind that joins the two, and see a test fail.** The tests that moved no longer look at those lines, so one that breaks unseen needs a test of its own.
 
 ## Import cycles
 
