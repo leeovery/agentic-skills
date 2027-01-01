@@ -29,6 +29,7 @@ export default defineConfig({
             suspicious: 'error',
         },
         rules: {
+            'import/default': 'off',
             'import/no-cycle': ['error', { ignoreTypes: false }],
             'import/no-duplicates': 'error',
             'import/no-unassigned-import': [
@@ -124,6 +125,8 @@ export default defineConfig({
     },
 });
 ```
+
+`import/default` is off because it refuses Vite's `?url` imports, and the type check already finds a default export that isn't there.
 
 `import/no-cycle` lets a cycle of types by unless `ignoreTypes` is false.
 
