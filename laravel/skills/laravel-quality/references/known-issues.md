@@ -59,3 +59,17 @@ These are the test tools' quirks for every Laravel skill: the skills that pin a 
 - **What happens:** in a package, where no `App\` class autoloads, `expect('Vendor\Package')->not->toUse('App')` finds no `App` namespace to check against and passes whatever the package uses.
 - **Affects:** laravel-packages: a package's independence from the app isn't pinned with this test.
 - **Fixed when:** the expectation fails for a package class that references an `App\` class that doesn't exist.
+
+## Rector says nothing needs changing, after its config has changed
+
+- **Seen:** rector/rector 2.9.4, 2027-01-01
+- **What happens:** the cache of files with nothing to change is shared between configs. Under a changed config, or another one, those files are passed over and the run reports no changes.
+- **Affects:** "Rector is run by hand": run it once with `--clear-cache` after any change to `rector.php`.
+- **Fixed when:** a rule added to the config finds its changes without `--clear-cache`.
+
+## Rector stops at `value(...)`
+
+- **Seen:** driftingly/rector-laravel 2.7.3, 2027-01-01
+- **What happens:** `RemoveRedundantValueCallsRector` fails an assertion on `value` passed as a first-class callable, and the whole file is left unchanged. Every other file is still changed, so the run looks fine unless its errors are read.
+- **Affects:** the skip in `rector.php`.
+- **Fixed when:** a file with `array_map(value(...), $items)` in it passes with the rule on.

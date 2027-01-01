@@ -16,7 +16,7 @@ The engineering principles hold what's true of any language. A framework's own s
 - **Plan the subjects before the code.** List what the app is about, and say which subject may import which. One that turns up later gets its folder before its first file, because a subject left in the nearest folder is soon part of it.
 - **A folder is a subject, not a kind of file.** `orders/` holds its state, its working out, its components and their tests. A shared folder, such as `lib`, holds only what several subjects use; a file there that one subject uses is that subject's.
 - **Imports go one way, and the lint holds it.** A subject imports what's shared, and another subject only where the plan says so. A folder gets its wall, a lint allowlist of what it may import, in the commit that makes it, because the first import the wrong way goes unseen. The react plugin's `react-tooling` skill has a wall and its test.
-- **No cycles, of types either:** `'import/no-cycle': ['error', { ignoreTypes: false }]`, as Oxlint lets a cycle of types by without that. A cycle says that something both files need has no home yet.
+- **No cycles, of types either:** `'import/no-cycle': ['error', { ignoreTypes: false }]`, as Oxlint lets a cycle of types by without that. A cycle says that something both files need has no home yet, most often a type left in the parent that first needed it.
 - **No barrel files.** Import from the file that has the thing. An `index.ts` hides which part of a folder is used, and joins files into cycles nobody wrote.
 - **Only the entry file makes what lives as long as the app.** It makes each once and hands it on. A module that makes its own as it loads gives every test the same one, and nothing says who else has it.
 
