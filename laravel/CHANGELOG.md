@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.1] - 2027-01-02
+
+Running Rector with the house config no longer breaks working code.
+
+✨ Added
+- Rector pitfalls to watch for — clear its cache after changing the config, and check the diff for by-reference properties made `readonly`.
+
+🐛 Fixed
+- The house Rector config now skips rules that could break jobs, policies, tests, comparisons and other behaviour.
+- Rector no longer stops partway through a file that passes `value(...)` as a callable.
+- Rector keeps `Job::dispatch()` calls instead of rewriting them to the `dispatch()` helper.
+
 ## [0.6.0] - 2026-12-30
 
 Money handled with the Laravel skills now never gets rounded unless the code says how.
