@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.11] - 2027-01-02
+
+🔧 Changed
+
+- The `go-quality` package-size guard now asks for an oversized package to be split before it is listed as an exception — a listed package either names the job to come out next, with room only for fixes and a limit that never rises, or the one job it was read and found to do.
+
 ## [0.2.10] - 2026-12-31
 
 The Go skills now have your agent plan packages before writing code and catch any that outgrow their job.
